@@ -1,0 +1,431 @@
+{
+ "episode": "57-app-service-logs",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "Welcome back. Your app is live \u2014 but where do its requests go when something breaks at two in the morning? The answer is logs, and App Service can stream them straight into blob storage. This is Lab fifty seven: the same web app you know, plus a logs block that sends http logs to Azure Storage and app logs to the file system.",
+   "audio": "audio/S001.mp3",
+   "title": "Lab 57 \u2014 App Service Logs",
+   "lesson_label": "Section 3 \u00b7 Web apps and databases \u2014 Lab 57"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: http logs stream to blob storage; app logs go to the file system. Two: the logs block lives inside the web app, not beside it. Three: http_logs takes blob OR filesystem \u2014 never both. Four: retention in days controls how long blobs survive.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "Two log streams \u2014 http to blob, app to filesystem",
+    "The logs block is nested in the app",
+    "http_logs: blob or filesystem, not both",
+    "retention_in_days \u2014 the log lifecycle"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "The app-service story continues. Lab fifty one built the app, fifty five gave it a staging slot \u2014 this lab makes the app observable. A production app without logs is a black box, and this is the block that opens it.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 57-app-service-logs under Section three, Web apps and databases, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-03-web-apps-and-databases\n          \u2514\u2500\u2500 57-app-service-logs\n              \u251c\u2500\u2500 main.tf\n              \u251c\u2500\u2500 terraform.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-03-web-apps-and-databases/57-app-service-logs"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "Here's how the pieces connect. One resource group holds a storage account and a service plan \u2014 the sink and the engine. The web app runs on the plan, as always. And the new edge in this lab: the app's logs block points at the storage account through a connection string stored as a SAS U R L \u2014 every http request lands in a blob. Two destinations, one app. Now the code.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/57-app-service-logs-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "Here's how the pieces connect.",
+     "nodes": [],
+     "edges": []
+    },
+    {
+     "narration": "One resource group holds a storage account and a service plan \u2014 the sink and the engine.",
+     "nodes": [
+      "rg",
+      "st",
+      "plan"
+     ],
+     "edges": [
+      "rg-st",
+      "rg-plan"
+     ]
+    },
+    {
+     "narration": "The web app runs on the plan, as always.",
+     "nodes": [
+      "app"
+     ],
+     "edges": [
+      "plan-app"
+     ]
+    },
+    {
+     "narration": "And the new edge in this lab: the app's logs block points at the storage account through a connection string stored as a SAS U R L \u2014 every http request lands in a blob.",
+     "nodes": [],
+     "edges": [
+      "st-app"
+     ]
+    },
+    {
+     "narration": "Two destinations, one app. Now the code.",
+     "nodes": [],
+     "edges": []
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3",
+    "audio/S005.step4.mp3",
+    "audio/S005.step5.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "Tooling pins, same as the section: azurerm and random, pinned, and the empty features block.",
+   "audio": "audio/S006.mp3",
+   "source_file": "terraform.tf",
+   "start_line": 1,
+   "end_line": 23,
+   "highlight_lines": [
+    3,
+    5,
+    6,
+    11,
+    21,
+    22
+   ],
+   "asset": "assets/code/57-app-service-logs-providers.png",
+   "steps": [
+    {
+     "narration": "Tooling pins, same as the section: azurerm and random, pinned, and the empty features block.",
+     "active_lines": [
+      3,
+      5,
+      6,
+      11,
+      21,
+      22
+     ],
+     "active_tokens": [
+      "required_providers",
+      "azurerm",
+      "features"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "One locals line lowercases the storage account name \u2014 Azure allows only lowercase letters and digits in account names.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 5,
+   "end_line": 7,
+   "highlight_lines": [
+    7
+   ],
+   "asset": "assets/code/57-app-service-logs-locals.png",
+   "steps": [
+    {
+     "narration": "One locals line lowercases the storage account name \u2014 Azure allows only lowercase letters and digits in account names.",
+     "active_lines": [
+      7
+     ],
+     "active_tokens": [
+      "locals",
+      "lower"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "The stateful random suffix \u2014 saved in state, stable across applies.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 9,
+   "end_line": 16,
+   "highlight_lines": [
+    12,
+    13,
+    14,
+    15
+   ],
+   "asset": "assets/code/57-app-service-logs-suffix.png",
+   "steps": [
+    {
+     "narration": "The stateful random suffix \u2014 saved in state, stable across applies.",
+     "active_lines": [
+      12,
+      13,
+      14,
+      15
+     ],
+     "active_tokens": [
+      "random_string",
+      "special",
+      "upper"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "CODE",
+   "narration": "The resource group that holds the whole observability stack.",
+   "audio": "audio/S009.mp3",
+   "source_file": "main.tf",
+   "start_line": 18,
+   "end_line": 22,
+   "highlight_lines": [
+    19,
+    20,
+    21
+   ],
+   "asset": "assets/code/57-app-service-logs-rg.png",
+   "steps": [
+    {
+     "narration": "The resource group that holds the whole observability stack.",
+     "active_lines": [
+      19,
+      20,
+      21
+     ],
+     "active_tokens": [
+      "azurerm_resource_group",
+      "rg-applogs"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S010",
+   "type": "CODE",
+   "narration": "A plain Standard L R S storage account \u2014 this is where the http logs will land, so nothing else touches it.",
+   "audio": "audio/S010.mp3",
+   "source_file": "main.tf",
+   "start_line": 24,
+   "end_line": 31,
+   "highlight_lines": [
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+   ],
+   "asset": "assets/code/57-app-service-logs-storage.png",
+   "steps": [
+    {
+     "narration": "A plain Standard L R S storage account \u2014 this is where the http logs will land, so nothing else touches it.",
+     "active_lines": [
+      25,
+      26,
+      27,
+      28,
+      29,
+      30
+     ],
+     "active_tokens": [
+      "azurerm_storage_account",
+      "local.st",
+      "LRS"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "CODE",
+   "narration": "The usual B one Linux service plan for the app to run on.",
+   "audio": "audio/S011.mp3",
+   "source_file": "main.tf",
+   "start_line": 33,
+   "end_line": 40,
+   "highlight_lines": [
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+   ],
+   "asset": "assets/code/57-app-service-logs-plan.png",
+   "steps": [
+    {
+     "narration": "The usual B one Linux service plan for the app to run on.",
+     "active_lines": [
+      34,
+      35,
+      36,
+      37,
+      38,
+      39
+     ],
+     "active_tokens": [
+      "azurerm_service_plan",
+      "os_type",
+      "B1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "CODE",
+   "narration": "The web app \u2014 same shape as lab fifty one, with the suffix in the name and the plan attached. Now the logs block. Inside it, http_logs chooses azure blob storage, points at the log account's primary blob connection string through the SAS U R L field, and keeps seven days of retention. And application_logs \u2014 for a Linux app, a file system level of information. Notice http_logs took blob and app logs took the file system: http logs can take one destination or the other, never both.",
+   "audio": "audio/S012.mp3",
+   "source_file": "main.tf",
+   "start_line": 42,
+   "end_line": 68,
+   "highlight_lines": [
+    43,
+    44,
+    45,
+    46,
+    47
+   ],
+   "asset": "assets/code/57-app-service-logs-app-logs.png",
+   "steps": [
+    {
+     "narration": "The web app \u2014 same shape as lab fifty one, with the suffix in the name and the plan attached.",
+     "active_lines": [
+      43,
+      44,
+      45,
+      46,
+      47
+     ],
+     "active_tokens": [
+      "azurerm_linux_web_app",
+      "service_plan_id"
+     ]
+    },
+    {
+     "narration": "Now the logs block. Inside it, http_logs chooses azure blob storage, points at the log account's primary blob connection string through the SAS U R L field, and keeps seven days of retention.",
+     "active_lines": [
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62
+     ],
+     "active_tokens": [
+      "logs",
+      "http_logs",
+      "azure_blob_storage",
+      "sas_url"
+     ]
+    },
+    {
+     "narration": "And application_logs \u2014 for a Linux app, a file system level of information. Notice http_logs took blob and app logs took the file system: http logs can take one destination or the other, never both.",
+     "active_lines": [
+      63,
+      64,
+      65,
+      66,
+      67
+     ],
+     "active_tokens": [
+      "application_logs",
+      "file_system_level",
+      "Information"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S013",
+   "type": "CODE",
+   "narration": "One output: the app's live hostname. Hit it a few times after apply, and http requests start appearing in the storage account.",
+   "audio": "audio/S013.mp3",
+   "source_file": "main.tf",
+   "start_line": 70,
+   "end_line": 71,
+   "highlight_lines": [
+    71
+   ],
+   "asset": "assets/code/57-app-service-logs-output.png",
+   "steps": [
+    {
+     "narration": "One output: the app's live hostname. Hit it a few times after apply, and http requests start appearing in the storage account.",
+     "active_lines": [
+      71
+     ],
+     "active_tokens": [
+      "default_hostname"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S014",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 5 to add.",
+   "audio": "audio/S014.mp3",
+   "asset": "assets/terminal/57-app-service-logs-plan.svg"
+  },
+  {
+   "id": "S015",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: The field is sas_url, the value is a connection string. The azurerm provider accepts the account's primary blob connection string in that field \u2014 the naming is historical. Don't hand-craft a SAS token. Two: http_logs: one destination only. Blob or file system \u2014 configuring both fails at apply, so pick the durable one. Three: Logs cost storage. Retention days keeps it bounded \u2014 seven days of request logs is small, but a busy app at thirty days adds up. Four: File-system app logs are ephemeral. They live on the app's instances \u2014 restart the app and they're gone. Blob is the durable choice.",
+   "audio": "audio/S015.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "sas_url takes the blob connection string",
+    "Never both destinations in http_logs",
+    "retention_in_days bounds the cost",
+    "Filesystem logs don't survive restarts"
+   ]
+  },
+  {
+   "id": "S016",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: http logs stream to blob storage via the logs block. Two: application logs go to the file system at information level. Three: http_logs takes blob OR file system, never both. Four: the SAS U R L field takes the blob connection string. Five: seven days retention keeps the log cost bounded.",
+   "audio": "audio/S016.mp3",
+   "numbered": true,
+   "points": [
+    "http logs stream to blob storage via the logs block",
+    "application logs go to the file system at information level",
+    "http_logs takes blob OR file system, never both",
+    "the SAS U R L field takes the blob connection string",
+    "seven days retention keeps the log cost bounded"
+   ]
+  },
+  {
+   "id": "S017",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S017.mp3"
+  },
+  {
+   "id": "S018",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S018.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-03-web-apps-and-databases/57-app-service-logs"
+  }
+ ]
+}

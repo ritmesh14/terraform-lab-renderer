@@ -1,0 +1,54 @@
+{
+ "layers": [
+  [
+   "rg"
+  ],
+  [
+   "st",
+   "plan"
+  ],
+  [
+   "app"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "rg",
+   "label": "rg-applogs"
+  },
+  {
+   "id": "st",
+   "label": "storage account (log sink)"
+  },
+  {
+   "id": "plan",
+   "label": "asp-applogs (B1, Linux)"
+  },
+  {
+   "id": "app",
+   "label": "app-applogs-<suffix> + logs"
+  }
+ ],
+ "edges": [
+  {
+   "from": "rg",
+   "to": "st",
+   "label": "region"
+  },
+  {
+   "from": "rg",
+   "to": "plan",
+   "label": "region"
+  },
+  {
+   "from": "st",
+   "to": "app",
+   "label": "sas_url"
+  },
+  {
+   "from": "plan",
+   "to": "app",
+   "label": "service_plan_id"
+  }
+ ]
+}

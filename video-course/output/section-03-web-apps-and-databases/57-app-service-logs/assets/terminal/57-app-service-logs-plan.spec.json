@@ -1,0 +1,8 @@
+{
+ "mode": "illustrative",
+ "command": "terraform plan",
+ "output_file": "57-app-service-logs-plan.txt",
+ "highlight": [
+  "Plan: 5 to add"
+ ]
+}

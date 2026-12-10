@@ -128,18 +128,36 @@ def trigger(ep, source_root, section=None):
     # newest queued run for this workflow. -R is required: the caller's cwd
     # may not be a git checkout and gh refuses to resolve the repo otherwise
     # (same class as the wait_and_download fix 2b7312b).
-    r = subprocess.run(["gh", "run", "list", "--workflow", WORKFLOW,
-                        "--limit", "1", "--json", "databaseId,url",
-                        "-R", DEFAULT_REPO],
-                       capture_output=True, text=True)
-    try:
-        import json as _json
-        run = _json.loads(r.stdout)[0]
+    # The run is matched by headSha == the just-pushed commit, NOT by list
+    # position: when several labs are dispatched back-to-back the API list
+    # lags one run behind and "limit 1" returns the PREVIOUS lab's run
+    # (cost a mis-mapped batch 2026-12-11). Poll briefly until our commit
+    # shows up.
+    head = subprocess.run(["git", "-C", clone, "rev-parse", "HEAD"],
+                           capture_output=True, text=True).stdout.strip()
+    run = None
+    import json as _json
+    for _attempt in range(10):
+        r = subprocess.run(["gh", "run", "list", "--workflow", WORKFLOW,
+                            "--limit", "10", "--json", "databaseId,url,headSha",
+                            "-R", DEFAULT_REPO],
+                           capture_output=True, text=True)
+        try:
+            for cand in _json.loads(r.stdout):
+                if cand.get("headSha") == head:
+                    run = cand
+                    break
+        except ValueError:
+            pass
+        if run:
+            break
+        time.sleep(3)
+    if run:
         print(f"[cloud] dispatched: {run['url']}")
         return run["databaseId"]
-    except (ValueError, KeyError):
-        print("[cloud] dispatched (run list unavailable)")
-        return None
+    print("[cloud] dispatched (could not match run to commit "
+          f"{head[:8]} within 30s)")
+    return None
 
 
 def _origin_repo():

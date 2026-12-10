@@ -1,0 +1,39 @@
+{
+ "layers": [
+  [
+   "rg"
+  ],
+  [
+   "mysql"
+  ],
+  [
+   "param"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "rg",
+   "label": "rg-mysql-adv"
+  },
+  {
+   "id": "mysql",
+   "label": "mysql-adv (HA, zone 1)"
+  },
+  {
+   "id": "param",
+   "label": "max_connections = 200"
+  }
+ ],
+ "edges": [
+  {
+   "from": "rg",
+   "to": "mysql",
+   "label": "region"
+  },
+  {
+   "from": "mysql",
+   "to": "param",
+   "label": "server_name"
+  }
+ ]
+}

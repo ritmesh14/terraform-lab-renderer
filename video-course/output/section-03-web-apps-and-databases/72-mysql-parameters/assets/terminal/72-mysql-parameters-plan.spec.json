@@ -1,0 +1,8 @@
+{
+ "mode": "illustrative",
+ "command": "terraform plan",
+ "output_file": "72-mysql-parameters-plan.txt",
+ "highlight": [
+  "Plan: 4 to add"
+ ]
+}

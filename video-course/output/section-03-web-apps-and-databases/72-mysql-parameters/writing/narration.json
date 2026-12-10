@@ -1,0 +1,73 @@
+{
+ "episode": "72-mysql-parameters",
+ "scenes": [
+  {
+   "id": "S001",
+   "narration": "Welcome back. Everything so far ran on one instance of everything. One zone, one copy, one bad night. This is Lab seventy two, the last lab of Section three: zone-redundant MySQL \u2014 a standby in another availability zone \u2014 plus server parameter tuning and a maintenance window you choose."
+  },
+  {
+   "id": "S002",
+   "narration": "Here's what you'll learn in this lesson. One: zone-redundant HA: a standby in another availability zone. Two: the maintenance window is when Azure may patch. Three: max_connections is a server parameter, tuned as a resource. Four: a pinned zone (zone = \"1\") is a deliberate placement choice."
+  },
+  {
+   "id": "S003",
+   "narration": "The section closes where production begins: the database you can explain to your on-call engineer. HA, patching windows, and tuning \u2014 the operational finishing touches."
+  },
+  {
+   "id": "S004",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 72-mysql-parameters under Section three, Web apps and databases, and the files you'll see on screen are exactly the ones you'll open if you follow along."
+  },
+  {
+   "id": "S005",
+   "narration": "Here's how the pieces connect. The MySQL server \u2014 this time with a standby in another availability zone. And a server parameter, applied to the server by name. Two resources, one production-grade database. Now the code."
+  },
+  {
+   "id": "S006",
+   "narration": "Tooling pins \u2014 inline this time: azurerm and random, empty features block."
+  },
+  {
+   "id": "S007",
+   "narration": "The sensitive MySQL admin password \u2014 no default, hidden from output."
+  },
+  {
+   "id": "S008",
+   "narration": "The stateful suffix \u2014 server names are global D N S names."
+  },
+  {
+   "id": "S009",
+   "narration": "The resource group."
+  },
+  {
+   "id": "S010",
+   "narration": "The flexible server \u2014 group, region, login, password, SKU, version. The familiar block, ready for the upgrades. Zone one \u2014 the primary instance pinned to a specific availability zone. Deliberate placement, not the default spread. High availability: mode ZoneRedundant. Azure keeps a standby copy in a DIFFERENT zone, replicating continuously \u2014 failover is automatic when the primary's zone has a bad night. And the maintenance window: Sunday, two in the morning \u2014 Azure may only patch during times you chose. Your users never meet your patch."
+  },
+  {
+   "id": "S011",
+   "narration": "And a server parameter as its own resource: max connections, set to two hundred, applied to the server by resource group and server name. Every tunable is a resource \u2014 reviewed, versioned, applied by plan."
+  },
+  {
+   "id": "S012",
+   "narration": "One output \u2014 the address your tools connect to."
+  },
+  {
+   "id": "S013",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 4 to add."
+  },
+  {
+   "id": "S014",
+   "narration": "Here are the pitfalls in this lab. One: HA costs double. A standby is a second instance \u2014 the B one m s bill is twice the single-server lab. Two: The window is yours to lose. Pick the time your users are absent \u2014 Azure WILL patch, you only choose when. Three: Parameters are create-or-apply. max connections changes apply live, but verify per parameter \u2014 some require a restart. Four: A pinned zone is a choice. zone equals one keeps the primary predictable \u2014 but check your region has multiple zones before relying on them."
+  },
+  {
+   "id": "S015",
+   "narration": "Quick recap \u2014 One: zone-redundant HA: a standby in another zone. Two: failover is automatic. Three: the maintenance window is yours to pick. Four: max_connections = 200, applied as a resource. Five: every tunable is infrastructure."
+  },
+  {
+   "id": "S016",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure."
+  },
+  {
+   "id": "S017",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below"
+  }
+ ]
+}

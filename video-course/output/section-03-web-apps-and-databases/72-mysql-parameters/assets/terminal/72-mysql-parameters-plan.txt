@@ -1,0 +1,37 @@
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # random_string.suffix will be created
+  + resource "random_string" "suffix" { ... }
+
+  # azurerm_resource_group.this will be created
+  + resource "azurerm_resource_group" "this" {
+      + name     = "rg-mysql-adv"
+      + location = "eastus"
+    }
+
+  # azurerm_mysql_flexible_server.this will be created
+  + resource "azurerm_mysql_flexible_server" "this" {
+      + name     = "mysql-adv-ab12cd"
+      + sku_name = "B_Standard_B1ms"
+      + version  = "8.0.21"
+      + zone     = "1"
+      + high_availability {
+          + mode = "ZoneRedundant"
+        }
+      + maintenance_window {
+          + day_of_week = 0
+          + start_hour  = 2
+        }
+    }
+
+  # azurerm_mysql_flexible_server_configuration.max_conn will be created
+  + resource "azurerm_mysql_flexible_server_configuration" "max_conn" {
+      + name  = "max_connections"
+      + value = "200"
+    }
+
+Plan: 4 to add, 0 to change, 0 to destroy.

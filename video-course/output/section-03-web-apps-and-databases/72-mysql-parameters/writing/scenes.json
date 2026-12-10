@@ -1,0 +1,412 @@
+{
+ "episode": "72-mysql-parameters",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "Welcome back. Everything so far ran on one instance of everything. One zone, one copy, one bad night. This is Lab seventy two, the last lab of Section three: zone-redundant MySQL \u2014 a standby in another availability zone \u2014 plus server parameter tuning and a maintenance window you choose.",
+   "audio": "audio/S001.mp3",
+   "title": "Lab 72 \u2014 MySQL HA and Parameters",
+   "lesson_label": "Section 3 \u00b7 Web apps and databases \u2014 Lab 72"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: zone-redundant HA: a standby in another availability zone. Two: the maintenance window is when Azure may patch. Three: max_connections is a server parameter, tuned as a resource. Four: a pinned zone (zone = \"1\") is a deliberate placement choice.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "ZoneRedundant \u2014 a standby in another zone",
+    "The maintenance window \u2014 you choose",
+    "Server parameters \u2014 max_connections as a resource",
+    "zone = 1 \u2014 deliberate placement"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "The section closes where production begins: the database you can explain to your on-call engineer. HA, patching windows, and tuning \u2014 the operational finishing touches.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 72-mysql-parameters under Section three, Web apps and databases, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-03-web-apps-and-databases\n          \u2514\u2500\u2500 72-mysql-parameters\n              \u251c\u2500\u2500 main.tf\n              \u251c\u2500\u2500 variables.tf\n              \u251c\u2500\u2500 terraform.tfvars.example\n              \u251c\u2500\u2500 terraform.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-03-web-apps-and-databases/72-mysql-parameters"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "Here's how the pieces connect. The MySQL server \u2014 this time with a standby in another availability zone. And a server parameter, applied to the server by name. Two resources, one production-grade database. Now the code.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/72-mysql-parameters-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "Here's how the pieces connect.",
+     "nodes": [],
+     "edges": []
+    },
+    {
+     "narration": "The MySQL server \u2014 this time with a standby in another availability zone.",
+     "nodes": [
+      "rg",
+      "mysql"
+     ],
+     "edges": [
+      "rg-mysql"
+     ]
+    },
+    {
+     "narration": "And a server parameter, applied to the server by name. Two resources, one production-grade database.",
+     "nodes": [
+      "param"
+     ],
+     "edges": [
+      "mysql-param"
+     ]
+    },
+    {
+     "narration": "Now the code.",
+     "nodes": [],
+     "edges": []
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3",
+    "audio/S005.step4.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "Tooling pins \u2014 inline this time: azurerm and random, empty features block.",
+   "audio": "audio/S006.mp3",
+   "source_file": "main.tf",
+   "start_line": 6,
+   "end_line": 26,
+   "highlight_lines": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    14,
+    15,
+    16,
+    23,
+    24,
+    25
+   ],
+   "asset": "assets/code/72-mysql-parameters-providers.png",
+   "steps": [
+    {
+     "narration": "Tooling pins \u2014 inline this time: azurerm and random, empty features block.",
+     "active_lines": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      14,
+      15,
+      16,
+      23,
+      24,
+      25
+     ],
+     "active_tokens": [
+      "required_providers",
+      "azurerm",
+      "random",
+      "features"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "The sensitive MySQL admin password \u2014 no default, hidden from output.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 27,
+   "end_line": 32,
+   "highlight_lines": [
+    29,
+    30,
+    31,
+    32
+   ],
+   "asset": "assets/code/72-mysql-parameters-password.png",
+   "steps": [
+    {
+     "narration": "The sensitive MySQL admin password \u2014 no default, hidden from output.",
+     "active_lines": [
+      29,
+      30,
+      31,
+      32
+     ],
+     "active_tokens": [
+      "mysql_admin_password",
+      "sensitive"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "The stateful suffix \u2014 server names are global D N S names.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 33,
+   "end_line": 40,
+   "highlight_lines": [
+    36,
+    37,
+    38,
+    39
+   ],
+   "asset": "assets/code/72-mysql-parameters-suffix.png",
+   "steps": [
+    {
+     "narration": "The stateful suffix \u2014 server names are global D N S names.",
+     "active_lines": [
+      36,
+      37,
+      38,
+      39
+     ],
+     "active_tokens": [
+      "random_string",
+      "special",
+      "upper"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "CODE",
+   "narration": "The resource group.",
+   "audio": "audio/S009.mp3",
+   "source_file": "main.tf",
+   "start_line": 42,
+   "end_line": 46,
+   "highlight_lines": [
+    43,
+    44,
+    45
+   ],
+   "asset": "assets/code/72-mysql-parameters-rg.png",
+   "steps": [
+    {
+     "narration": "The resource group.",
+     "active_lines": [
+      43,
+      44,
+      45
+     ],
+     "active_tokens": [
+      "azurerm_resource_group",
+      "rg-mysql-adv"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S010",
+   "type": "CODE",
+   "narration": "The flexible server \u2014 group, region, login, password, SKU, version. The familiar block, ready for the upgrades. Zone one \u2014 the primary instance pinned to a specific availability zone. Deliberate placement, not the default spread. High availability: mode ZoneRedundant. Azure keeps a standby copy in a DIFFERENT zone, replicating continuously \u2014 failover is automatic when the primary's zone has a bad night. And the maintenance window: Sunday, two in the morning \u2014 Azure may only patch during times you chose. Your users never meet your patch.",
+   "audio": "audio/S010.mp3",
+   "source_file": "main.tf",
+   "start_line": 48,
+   "end_line": 74,
+   "highlight_lines": [
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56
+   ],
+   "asset": "assets/code/72-mysql-parameters-server.png",
+   "steps": [
+    {
+     "narration": "The flexible server \u2014 group, region, login, password, SKU, version. The familiar block, ready for the upgrades.",
+     "active_lines": [
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56
+     ],
+     "active_tokens": [
+      "azurerm_mysql_flexible_server",
+      "administrator_login",
+      "sku_name"
+     ]
+    },
+    {
+     "narration": "Zone one \u2014 the primary instance pinned to a specific availability zone. Deliberate placement, not the default spread.",
+     "active_lines": [
+      61
+     ],
+     "active_tokens": [
+      "zone"
+     ]
+    },
+    {
+     "narration": "High availability: mode ZoneRedundant. Azure keeps a standby copy in a DIFFERENT zone, replicating continuously \u2014 failover is automatic when the primary's zone has a bad night.",
+     "active_lines": [
+      63,
+      64,
+      65,
+      66
+     ],
+     "active_tokens": [
+      "high_availability",
+      "ZoneRedundant"
+     ]
+    },
+    {
+     "narration": "And the maintenance window: Sunday, two in the morning \u2014 Azure may only patch during times you chose. Your users never meet your patch.",
+     "active_lines": [
+      68,
+      69,
+      70,
+      71,
+      72,
+      73
+     ],
+     "active_tokens": [
+      "maintenance_window",
+      "day_of_week",
+      "start_hour"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "CODE",
+   "narration": "And a server parameter as its own resource: max connections, set to two hundred, applied to the server by resource group and server name. Every tunable is a resource \u2014 reviewed, versioned, applied by plan.",
+   "audio": "audio/S011.mp3",
+   "source_file": "main.tf",
+   "start_line": 76,
+   "end_line": 82,
+   "highlight_lines": [
+    77,
+    78,
+    79,
+    80,
+    81,
+    82
+   ],
+   "asset": "assets/code/72-mysql-parameters-parameter.png",
+   "steps": [
+    {
+     "narration": "And a server parameter as its own resource: max connections, set to two hundred, applied to the server by resource group and server name. Every tunable is a resource \u2014 reviewed, versioned, applied by plan.",
+     "active_lines": [
+      77,
+      78,
+      79,
+      80,
+      81,
+      82
+     ],
+     "active_tokens": [
+      "azurerm_mysql_flexible_server_configuration",
+      "max_connections",
+      "value"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "CODE",
+   "narration": "One output \u2014 the address your tools connect to.",
+   "audio": "audio/S012.mp3",
+   "source_file": "main.tf",
+   "start_line": 84,
+   "end_line": 86,
+   "highlight_lines": [
+    85
+   ],
+   "asset": "assets/code/72-mysql-parameters-outputs.png",
+   "steps": [
+    {
+     "narration": "One output \u2014 the address your tools connect to.",
+     "active_lines": [
+      85
+     ],
+     "active_tokens": [
+      "fqdn"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S013",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 4 to add.",
+   "audio": "audio/S013.mp3",
+   "asset": "assets/terminal/72-mysql-parameters-plan.svg"
+  },
+  {
+   "id": "S014",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: HA costs double. A standby is a second instance \u2014 the B one m s bill is twice the single-server lab. Two: The window is yours to lose. Pick the time your users are absent \u2014 Azure WILL patch, you only choose when. Three: Parameters are create-or-apply. max connections changes apply live, but verify per parameter \u2014 some require a restart. Four: A pinned zone is a choice. zone equals one keeps the primary predictable \u2014 but check your region has multiple zones before relying on them.",
+   "audio": "audio/S014.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "ZoneRedundant = ~2x the bill",
+    "Azure patches; you choose when",
+    "Some parameters restart the server",
+    "Verify zones exist in your region"
+   ]
+  },
+  {
+   "id": "S015",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: zone-redundant HA: a standby in another zone. Two: failover is automatic. Three: the maintenance window is yours to pick. Four: max_connections = 200, applied as a resource. Five: every tunable is infrastructure.",
+   "audio": "audio/S015.mp3",
+   "numbered": true,
+   "points": [
+    "zone-redundant HA: a standby in another zone",
+    "failover is automatic",
+    "the maintenance window is yours to pick",
+    "max_connections = 200, applied as a resource",
+    "every tunable is infrastructure"
+   ]
+  },
+  {
+   "id": "S016",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S016.mp3"
+  },
+  {
+   "id": "S017",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S017.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-03-web-apps-and-databases/72-mysql-parameters"
+  }
+ ]
+}

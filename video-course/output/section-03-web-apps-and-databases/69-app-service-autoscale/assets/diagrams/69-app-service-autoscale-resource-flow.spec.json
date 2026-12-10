@@ -1,0 +1,46 @@
+{
+ "layers": [
+  [
+   "rg"
+  ],
+  [
+   "as"
+  ],
+  [
+   "plan"
+  ],
+  [
+   "app"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "rg",
+   "label": "rg-appscale"
+  },
+  {
+   "id": "as",
+   "label": "autoscale-asp (2 rules)"
+  },
+  {
+   "id": "plan",
+   "label": "asp-appscale (P1v3)"
+  },
+  {
+   "id": "app",
+   "label": "app-appscale-<suffix>"
+  }
+ ],
+ "edges": [
+  {
+   "from": "as",
+   "to": "plan",
+   "label": "target_resource_id"
+  },
+  {
+   "from": "plan",
+   "to": "app",
+   "label": "service_plan_id"
+  }
+ ]
+}

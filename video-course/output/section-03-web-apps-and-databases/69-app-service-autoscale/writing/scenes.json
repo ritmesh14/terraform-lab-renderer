@@ -1,0 +1,467 @@
+{
+ "episode": "69-app-service-autoscale",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "Welcome back. Your app just got popular. The B one plan has one instance \u2014 always exactly one, no matter the load. This is Lab sixty nine: a Premium plan, a monitor autoscale setting, and rules that read the load and answer it \u2014 scale out past seventy percent C P U, scale in under thirty.",
+   "audio": "audio/S001.mp3",
+   "title": "Lab 69 \u2014 App Service Autoscale",
+   "lesson_label": "Section 3 \u00b7 Web apps and databases \u2014 Lab 69"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: the same autoscale resource drives VMSS too. Two: a profile is a policy set: 'default' applies always. Three: capacity: default 1, minimum 1, maximum 3. Four: ISO 8601 durations: PT1M = 1 minute, PT5M = 5.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "azurerm_monitor_autoscale_setting \u2014 plans and VMSS",
+    "Profiles \u2014 the always-on 'default'",
+    "Capacity bounds: default 1, min 1, max 3",
+    "PT1M / PT5M \u2014 ISO 8601 durations"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "The operations story starts here: the app you built becomes the app you run \u2014 at any load. Autoscale is the first self-managing behavior you give it.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 69-app-service-autoscale under Section three, Web apps and databases, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-03-web-apps-and-databases\n          \u2514\u2500\u2500 69-app-service-autoscale\n              \u251c\u2500\u2500 main.tf\n              \u251c\u2500\u2500 terraform.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-03-web-apps-and-databases/69-app-service-autoscale"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "Here's how the pieces connect. The Premium V three plan \u2014 the thing that gets scaled. The monitor autoscale setting points at the plan \u2014 target resource I D \u2014 and carries two rules. The app rides the plan; every app on the plan scales with it. One setting, two rules, three-instance ceiling. Now the code.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/69-app-service-autoscale-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "Here's how the pieces connect.",
+     "nodes": [],
+     "edges": []
+    },
+    {
+     "narration": "The Premium V three plan \u2014 the thing that gets scaled.",
+     "nodes": [
+      "plan"
+     ],
+     "edges": []
+    },
+    {
+     "narration": "The monitor autoscale setting points at the plan \u2014 target resource I D \u2014 and carries two rules.",
+     "nodes": [
+      "as"
+     ],
+     "edges": [
+      "as-plan"
+     ]
+    },
+    {
+     "narration": "The app rides the plan; every app on the plan scales with it.",
+     "nodes": [
+      "app"
+     ],
+     "edges": [
+      "plan-app"
+     ]
+    },
+    {
+     "narration": "One setting, two rules, three-instance ceiling. Now the code.",
+     "nodes": [],
+     "edges": []
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3",
+    "audio/S005.step4.mp3",
+    "audio/S005.step5.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "Tooling pins \u2014 inline this time: azurerm and random, empty features block.",
+   "audio": "audio/S006.mp3",
+   "source_file": "main.tf",
+   "start_line": 6,
+   "end_line": 26,
+   "highlight_lines": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    14,
+    15,
+    16,
+    23,
+    24,
+    25
+   ],
+   "asset": "assets/code/69-app-service-autoscale-providers.png",
+   "steps": [
+    {
+     "narration": "Tooling pins \u2014 inline this time: azurerm and random, empty features block.",
+     "active_lines": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      14,
+      15,
+      16,
+      23,
+      24,
+      25
+     ],
+     "active_tokens": [
+      "required_providers",
+      "azurerm",
+      "random",
+      "features"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "The stateful suffix \u2014 app names are globally unique.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 28,
+   "end_line": 35,
+   "highlight_lines": [
+    31,
+    32,
+    33,
+    34,
+    35
+   ],
+   "asset": "assets/code/69-app-service-autoscale-suffix.png",
+   "steps": [
+    {
+     "narration": "The stateful suffix \u2014 app names are globally unique.",
+     "active_lines": [
+      31,
+      32,
+      33,
+      34,
+      35
+     ],
+     "active_tokens": [
+      "random_string",
+      "special",
+      "upper"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "The resource group.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 37,
+   "end_line": 41,
+   "highlight_lines": [
+    38,
+    39,
+    40
+   ],
+   "asset": "assets/code/69-app-service-autoscale-rg.png",
+   "steps": [
+    {
+     "narration": "The resource group.",
+     "active_lines": [
+      38,
+      39,
+      40
+     ],
+     "active_tokens": [
+      "azurerm_resource_group",
+      "rg-appscale"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "CODE",
+   "narration": "And the tier lesson: Premium V three \u2014 P one v three. The Basic and Standard tiers don't support autoscale; you've reached the tier floor for the feature.",
+   "audio": "audio/S009.mp3",
+   "source_file": "main.tf",
+   "start_line": 43,
+   "end_line": 51,
+   "highlight_lines": [
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51
+   ],
+   "asset": "assets/code/69-app-service-autoscale-plan.png",
+   "steps": [
+    {
+     "narration": "And the tier lesson: Premium V three \u2014 P one v three. The Basic and Standard tiers don't support autoscale; you've reached the tier floor for the feature.",
+     "active_lines": [
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51
+     ],
+     "active_tokens": [
+      "azurerm_service_plan",
+      "sku_name",
+      "P1v3"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S010",
+   "type": "CODE",
+   "narration": "The web app on the Premium plan \u2014 same shape as always.",
+   "audio": "audio/S010.mp3",
+   "source_file": "main.tf",
+   "start_line": 53,
+   "end_line": 62,
+   "highlight_lines": [
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62
+   ],
+   "asset": "assets/code/69-app-service-autoscale-app.png",
+   "steps": [
+    {
+     "narration": "The web app on the Premium plan \u2014 same shape as always.",
+     "active_lines": [
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62
+     ],
+     "active_tokens": [
+      "azurerm_linux_web_app",
+      "service_plan_id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "CODE",
+   "narration": "The autoscale setting. It lives in the resource group, has a location like every resource, and points at the plan \u2014 target resource I D. That's what it scales. A profile is a policy set. 'Default' has no recurrence \u2014 it applies at all times. Its capacity block says: start at one instance, never fewer than one, never more than three. Rule one \u2014 scale OUT. The trigger: average C P U percentage, sampled every minute over a five-minute window. If it's greater than seventy, the action adds one instance, then waits a minute before acting again. Rule two \u2014 scale IN: under thirty percent, remove one. The P-T-one-M and P-T-five-M strings are I S O eight six zero one durations \u2014 one minute and five minutes. The same resource drives virtual machine scale sets.",
+   "audio": "audio/S011.mp3",
+   "source_file": "main.tf",
+   "start_line": 64,
+   "end_line": 118,
+   "highlight_lines": [
+    66,
+    67,
+    68,
+    69,
+    70
+   ],
+   "asset": "assets/code/69-app-service-autoscale-setting.png",
+   "steps": [
+    {
+     "narration": "The autoscale setting. It lives in the resource group, has a location like every resource, and points at the plan \u2014 target resource I D. That's what it scales.",
+     "active_lines": [
+      66,
+      67,
+      68,
+      69,
+      70
+     ],
+     "active_tokens": [
+      "azurerm_monitor_autoscale_setting",
+      "target_resource_id"
+     ]
+    },
+    {
+     "narration": "A profile is a policy set. 'Default' has no recurrence \u2014 it applies at all times. Its capacity block says: start at one instance, never fewer than one, never more than three.",
+     "active_lines": [
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78
+     ],
+     "active_tokens": [
+      "profile",
+      "capacity",
+      "default",
+      "minimum",
+      "maximum"
+     ]
+    },
+    {
+     "narration": "Rule one \u2014 scale OUT. The trigger: average C P U percentage, sampled every minute over a five-minute window. If it's greater than seventy, the action adds one instance, then waits a minute before acting again.",
+     "active_lines": [
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89,
+      90,
+      91,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97
+     ],
+     "active_tokens": [
+      "rule",
+      "metric_trigger",
+      "CpuPercentage",
+      "GreaterThan",
+      "threshold"
+     ]
+    },
+    {
+     "narration": "Rule two \u2014 scale IN: under thirty percent, remove one. The P-T-one-M and P-T-five-M strings are I S O eight six zero one durations \u2014 one minute and five minutes. The same resource drives virtual machine scale sets.",
+     "active_lines": [
+      99,
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115,
+      116
+     ],
+     "active_tokens": [
+      "LessThan",
+      "Decrease",
+      "ChangeCount"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "CODE",
+   "narration": "One output \u2014 the app's live URL. Load it, watch the monitor, and the rules answer.",
+   "audio": "audio/S012.mp3",
+   "source_file": "main.tf",
+   "start_line": 120,
+   "end_line": 122,
+   "highlight_lines": [
+    121
+   ],
+   "asset": "assets/code/69-app-service-autoscale-outputs.png",
+   "steps": [
+    {
+     "narration": "One output \u2014 the app's live URL. Load it, watch the monitor, and the rules answer.",
+     "active_lines": [
+      121
+     ],
+     "active_tokens": [
+      "default_hostname"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S013",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 5 to add.",
+   "audio": "audio/S013.mp3",
+   "asset": "assets/terminal/69-app-service-autoscale-plan.svg"
+  },
+  {
+   "id": "S014",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: Premium V three is the floor. Basic and Standard don't autoscale \u2014 the feature has a tier price. Two: Cooldowns prevent flapping. The P-T-one-M cooldown is the pause between actions \u2014 without it, one busy minute would bounce the count. Three: Autoscale changes the plan. Every app on the plan scales together \u2014 your neighbors come along. Four: Set a maximum you can pay for. Three instances of P one v three is real money \u2014 the ceiling is a budget line.",
+   "audio": "audio/S014.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "P1v3 is the autoscale entry tier",
+    "Cooldowns: the pause that prevents flapping",
+    "The plan scales; apps follow",
+    "Maximum = your budget ceiling"
+   ]
+  },
+  {
+   "id": "S015",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: azurerm_monitor_autoscale_setting targets the plan. Two: the 'default' profile applies at all times. Three: capacity: default 1, min 1, max 3. Four: CPU > 70% \u2192 add 1; CPU < 30% \u2192 remove 1. Five: PT1M / PT5M are ISO 8601 durations.",
+   "audio": "audio/S015.mp3",
+   "numbered": true,
+   "points": [
+    "azurerm_monitor_autoscale_setting targets the plan",
+    "the 'default' profile applies at all times",
+    "capacity: default 1, min 1, max 3",
+    "CPU > 70% \u2192 add 1; CPU < 30% \u2192 remove 1",
+    "PT1M / PT5M are ISO 8601 durations"
+   ]
+  },
+  {
+   "id": "S016",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S016.mp3"
+  },
+  {
+   "id": "S017",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S017.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-03-web-apps-and-databases/69-app-service-autoscale"
+  }
+ ]
+}

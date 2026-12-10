@@ -1,0 +1,40 @@
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # random_string.suffix will be created
+  + resource "random_string" "suffix" { ... }
+
+  # azurerm_resource_group.this will be created
+  + resource "azurerm_resource_group" "this" {
+      + name     = "rg-appscale"
+      + location = "eastus"
+    }
+
+  # azurerm_service_plan.this will be created
+  + resource "azurerm_service_plan" "this" {
+      + name     = "asp-appscale"
+      + sku_name = "P1v3"
+    }
+
+  # azurerm_linux_web_app.this will be created
+  + resource "azurerm_linux_web_app" "this" {
+      + name = "app-appscale-ab12cd"
+    }
+
+  # azurerm_monitor_autoscale_setting.plan will be created
+  + resource "azurerm_monitor_autoscale_setting" "plan" {
+      + name = "autoscale-asp"
+      + profile {
+          + name = "default"
+          + capacity {
+              + default = 1
+              + minimum = 1
+              + maximum = 3
+            }
+        }
+    }
+
+Plan: 5 to add, 0 to change, 0 to destroy.

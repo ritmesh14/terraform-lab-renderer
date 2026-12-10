@@ -1,0 +1,73 @@
+{
+ "episode": "69-app-service-autoscale",
+ "scenes": [
+  {
+   "id": "S001",
+   "narration": "Welcome back. Your app just got popular. The B one plan has one instance \u2014 always exactly one, no matter the load. This is Lab sixty nine: a Premium plan, a monitor autoscale setting, and rules that read the load and answer it \u2014 scale out past seventy percent C P U, scale in under thirty."
+  },
+  {
+   "id": "S002",
+   "narration": "Here's what you'll learn in this lesson. One: the same autoscale resource drives VMSS too. Two: a profile is a policy set: 'default' applies always. Three: capacity: default 1, minimum 1, maximum 3. Four: ISO 8601 durations: PT1M = 1 minute, PT5M = 5."
+  },
+  {
+   "id": "S003",
+   "narration": "The operations story starts here: the app you built becomes the app you run \u2014 at any load. Autoscale is the first self-managing behavior you give it."
+  },
+  {
+   "id": "S004",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 69-app-service-autoscale under Section three, Web apps and databases, and the files you'll see on screen are exactly the ones you'll open if you follow along."
+  },
+  {
+   "id": "S005",
+   "narration": "Here's how the pieces connect. The Premium V three plan \u2014 the thing that gets scaled. The monitor autoscale setting points at the plan \u2014 target resource I D \u2014 and carries two rules. The app rides the plan; every app on the plan scales with it. One setting, two rules, three-instance ceiling. Now the code."
+  },
+  {
+   "id": "S006",
+   "narration": "Tooling pins \u2014 inline this time: azurerm and random, empty features block."
+  },
+  {
+   "id": "S007",
+   "narration": "The stateful suffix \u2014 app names are globally unique."
+  },
+  {
+   "id": "S008",
+   "narration": "The resource group."
+  },
+  {
+   "id": "S009",
+   "narration": "And the tier lesson: Premium V three \u2014 P one v three. The Basic and Standard tiers don't support autoscale; you've reached the tier floor for the feature."
+  },
+  {
+   "id": "S010",
+   "narration": "The web app on the Premium plan \u2014 same shape as always."
+  },
+  {
+   "id": "S011",
+   "narration": "The autoscale setting. It lives in the resource group, has a location like every resource, and points at the plan \u2014 target resource I D. That's what it scales. A profile is a policy set. 'Default' has no recurrence \u2014 it applies at all times. Its capacity block says: start at one instance, never fewer than one, never more than three. Rule one \u2014 scale OUT. The trigger: average C P U percentage, sampled every minute over a five-minute window. If it's greater than seventy, the action adds one instance, then waits a minute before acting again. Rule two \u2014 scale IN: under thirty percent, remove one. The P-T-one-M and P-T-five-M strings are I S O eight six zero one durations \u2014 one minute and five minutes. The same resource drives virtual machine scale sets."
+  },
+  {
+   "id": "S012",
+   "narration": "One output \u2014 the app's live URL. Load it, watch the monitor, and the rules answer."
+  },
+  {
+   "id": "S013",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 5 to add."
+  },
+  {
+   "id": "S014",
+   "narration": "Here are the pitfalls in this lab. One: Premium V three is the floor. Basic and Standard don't autoscale \u2014 the feature has a tier price. Two: Cooldowns prevent flapping. The P-T-one-M cooldown is the pause between actions \u2014 without it, one busy minute would bounce the count. Three: Autoscale changes the plan. Every app on the plan scales together \u2014 your neighbors come along. Four: Set a maximum you can pay for. Three instances of P one v three is real money \u2014 the ceiling is a budget line."
+  },
+  {
+   "id": "S015",
+   "narration": "Quick recap \u2014 One: azurerm_monitor_autoscale_setting targets the plan. Two: the 'default' profile applies at all times. Three: capacity: default 1, min 1, max 3. Four: CPU > 70% \u2192 add 1; CPU < 30% \u2192 remove 1. Five: PT1M / PT5M are ISO 8601 durations."
+  },
+  {
+   "id": "S016",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure."
+  },
+  {
+   "id": "S017",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below"
+  }
+ ]
+}

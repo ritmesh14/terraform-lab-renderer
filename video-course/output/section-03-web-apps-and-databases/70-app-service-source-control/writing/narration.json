@@ -1,0 +1,77 @@
+{
+ "episode": "70-app-service-source-control",
+ "scenes": [
+  {
+   "id": "S001",
+   "narration": "Welcome back. You've been building apps by hand. Now the question every team asks: what if every push just... deployed? This is Lab seventy \u2014 App Service wired to a Git repository. Push code, Azure builds it, your site updates. Infrastructure by Terraform, application by Git."
+  },
+  {
+   "id": "S002",
+   "narration": "Here's what you'll learn in this lesson. One: the web app pulls from a Git repository. Two: a public repo needs no token \u2014 private needs a PAT. Three: use_manual_integration = false \u2192 Azure builds the CI. Four: git revert is your rollback \u2014 the old commit still exists."
+  },
+  {
+   "id": "S003",
+   "narration": "The final app lab closes the loop: Terraform builds the platform, Git delivers the product. The repo here is a public sample by default \u2014 swap in your own when you're ready."
+  },
+  {
+   "id": "S004",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 70-app-service-source-control under Section three, Web apps and databases, and the files you'll see on screen are exactly the ones you'll open if you follow along."
+  },
+  {
+   "id": "S005",
+   "narration": "Here's how the pieces connect. The Git repository \u2014 the sample Node app by default, your repo when you're ready. The app service, on its B one plan, waiting for code. And the wiring \u2014 Azure pulls from the repo on every push. Now the code."
+  },
+  {
+   "id": "S006",
+   "narration": "Tooling pins \u2014 inline this time: azurerm and random, empty features block."
+  },
+  {
+   "id": "S007",
+   "narration": "Two variables with defaults: the repo \u2014 Azure's public hello world sample \u2014 and the branch to track, main. Swap the URL to your own repository when you're ready."
+  },
+  {
+   "id": "S008",
+   "narration": "The stateful suffix \u2014 app names are globally unique."
+  },
+  {
+   "id": "S009",
+   "narration": "The resource group."
+  },
+  {
+   "id": "S010",
+   "narration": "The B one Linux plan \u2014 no tier floor this time; Git deploys work on Basic."
+  },
+  {
+   "id": "S011",
+   "narration": "The web app \u2014 name, region, group, plan. Site config pins the node runtime, matching the sample's stack."
+  },
+  {
+   "id": "S012",
+   "narration": "And the resource this lab exists for: app service source control. App I D targets the web app, repo URL and branch come from the variables \u2014 and use manual integration is false, meaning Azure handles the webhook and build. Push to the branch; the site follows."
+  },
+  {
+   "id": "S013",
+   "narration": "One output \u2014 the app's URL. Push to the repo and watch it update."
+  },
+  {
+   "id": "S014",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 5 to add."
+  },
+  {
+   "id": "S015",
+   "narration": "Here are the pitfalls in this lab. One: Public repo now, private later. A private repo needs a personal access token in the credentials block \u2014 never committed. Two: The branch matters. Azure watches one branch \u2014 pushes to other branches deploy nothing. Three: Rollback is a git revert. The old commit still exists; reverting and pushing restores the old build. Four: Secrets never go in the repo. The connection strings you built in earlier labs arrive via app settings \u2014 Git carries code, not keys."
+  },
+  {
+   "id": "S016",
+   "narration": "Quick recap \u2014 One: Azure deploys the app from Git on every push. Two: public repos need no token. Three: use_manual_integration = false \u2192 Azure builds it. Four: git revert is the rollback. Five: infrastructure by Terraform, product by Git."
+  },
+  {
+   "id": "S017",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure."
+  },
+  {
+   "id": "S018",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below"
+  }
+ ]
+}

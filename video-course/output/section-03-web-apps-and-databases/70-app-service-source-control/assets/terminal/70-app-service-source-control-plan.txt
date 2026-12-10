@@ -1,0 +1,33 @@
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # random_string.suffix will be created
+  + resource "random_string" "suffix" { ... }
+
+  # azurerm_resource_group.this will be created
+  + resource "azurerm_resource_group" "this" {
+      + name     = "rg-appsourcecontrol"
+      + location = "eastus"
+    }
+
+  # azurerm_service_plan.this will be created
+  + resource "azurerm_service_plan" "this" {
+      + name     = "asp-appsourcecontrol"
+      + sku_name = "B1"
+    }
+
+  # azurerm_linux_web_app.this will be created
+  + resource "azurerm_linux_web_app" "this" {
+      + name = "app-sourcecontrol-ab12cd"
+    }
+
+  # azurerm_app_service_source_control.this will be created
+  + resource "azurerm_app_service_source_control" "this" {
+      + repo_url = "https://github.com/Azure-Samples/nodejs-docs-hello-world"
+      + branch   = "main"
+    }
+
+Plan: 5 to add, 0 to change, 0 to destroy.

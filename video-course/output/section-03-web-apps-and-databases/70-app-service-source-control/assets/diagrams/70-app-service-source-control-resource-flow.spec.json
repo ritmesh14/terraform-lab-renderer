@@ -1,0 +1,44 @@
+{
+ "layers": [
+  [
+   "rg"
+  ],
+  [
+   "repo",
+   "plan"
+  ],
+  [
+   "app"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "rg",
+   "label": "rg-appsourcecontrol"
+  },
+  {
+   "id": "repo",
+   "label": "GitHub repo (public sample)"
+  },
+  {
+   "id": "plan",
+   "label": "asp-appsourcecontrol (B1)"
+  },
+  {
+   "id": "app",
+   "label": "app-sourcecontrol-<suffix>"
+  }
+ ],
+ "edges": [
+  {
+   "from": "repo",
+   "to": "app",
+   "label": "pulls on push"
+  },
+  {
+   "from": "plan",
+   "to": "app",
+   "label": "service_plan_id"
+  }
+ ]
+}

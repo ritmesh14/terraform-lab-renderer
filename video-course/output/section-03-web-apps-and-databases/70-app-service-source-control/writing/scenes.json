@@ -1,0 +1,427 @@
+{
+ "episode": "70-app-service-source-control",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "Welcome back. You've been building apps by hand. Now the question every team asks: what if every push just... deployed? This is Lab seventy \u2014 App Service wired to a Git repository. Push code, Azure builds it, your site updates. Infrastructure by Terraform, application by Git.",
+   "audio": "audio/S001.mp3",
+   "title": "Lab 70 \u2014 Deploying from Git",
+   "lesson_label": "Section 3 \u00b7 Web apps and databases \u2014 Lab 70"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: the web app pulls from a Git repository. Two: a public repo needs no token \u2014 private needs a PAT. Three: use_manual_integration = false \u2192 Azure builds the CI. Four: git revert is your rollback \u2014 the old commit still exists.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "The app pulls from Git",
+    "Public repo: no token needed",
+    "use_manual_integration = false \u2014 Azure builds it",
+    "Rollback = git revert"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "The final app lab closes the loop: Terraform builds the platform, Git delivers the product. The repo here is a public sample by default \u2014 swap in your own when you're ready.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 70-app-service-source-control under Section three, Web apps and databases, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-03-web-apps-and-databases\n          \u2514\u2500\u2500 70-app-service-source-control\n              \u251c\u2500\u2500 main.tf\n              \u251c\u2500\u2500 variables.tf\n              \u251c\u2500\u2500 terraform.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-03-web-apps-and-databases/70-app-service-source-control"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "Here's how the pieces connect. The Git repository \u2014 the sample Node app by default, your repo when you're ready. The app service, on its B one plan, waiting for code. And the wiring \u2014 Azure pulls from the repo on every push. Now the code.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/70-app-service-source-control-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "Here's how the pieces connect.",
+     "nodes": [],
+     "edges": []
+    },
+    {
+     "narration": "The Git repository \u2014 the sample Node app by default, your repo when you're ready.",
+     "nodes": [
+      "repo"
+     ],
+     "edges": []
+    },
+    {
+     "narration": "The app service, on its B one plan, waiting for code.",
+     "nodes": [
+      "plan",
+      "app"
+     ],
+     "edges": [
+      "plan-app"
+     ]
+    },
+    {
+     "narration": "And the wiring \u2014 Azure pulls from the repo on every push. Now the code.",
+     "nodes": [],
+     "edges": []
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3",
+    "audio/S005.step4.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "Tooling pins \u2014 inline this time: azurerm and random, empty features block.",
+   "audio": "audio/S006.mp3",
+   "source_file": "main.tf",
+   "start_line": 6,
+   "end_line": 26,
+   "highlight_lines": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    14,
+    15,
+    16,
+    23,
+    24,
+    25
+   ],
+   "asset": "assets/code/70-app-service-source-control-providers.png",
+   "steps": [
+    {
+     "narration": "Tooling pins \u2014 inline this time: azurerm and random, empty features block.",
+     "active_lines": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      14,
+      15,
+      16,
+      23,
+      24,
+      25
+     ],
+     "active_tokens": [
+      "required_providers",
+      "azurerm",
+      "random",
+      "features"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "Two variables with defaults: the repo \u2014 Azure's public hello world sample \u2014 and the branch to track, main. Swap the URL to your own repository when you're ready.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 27,
+   "end_line": 35,
+   "highlight_lines": [
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35
+   ],
+   "asset": "assets/code/70-app-service-source-control-variables.png",
+   "steps": [
+    {
+     "narration": "Two variables with defaults: the repo \u2014 Azure's public hello world sample \u2014 and the branch to track, main. Swap the URL to your own repository when you're ready.",
+     "active_lines": [
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35
+     ],
+     "active_tokens": [
+      "repo_url",
+      "Azure-Samples",
+      "branch"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "The stateful suffix \u2014 app names are globally unique.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 36,
+   "end_line": 43,
+   "highlight_lines": [
+    39,
+    40,
+    41,
+    42,
+    43
+   ],
+   "asset": "assets/code/70-app-service-source-control-suffix.png",
+   "steps": [
+    {
+     "narration": "The stateful suffix \u2014 app names are globally unique.",
+     "active_lines": [
+      39,
+      40,
+      41,
+      42,
+      43
+     ],
+     "active_tokens": [
+      "random_string",
+      "special",
+      "upper"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "CODE",
+   "narration": "The resource group.",
+   "audio": "audio/S009.mp3",
+   "source_file": "main.tf",
+   "start_line": 45,
+   "end_line": 49,
+   "highlight_lines": [
+    46,
+    47,
+    48
+   ],
+   "asset": "assets/code/70-app-service-source-control-rg.png",
+   "steps": [
+    {
+     "narration": "The resource group.",
+     "active_lines": [
+      46,
+      47,
+      48
+     ],
+     "active_tokens": [
+      "azurerm_resource_group",
+      "rg-appsourcecontrol"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S010",
+   "type": "CODE",
+   "narration": "The B one Linux plan \u2014 no tier floor this time; Git deploys work on Basic.",
+   "audio": "audio/S010.mp3",
+   "source_file": "main.tf",
+   "start_line": 51,
+   "end_line": 58,
+   "highlight_lines": [
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58
+   ],
+   "asset": "assets/code/70-app-service-source-control-plan.png",
+   "steps": [
+    {
+     "narration": "The B one Linux plan \u2014 no tier floor this time; Git deploys work on Basic.",
+     "active_lines": [
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58
+     ],
+     "active_tokens": [
+      "azurerm_service_plan",
+      "sku_name",
+      "B1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "CODE",
+   "narration": "The web app \u2014 name, region, group, plan. Site config pins the node runtime, matching the sample's stack.",
+   "audio": "audio/S011.mp3",
+   "source_file": "main.tf",
+   "start_line": 60,
+   "end_line": 69,
+   "highlight_lines": [
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69
+   ],
+   "asset": "assets/code/70-app-service-source-control-app.png",
+   "steps": [
+    {
+     "narration": "The web app \u2014 name, region, group, plan. Site config pins the node runtime, matching the sample's stack.",
+     "active_lines": [
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69
+     ],
+     "active_tokens": [
+      "azurerm_linux_web_app",
+      "application_stack",
+      "node_version"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "CODE",
+   "narration": "And the resource this lab exists for: app service source control. App I D targets the web app, repo URL and branch come from the variables \u2014 and use manual integration is false, meaning Azure handles the webhook and build. Push to the branch; the site follows.",
+   "audio": "audio/S012.mp3",
+   "source_file": "main.tf",
+   "start_line": 71,
+   "end_line": 79,
+   "highlight_lines": [
+    74,
+    75,
+    76,
+    77,
+    78,
+    79
+   ],
+   "asset": "assets/code/70-app-service-source-control-source-control.png",
+   "steps": [
+    {
+     "narration": "And the resource this lab exists for: app service source control. App I D targets the web app, repo URL and branch come from the variables \u2014 and use manual integration is false, meaning Azure handles the webhook and build. Push to the branch; the site follows.",
+     "active_lines": [
+      74,
+      75,
+      76,
+      77,
+      78,
+      79
+     ],
+     "active_tokens": [
+      "azurerm_app_service_source_control",
+      "app_id",
+      "repo_url",
+      "branch",
+      "use_manual_integration"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S013",
+   "type": "CODE",
+   "narration": "One output \u2014 the app's URL. Push to the repo and watch it update.",
+   "audio": "audio/S013.mp3",
+   "source_file": "main.tf",
+   "start_line": 81,
+   "end_line": 83,
+   "highlight_lines": [
+    82
+   ],
+   "asset": "assets/code/70-app-service-source-control-outputs.png",
+   "steps": [
+    {
+     "narration": "One output \u2014 the app's URL. Push to the repo and watch it update.",
+     "active_lines": [
+      82
+     ],
+     "active_tokens": [
+      "default_hostname"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S014",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 5 to add.",
+   "audio": "audio/S014.mp3",
+   "asset": "assets/terminal/70-app-service-source-control-plan.svg"
+  },
+  {
+   "id": "S015",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: Public repo now, private later. A private repo needs a personal access token in the credentials block \u2014 never committed. Two: The branch matters. Azure watches one branch \u2014 pushes to other branches deploy nothing. Three: Rollback is a git revert. The old commit still exists; reverting and pushing restores the old build. Four: Secrets never go in the repo. The connection strings you built in earlier labs arrive via app settings \u2014 Git carries code, not keys.",
+   "audio": "audio/S015.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "Private repos need a PAT",
+    "One branch, one pipeline",
+    "git revert restores the old build",
+    "Code in Git, secrets in settings"
+   ]
+  },
+  {
+   "id": "S016",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: Azure deploys the app from Git on every push. Two: public repos need no token. Three: use_manual_integration = false \u2192 Azure builds it. Four: git revert is the rollback. Five: infrastructure by Terraform, product by Git.",
+   "audio": "audio/S016.mp3",
+   "numbered": true,
+   "points": [
+    "Azure deploys the app from Git on every push",
+    "public repos need no token",
+    "use_manual_integration = false \u2192 Azure builds it",
+    "git revert is the rollback",
+    "infrastructure by Terraform, product by Git"
+   ]
+  },
+  {
+   "id": "S017",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S017.mp3"
+  },
+  {
+   "id": "S018",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S018.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-03-web-apps-and-databases/70-app-service-source-control"
+  }
+ ]
+}

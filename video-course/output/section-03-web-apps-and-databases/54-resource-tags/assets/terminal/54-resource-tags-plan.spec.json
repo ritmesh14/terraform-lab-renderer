@@ -1,0 +1,8 @@
+{
+ "mode": "illustrative",
+ "command": "terraform plan",
+ "output_file": "54-resource-tags-plan.txt",
+ "highlight": [
+  "Plan: 3 to add"
+ ]
+}

@@ -1,0 +1,372 @@
+{
+ "episode": "54-resource-tags",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "Welcome back. Here's a question your finance team will ask before your first bill arrives: which of these resources belongs to which team, and what are they costing us? The answer is tags \u2014 and Terraform makes them scale. This is Lab fifty four: standardize tags in locals, spread them with merge, and change one variable to retag an entire lab.",
+   "audio": "audio/S001.mp3",
+   "title": "Lab 54 \u2014 Resource Tags",
+   "lesson_label": "Section 3 \u00c2\u00b7 Web apps and databases \u2014 Lab 54"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: tags drive cost reporting, billing, and automation in Azure. Two: locals centralize common tags in one editable place. Three: merge() composes common tags with per-resource tags. Four: changing one variable retags every resource on the next apply.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "Tags \u2014 the metadata your bill is built from",
+    "locals.common_tags \u2014 one source of truth",
+    "merge() \u2014 common plus specific, no repetition",
+    "var.environment \u2014 retag everything with one word"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "Still in Section three's world of managed services, but this lab is pure Terraform-plus-Azure hygiene \u2014 the pattern you'll carry into every real subscription. Tags are how Terraform-built infrastructure becomes accountable infrastructure.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 54-resource-tags under Section three, Web apps and databases, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u00e2\u201d\u201d\u00e2\u201d\u20ac\u00e2\u201d\u20ac labs\n      \u00e2\u201d\u201d\u00e2\u201d\u20ac\u00e2\u201d\u20ac section-03-web-apps-and-databases\n          \u00e2\u201d\u201d\u00e2\u201d\u20ac\u00e2\u201d\u20ac 54-resource-tags\n              \u00e2\u201d\u0153\u00e2\u201d\u20ac\u00e2\u201d\u20ac main.tf\n              \u00e2\u201d\u0153\u00e2\u201d\u20ac\u00e2\u201d\u20ac terraform.tf\n              \u00e2\u201d\u201d\u00e2\u201d\u20ac\u00e2\u201d\u20ac README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-03-web-apps-and-databases/54-resource-tags"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "Here's how the pieces connect. One variable \u2014 environment \u2014 feeds the locals block where the common tags live. The resource group carries those tags directly. The storage account carries them too \u2014 but merged with its own tier tag, and the suffix baked into its name. Change the environment variable and every tag in the picture follows. Now the code.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/54-resource-tags-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "Here's how the pieces connect.",
+     "nodes": [],
+     "edges": []
+    },
+    {
+     "narration": "One variable \u2014 environment \u2014 feeds the locals block where the common tags live.",
+     "nodes": [
+      "env",
+      "common"
+     ],
+     "edges": [
+      "env-common"
+     ]
+    },
+    {
+     "narration": "The resource group carries those tags directly.",
+     "nodes": [
+      "rg"
+     ],
+     "edges": [
+      "common-rg"
+     ]
+    },
+    {
+     "narration": "The storage account carries them too \u2014 but merged with its own tier tag, and the suffix baked into its name.",
+     "nodes": [
+      "st"
+     ],
+     "edges": [
+      "common-st",
+      "rg-st"
+     ]
+    },
+    {
+     "narration": "Change the environment variable and every tag in the picture follows. Now the code.",
+     "nodes": [],
+     "edges": []
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3",
+    "audio/S005.step4.mp3",
+    "audio/S005.step5.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "The same pins as the rest of the section \u2014 azurerm, random, and the empty features block.",
+   "audio": "audio/S006.mp3",
+   "source_file": "terraform.tf",
+   "start_line": 1,
+   "end_line": 23,
+   "highlight_lines": [
+    3,
+    5,
+    6,
+    11,
+    21,
+    22
+   ],
+   "asset": "assets/code/54-resource-tags-providers.png",
+   "steps": [
+    {
+     "narration": "The same pins as the rest of the section \u2014 azurerm, random, and the empty features block.",
+     "active_lines": [
+      3,
+      5,
+      6,
+      11,
+      21,
+      22
+     ],
+     "active_tokens": [
+      "required_providers",
+      "azurerm",
+      "features"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "One input variable: environment, defaulting to dev. Flip it to prod and you'll watch the retag ripple through the whole lab.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 5,
+   "end_line": 10,
+   "highlight_lines": [
+    7,
+    8,
+    9
+   ],
+   "asset": "assets/code/54-resource-tags-variable.png",
+   "steps": [
+    {
+     "narration": "One input variable: environment, defaulting to dev. Flip it to prod and you'll watch the retag ripple through the whole lab.",
+     "active_lines": [
+      7,
+      8,
+      9
+     ],
+     "active_tokens": [
+      "environment",
+      "default"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "The locals block is where tags get standardized: environment from the variable, managed by terraform, and a cost center. Three keys, written once, reused everywhere.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 11,
+   "end_line": 18,
+   "highlight_lines": [
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+   ],
+   "asset": "assets/code/54-resource-tags-locals.png",
+   "steps": [
+    {
+     "narration": "The locals block is where tags get standardized: environment from the variable, managed by terraform, and a cost center. Three keys, written once, reused everywhere.",
+     "active_lines": [
+      13,
+      14,
+      15,
+      16,
+      17,
+      18
+     ],
+     "active_tokens": [
+      "common_tags",
+      "environment",
+      "managedby",
+      "costcenter"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "CODE",
+   "narration": "The random suffix keeps the storage account name unique \u2014 same stateful pattern as always. The resource group takes the common tags directly \u2014 one reference, no repetition \u2014 and its name carries the environment too.",
+   "audio": "audio/S009.mp3",
+   "source_file": "main.tf",
+   "start_line": 20,
+   "end_line": 34,
+   "highlight_lines": [
+    23,
+    24,
+    25,
+    26
+   ],
+   "asset": "assets/code/54-resource-tags-rg.png",
+   "steps": [
+    {
+     "narration": "The random suffix keeps the storage account name unique \u2014 same stateful pattern as always.",
+     "active_lines": [
+      23,
+      24,
+      25,
+      26
+     ],
+     "active_tokens": [
+      "random_string",
+      "special",
+      "upper"
+     ]
+    },
+    {
+     "narration": "The resource group takes the common tags directly \u2014 one reference, no repetition \u2014 and its name carries the environment too.",
+     "active_lines": [
+      30,
+      31,
+      32,
+      33,
+      34
+     ],
+     "active_tokens": [
+      "azurerm_resource_group",
+      "tags",
+      "local.common_tags"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S010",
+   "type": "CODE",
+   "narration": "The storage account: name, group, region, tier, replication \u2014 and then the tag line that matters. merge takes the common tags and adds one resource-specific tag \u2014 tier equals storage. Later maps win in merge, so the specific tag lands on top of the common set.",
+   "audio": "audio/S010.mp3",
+   "source_file": "main.tf",
+   "start_line": 36,
+   "end_line": 44,
+   "highlight_lines": [
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42
+   ],
+   "asset": "assets/code/54-resource-tags-storage.png",
+   "steps": [
+    {
+     "narration": "The storage account: name, group, region, tier, replication \u2014 and then the tag line that matters.",
+     "active_lines": [
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42
+     ],
+     "active_tokens": [
+      "azurerm_storage_account",
+      "account_tier"
+     ]
+    },
+    {
+     "narration": "merge takes the common tags and adds one resource-specific tag \u2014 tier equals storage. Later maps win in merge, so the specific tag lands on top of the common set.",
+     "active_lines": [
+      43
+     ],
+     "active_tokens": [
+      "merge",
+      "local.common_tags",
+      "tier"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "CODE",
+   "narration": "Two outputs print the tags that actually landed \u2014 your proof after apply that both resources were tagged.",
+   "audio": "audio/S011.mp3",
+   "source_file": "main.tf",
+   "start_line": 46,
+   "end_line": 48,
+   "highlight_lines": [
+    47,
+    48
+   ],
+   "asset": "assets/code/54-resource-tags-outputs.png",
+   "steps": [
+    {
+     "narration": "Two outputs print the tags that actually landed \u2014 your proof after apply that both resources were tagged.",
+     "active_lines": [
+      47,
+      48
+     ],
+     "active_tokens": [
+      "output",
+      "tags"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 3 to add: every resource in this lab is a create, nothing changes, nothing destroys.",
+   "audio": "audio/S012.mp3",
+   "asset": "assets/terminal/54-resource-tags-plan.svg"
+  },
+  {
+   "id": "S013",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: Tags on only some resources break the report. Cost reporting only works when everything carries the same keys \u2014 a resource without tags is invisible money. Two: merge order matters. In merge, later arguments win \u2014 if a common key and a specific key clash, the specific one must come last. Three: Keep tag keys boring and consistent. environment, managed by, cost center \u2014 pick the spelling once, in locals, and never improvise variants. Four: Tags describe, they don't enforce. A tag saying production stops nothing \u2014 enforcement is policy, which is a later lab in this course.",
+   "audio": "audio/S013.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "Tag every resource",
+    "Later maps win in merge()",
+    "One spelling, in locals",
+    "Tags describe \u2014 policy enforces"
+   ]
+  },
+  {
+   "id": "S014",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: tags turn resources into accountable, billable units. Two: locals centralize the common set. Three: merge() adds resource-specific tags on top. Four: one variable \u2014 environment \u2014 retags everything. Five: outputs verify the tags that landed.",
+   "audio": "audio/S014.mp3",
+   "numbered": true,
+   "points": [
+    "tags turn resources into accountable, billable units",
+    "locals centralize the common set",
+    "merge() adds resource-specific tags on top",
+    "one variable \u2014 environment \u2014 retags everything",
+    "outputs verify the tags that landed"
+   ]
+  },
+  {
+   "id": "S015",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S015.mp3"
+  },
+  {
+   "id": "S016",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S016.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-03-web-apps-and-databases/54-resource-tags"
+  }
+ ]
+}

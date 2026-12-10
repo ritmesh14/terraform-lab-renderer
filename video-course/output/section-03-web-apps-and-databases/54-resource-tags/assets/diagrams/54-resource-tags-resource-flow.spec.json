@@ -1,0 +1,54 @@
+{
+ "layers": [
+  [
+   "env"
+  ],
+  [
+   "common"
+  ],
+  [
+   "rg",
+   "st"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "env",
+   "label": "var.environment"
+  },
+  {
+   "id": "common",
+   "label": "local.common_tags"
+  },
+  {
+   "id": "rg",
+   "label": "rg-tags-<env>"
+  },
+  {
+   "id": "st",
+   "label": "sttags<env><suffix> (+ tier)"
+  }
+ ],
+ "edges": [
+  {
+   "from": "env",
+   "to": "common",
+   "label": "flows into"
+  },
+  {
+   "from": "common",
+   "to": "rg",
+   "label": "tags"
+  },
+  {
+   "from": "common",
+   "to": "st",
+   "label": "tags"
+  },
+  {
+   "from": "rg",
+   "to": "st",
+   "label": "region"
+  }
+ ]
+}

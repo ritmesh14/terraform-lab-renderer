@@ -1,0 +1,73 @@
+{
+ "episode": "71-sql-entra-admin",
+ "scenes": [
+  {
+   "id": "S001",
+   "narration": "Welcome back. Shared passwords are the weakest thing in your database story \u2014 everyone types the same secret, forever. Microsoft's answer is Entra ID: sign in with an identity, not a string. This is Lab seventy one \u2014 an Entra admin on your SQL server, and a managed identity so the server itself can authenticate without secrets."
+  },
+  {
+   "id": "S002",
+   "narration": "Here's what you'll learn in this lesson. One: an Entra ID admin signs in with an identity, no shared password. Two: azurerm_client_config returns the identity running Terraform. Three: a SystemAssigned managed identity authenticates without secrets. Four: the object_id and tenant_id come from the data source."
+  },
+  {
+   "id": "S003",
+   "narration": "The security thread of the section: first you handled the password carefully; now you can start removing it. This lab is the door to the identity chapters of section five."
+  },
+  {
+   "id": "S004",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 71-sql-entra-admin under Section three, Web apps and databases, and the files you'll see on screen are exactly the ones you'll open if you follow along."
+  },
+  {
+   "id": "S005",
+   "narration": "Here's how the pieces connect. A data source reads the identity running Terraform \u2014 you, after az login. Its object I D and tenant I D come from Azure, not from a file. The SQL server takes those as its Entra admin \u2014 sign in with your identity, no shared password. And the database, on the server, as always. Now the code."
+  },
+  {
+   "id": "S006",
+   "narration": "Tooling pins \u2014 inline this time: azurerm and random, empty features block."
+  },
+  {
+   "id": "S007",
+   "narration": "The data source: azurerm client config. It reads the identity running Terraform \u2014 you, after az login \u2014 and returns its object I D and tenant I D. Your identity becomes configuration."
+  },
+  {
+   "id": "S008",
+   "narration": "The stateful suffix \u2014 server names are global D N S names."
+  },
+  {
+   "id": "S009",
+   "narration": "The resource group."
+  },
+  {
+   "id": "S010",
+   "narration": "The logical server, version twelve. The azuread administrator block: login username Entra admin, and the object I D and tenant I D straight from the data source. This is the identity that signs in \u2014 no shared secret to rotate, no password to leak. And identity type SystemAssigned \u2014 the server itself gets a managed identity, so it can authenticate to other Azure resources later without storing a single secret."
+  },
+  {
+   "id": "S011",
+   "narration": "The database on the server, Basic tier \u2014 the same shape you know."
+  },
+  {
+   "id": "S012",
+   "narration": "One output \u2014 the server address to connect to with Entra auth."
+  },
+  {
+   "id": "S013",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 4 to add."
+  },
+  {
+   "id": "S014",
+   "narration": "Here are the pitfalls in this lab. One: The shared password still exists. The SQL login is still there \u2014 this lab adds the identity path; removing the shared secret is a later, deliberate step. Two: client config is about you. The data source reads whoever runs terraform \u2014 in a pipeline that's a service principal, and the admin follows. Three: Managed identity comes free. One line \u2014 and the server can later authenticate anywhere Entra is accepted. Four: Sign in with the right tool. Azure Data Studio and SSMS support Entra auth \u2014 pick it in the connection dialog."
+  },
+  {
+   "id": "S015",
+   "narration": "Quick recap \u2014 One: azurerm_client_config reads your identity. Two: azuread administrator sets the Entra admin. Three: object_id and tenant_id from the data source. Four: SystemAssigned managed identity \u2014 no secrets. Five: identity is the door out of shared passwords."
+  },
+  {
+   "id": "S016",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure."
+  },
+  {
+   "id": "S017",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below"
+  }
+ ]
+}

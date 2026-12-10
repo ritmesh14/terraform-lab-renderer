@@ -1,0 +1,49 @@
+{
+ "layers": [
+  [
+   "you",
+   "rg"
+  ],
+  [
+   "server"
+  ],
+  [
+   "db"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "you",
+   "label": "you (az login)"
+  },
+  {
+   "id": "rg",
+   "label": "rg-sql-entra"
+  },
+  {
+   "id": "server",
+   "label": "sql-entra-<suffix> + MI"
+  },
+  {
+   "id": "db",
+   "label": "sqldb-entra (Basic)"
+  }
+ ],
+ "edges": [
+  {
+   "from": "you",
+   "to": "server",
+   "label": "object_id"
+  },
+  {
+   "from": "rg",
+   "to": "server",
+   "label": "region"
+  },
+  {
+   "from": "server",
+   "to": "db",
+   "label": "server_id"
+  }
+ ]
+}

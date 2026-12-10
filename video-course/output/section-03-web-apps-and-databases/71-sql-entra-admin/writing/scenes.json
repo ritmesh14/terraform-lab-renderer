@@ -1,0 +1,390 @@
+{
+ "episode": "71-sql-entra-admin",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "Welcome back. Shared passwords are the weakest thing in your database story \u2014 everyone types the same secret, forever. Microsoft's answer is Entra ID: sign in with an identity, not a string. This is Lab seventy one \u2014 an Entra admin on your SQL server, and a managed identity so the server itself can authenticate without secrets.",
+   "audio": "audio/S001.mp3",
+   "title": "Lab 71 \u2014 Entra ID Admin for SQL",
+   "lesson_label": "Section 3 \u00b7 Web apps and databases \u2014 Lab 71"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: an Entra ID admin signs in with an identity, no shared password. Two: azurerm_client_config returns the identity running Terraform. Three: a SystemAssigned managed identity authenticates without secrets. Four: the object_id and tenant_id come from the data source.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "Entra admin \u2014 identity, not password",
+    "azurerm_client_config \u2014 who am I?",
+    "SystemAssigned identity \u2014 no secrets",
+    "object_id + tenant_id from the data source"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "The security thread of the section: first you handled the password carefully; now you can start removing it. This lab is the door to the identity chapters of section five.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 71-sql-entra-admin under Section three, Web apps and databases, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-03-web-apps-and-databases\n          \u2514\u2500\u2500 71-sql-entra-admin\n              \u251c\u2500\u2500 main.tf\n              \u251c\u2500\u2500 terraform.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-03-web-apps-and-databases/71-sql-entra-admin"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "Here's how the pieces connect. A data source reads the identity running Terraform \u2014 you, after az login. Its object I D and tenant I D come from Azure, not from a file. The SQL server takes those as its Entra admin \u2014 sign in with your identity, no shared password. And the database, on the server, as always. Now the code.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/71-sql-entra-admin-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "Here's how the pieces connect.",
+     "nodes": [],
+     "edges": []
+    },
+    {
+     "narration": "A data source reads the identity running Terraform \u2014 you, after az login. Its object I D and tenant I D come from Azure, not from a file.",
+     "nodes": [
+      "you"
+     ],
+     "edges": []
+    },
+    {
+     "narration": "The SQL server takes those as its Entra admin \u2014 sign in with your identity, no shared password.",
+     "nodes": [
+      "rg",
+      "server"
+     ],
+     "edges": [
+      "you-server",
+      "rg-server"
+     ]
+    },
+    {
+     "narration": "And the database, on the server, as always. Now the code.",
+     "nodes": [
+      "db"
+     ],
+     "edges": []
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3",
+    "audio/S005.step4.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "Tooling pins \u2014 inline this time: azurerm and random, empty features block.",
+   "audio": "audio/S006.mp3",
+   "source_file": "main.tf",
+   "start_line": 6,
+   "end_line": 26,
+   "highlight_lines": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    14,
+    15,
+    16,
+    23,
+    24,
+    25
+   ],
+   "asset": "assets/code/71-sql-entra-admin-providers.png",
+   "steps": [
+    {
+     "narration": "Tooling pins \u2014 inline this time: azurerm and random, empty features block.",
+     "active_lines": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      14,
+      15,
+      16,
+      23,
+      24,
+      25
+     ],
+     "active_tokens": [
+      "required_providers",
+      "azurerm",
+      "random",
+      "features"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "The data source: azurerm client config. It reads the identity running Terraform \u2014 you, after az login \u2014 and returns its object I D and tenant I D. Your identity becomes configuration.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 28,
+   "end_line": 30,
+   "highlight_lines": [
+    30
+   ],
+   "asset": "assets/code/71-sql-entra-admin-client-config.png",
+   "steps": [
+    {
+     "narration": "The data source: azurerm client config. It reads the identity running Terraform \u2014 you, after az login \u2014 and returns its object I D and tenant I D. Your identity becomes configuration.",
+     "active_lines": [
+      30
+     ],
+     "active_tokens": [
+      "azurerm_client_config"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "The stateful suffix \u2014 server names are global D N S names.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 32,
+   "end_line": 39,
+   "highlight_lines": [
+    35,
+    36,
+    37,
+    38,
+    39
+   ],
+   "asset": "assets/code/71-sql-entra-admin-suffix.png",
+   "steps": [
+    {
+     "narration": "The stateful suffix \u2014 server names are global D N S names.",
+     "active_lines": [
+      35,
+      36,
+      37,
+      38,
+      39
+     ],
+     "active_tokens": [
+      "random_string",
+      "special",
+      "upper"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "CODE",
+   "narration": "The resource group.",
+   "audio": "audio/S009.mp3",
+   "source_file": "main.tf",
+   "start_line": 41,
+   "end_line": 45,
+   "highlight_lines": [
+    42,
+    43,
+    44
+   ],
+   "asset": "assets/code/71-sql-entra-admin-rg.png",
+   "steps": [
+    {
+     "narration": "The resource group.",
+     "active_lines": [
+      42,
+      43,
+      44
+     ],
+     "active_tokens": [
+      "azurerm_resource_group",
+      "rg-sql-entra"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S010",
+   "type": "CODE",
+   "narration": "The logical server, version twelve. The azuread administrator block: login username Entra admin, and the object I D and tenant I D straight from the data source. This is the identity that signs in \u2014 no shared secret to rotate, no password to leak. And identity type SystemAssigned \u2014 the server itself gets a managed identity, so it can authenticate to other Azure resources later without storing a single secret.",
+   "audio": "audio/S010.mp3",
+   "source_file": "main.tf",
+   "start_line": 47,
+   "end_line": 68,
+   "highlight_lines": [
+    49,
+    50,
+    51,
+    52,
+    53
+   ],
+   "asset": "assets/code/71-sql-entra-admin-server.png",
+   "steps": [
+    {
+     "narration": "The logical server, version twelve.",
+     "active_lines": [
+      49,
+      50,
+      51,
+      52,
+      53
+     ],
+     "active_tokens": [
+      "azurerm_mssql_server",
+      "version",
+      "12.0"
+     ]
+    },
+    {
+     "narration": "The azuread administrator block: login username Entra admin, and the object I D and tenant I D straight from the data source. This is the identity that signs in \u2014 no shared secret to rotate, no password to leak.",
+     "active_lines": [
+      61,
+      62,
+      63,
+      64,
+      65
+     ],
+     "active_tokens": [
+      "azuread_administrator",
+      "object_id",
+      "tenant_id"
+     ]
+    },
+    {
+     "narration": "And identity type SystemAssigned \u2014 the server itself gets a managed identity, so it can authenticate to other Azure resources later without storing a single secret.",
+     "active_lines": [
+      67,
+      68
+     ],
+     "active_tokens": [
+      "identity",
+      "SystemAssigned"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "CODE",
+   "narration": "The database on the server, Basic tier \u2014 the same shape you know.",
+   "audio": "audio/S011.mp3",
+   "source_file": "main.tf",
+   "start_line": 70,
+   "end_line": 75,
+   "highlight_lines": [
+    71,
+    72,
+    73,
+    74,
+    75
+   ],
+   "asset": "assets/code/71-sql-entra-admin-database.png",
+   "steps": [
+    {
+     "narration": "The database on the server, Basic tier \u2014 the same shape you know.",
+     "active_lines": [
+      71,
+      72,
+      73,
+      74,
+      75
+     ],
+     "active_tokens": [
+      "azurerm_mssql_database",
+      "sqldb-entra",
+      "Basic"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "CODE",
+   "narration": "One output \u2014 the server address to connect to with Entra auth.",
+   "audio": "audio/S012.mp3",
+   "source_file": "main.tf",
+   "start_line": 77,
+   "end_line": 79,
+   "highlight_lines": [
+    78
+   ],
+   "asset": "assets/code/71-sql-entra-admin-outputs.png",
+   "steps": [
+    {
+     "narration": "One output \u2014 the server address to connect to with Entra auth.",
+     "active_lines": [
+      78
+     ],
+     "active_tokens": [
+      "fully_qualified_domain_name"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S013",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 4 to add.",
+   "audio": "audio/S013.mp3",
+   "asset": "assets/terminal/71-sql-entra-admin-plan.svg"
+  },
+  {
+   "id": "S014",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: The shared password still exists. The SQL login is still there \u2014 this lab adds the identity path; removing the shared secret is a later, deliberate step. Two: client config is about you. The data source reads whoever runs terraform \u2014 in a pipeline that's a service principal, and the admin follows. Three: Managed identity comes free. One line \u2014 and the server can later authenticate anywhere Entra is accepted. Four: Sign in with the right tool. Azure Data Studio and SSMS support Entra auth \u2014 pick it in the connection dialog.",
+   "audio": "audio/S014.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "Added, not replaced",
+    "The runner becomes the admin",
+    "SystemAssigned: one line, no secrets",
+    "Choose Entra in the client"
+   ]
+  },
+  {
+   "id": "S015",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: azurerm_client_config reads your identity. Two: azuread administrator sets the Entra admin. Three: object_id and tenant_id from the data source. Four: SystemAssigned managed identity \u2014 no secrets. Five: identity is the door out of shared passwords.",
+   "audio": "audio/S015.mp3",
+   "numbered": true,
+   "points": [
+    "azurerm_client_config reads your identity",
+    "azuread administrator sets the Entra admin",
+    "object_id and tenant_id from the data source",
+    "SystemAssigned managed identity \u2014 no secrets",
+    "identity is the door out of shared passwords"
+   ]
+  },
+  {
+   "id": "S016",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S016.mp3"
+  },
+  {
+   "id": "S017",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S017.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-03-web-apps-and-databases/71-sql-entra-admin"
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "layers": [
+  [
+   "schema"
+  ],
+  [
+   "db"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "schema",
+   "label": "schema.sql (T-SQL)"
+  },
+  {
+   "id": "db",
+   "label": "your database"
+  }
+ ],
+ "edges": [
+  {
+   "from": "schema",
+   "to": "db",
+   "label": "lab 63 runs it with sqlcmd"
+  }
+ ]
+}

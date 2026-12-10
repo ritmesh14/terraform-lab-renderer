@@ -1,0 +1,11 @@
+PS> az webapp deployment slot swap \
+     --name app-slots-ab12cd \
+     --resource-group rg-slots \
+     --slot staging \
+     --target-slot production
+{
+  "name": "app-slots-ab12cd",
+  "resourceGroup": "rg-slots",
+  "sourceSlotName": "staging",
+  "targetSwapSlot": "production"
+}

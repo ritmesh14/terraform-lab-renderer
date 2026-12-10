@@ -1,0 +1,8 @@
+{
+ "mode": "illustrative",
+ "command": "az webapp deployment slot swap",
+ "output_file": "56-deployment-slots-swap-swap.txt",
+ "highlight": [
+  "\"targetSwapSlot\": \"production\""
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "layers": [
+  [
+   "staging"
+  ],
+  [
+   "production"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "staging",
+   "label": "staging (new build, warm)"
+  },
+  {
+   "id": "production",
+   "label": "production (live)"
+  }
+ ],
+ "edges": [
+  {
+   "from": "staging",
+   "to": "production",
+   "label": "swap / swap back"
+  }
+ ]
+}

@@ -1,0 +1,148 @@
+{
+ "episode": "56-deployment-slots-swap",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "Welcome back. You have a warm staging slot from the last lab. Now the move that makes it all worth it: the swap. And here's the twist \u2014 you won't do it with Terraform, and by the end of this lesson you'll know exactly why. This is Lab fifty six.",
+   "audio": "audio/S001.mp3",
+   "title": "Lab 56 \u2014 Deployment Slots (Swap)",
+   "lesson_label": "Section 3 \u00c2\u00b7 Web apps and databases \u2014 Lab 56"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: the swap is a runtime action, done with the Azure CLI. Two: Terraform can't swap \u2014 the desired state never changes. Three: sticky settings stay with the slot through the swap. Four: rollback is a second swap \u2014 the old build is still there.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "az webapp deployment slot swap \u2014 the move",
+    "No plan diff \u2014 why Terraform can't swap",
+    "Sticky settings travel with the slot",
+    "Rollback \u2014 swap it right back"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "This is the shortest lab in the section on purpose: lab fifty five built the slots, and this lab is one command that flips them. But that command carries a big lesson about what Terraform is \u2014 and what it deliberately is not.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 56-deployment-slots-swap under Section three, Web apps and databases, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u00e2\u201d\u201d\u00e2\u201d\u20ac\u00e2\u201d\u20ac labs\n      \u00e2\u201d\u201d\u00e2\u201d\u20ac\u00e2\u201d\u20ac section-03-web-apps-and-databases\n          \u00e2\u201d\u201d\u00e2\u201d\u20ac\u00e2\u201d\u20ac 56-deployment-slots-swap\n              \u00e2\u201d\u201d\u00e2\u201d\u20ac\u00e2\u201d\u20ac README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-03-web-apps-and-databases/56-deployment-slots-swap"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "Here's how the pieces connect \u2014 there are only two. Staging holds the new build, warmed and ready. Production holds the live build. The swap exchanges them \u2014 and swapping again rolls back, because the old build is still sitting right there. No resources are created or destroyed. Both slots exist before and after \u2014 only which code runs where flips.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/56-deployment-slots-swap-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "Here's how the pieces connect \u2014 there are only two.",
+     "nodes": [],
+     "edges": []
+    },
+    {
+     "narration": "Staging holds the new build, warmed and ready.",
+     "nodes": [
+      "staging"
+     ],
+     "edges": []
+    },
+    {
+     "narration": "Production holds the live build. The swap exchanges them \u2014 and swapping again rolls back, because the old build is still sitting right there.",
+     "nodes": [
+      "production"
+     ],
+     "edges": [
+      "staging-production"
+     ]
+    },
+    {
+     "narration": "No resources are created or destroyed. Both slots exist before and after \u2014 only which code runs where flips.",
+     "nodes": [],
+     "edges": []
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3",
+    "audio/S005.step4.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CONCEPT",
+   "narration": "Think about what Terraform does: it compares desired state with real state and reconciles them. Now look at a swap through that lens. Before: a production slot, a staging slot. After: a production slot, a staging slot. Both resources still exist with the same names, the same settings \u2014 the desired state never changed, so there is nothing for a plan to reconcile. A swap is a runtime action, and runtime actions belong to the Azure CLI. That's not a gap in Terraform \u2014 it's the boundary of what infrastructure as code means.",
+   "audio": "audio/S006.mp3",
+   "heading": "Why Terraform can't swap"
+  },
+  {
+   "id": "S007",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative az webapp deployment slot swap output \u2014 the shape you'll see when you run it yourself. The line to notice is \"targetSwapSlot\": \"production\": every resource in this lab is a create, nothing changes, nothing destroys.",
+   "audio": "audio/S007.mp3",
+   "asset": "assets/terminal/56-deployment-slots-swap-swap.svg"
+  },
+  {
+   "id": "S008",
+   "type": "CONCEPT",
+   "narration": "After the swap, open the app's production URL \u2014 the one without a subdomain. It now serves what staging served a moment earlier: no redeploy, and the already-warmed instances keep running. In the portal, under the app's deployment slots, the two slots have traded builds. It is the closest thing to a teleport in Azure.",
+   "audio": "audio/S008.mp3",
+   "heading": "What you'll see"
+  },
+  {
+   "id": "S009",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: Direction is explicit. The command says which slot swaps into which target \u2014 read it twice; a wrong direction promotes the wrong build. Two: Sticky settings stay with the slot. Settings flagged as slot settings \u2014 often a database connection string \u2014 travel with the slot, so staging keeps pointing at the test database after the swap. Three: Swap warm, not cold. The whole trick is that staging is already running its build \u2014 swapping a cold slot buys you nothing over a redeploy. Four: No Terraform resource exists for this. If you want the swap in a pipeline, it's a C L I step in that pipeline \u2014 not a resource block.",
+   "audio": "audio/S009.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "slot staging, target-slot production",
+    "Sticky settings don't move with the build",
+    "Warm before you swap",
+    "It's a CLI step, not a resource"
+   ]
+  },
+  {
+   "id": "S010",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: the swap promotes the warm slot to production. Two: desired state never changes \u2014 so Terraform can't do it. Three: az webapp deployment slot swap is the one command. Four: sticky settings travel with the slot. Five: rollback is just swapping back.",
+   "audio": "audio/S010.mp3",
+   "numbered": true,
+   "points": [
+    "the swap promotes the warm slot to production",
+    "desired state never changes \u2014 so Terraform can't do it",
+    "az webapp deployment slot swap is the one command",
+    "sticky settings travel with the slot",
+    "rollback is just swapping back"
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S011.mp3"
+  },
+  {
+   "id": "S012",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S012.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-03-web-apps-and-databases/56-deployment-slots-swap"
+  }
+ ]
+}

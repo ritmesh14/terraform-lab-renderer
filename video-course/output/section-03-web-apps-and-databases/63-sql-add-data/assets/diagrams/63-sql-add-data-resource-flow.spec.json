@@ -1,0 +1,39 @@
+{
+ "layers": [
+  [
+   "schema"
+  ],
+  [
+   "cmd"
+  ],
+  [
+   "db"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "schema",
+   "label": "schema.sql (lab 61)"
+  },
+  {
+   "id": "cmd",
+   "label": "sqlcmd (this lab)"
+  },
+  {
+   "id": "db",
+   "label": "sqldb-app (lab 58)"
+  }
+ ],
+ "edges": [
+  {
+   "from": "schema",
+   "to": "cmd",
+   "label": "reads"
+  },
+  {
+   "from": "cmd",
+   "to": "db",
+   "label": "runs the T-SQL"
+  }
+ ]
+}

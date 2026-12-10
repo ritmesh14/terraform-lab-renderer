@@ -1,0 +1,8 @@
+{
+ "mode": "illustrative",
+ "command": "terraform output + sqlcmd",
+ "output_file": "63-sql-add-data-sqlcmd.txt",
+ "highlight": [
+  "3 rows affected"
+ ]
+}

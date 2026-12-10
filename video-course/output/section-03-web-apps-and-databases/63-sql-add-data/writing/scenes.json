@@ -1,0 +1,156 @@
+{
+ "episode": "63-sql-add-data",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "Welcome back. You authored a schema file in lab sixty one. Your database is waiting from lab fifty eight. This lab is the handshake between them \u2014 and it happens outside Terraform, on purpose. This is Lab sixty three: loading data with sqlcmd.",
+   "audio": "audio/S001.mp3",
+   "title": "Lab 63 \u2014 Loading Data with sqlcmd",
+   "lesson_label": "Section 3 \u00b7 Web apps and databases \u2014 Lab 63"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: Terraform never runs T-SQL \u2014 sqlcmd is the recommended path. Two: terraform output hands sqlcmd the server address. Three: the firewall must allow your machine BEFORE sqlcmd connects. Four: the same sqlcmd call becomes a pipeline step in C I C D.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "sqlcmd \u2014 the recommended data path",
+    "terraform output \u2014 the bridge between tools",
+    "Firewall first \u2014 or the connection is refused",
+    "The same call, later, in your release pipeline"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "This is the second half of the prepare-and-load story: lab sixty one wrote the T-SQL, this lab runs it. Together they close the loop \u2014 server by Terraform, schema by migration, each tool doing its own job.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 63-sql-add-data under Section three, Web apps and databases, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-03-web-apps-and-databases\n          \u2514\u2500\u2500 63-sql-add-data\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-03-web-apps-and-databases/63-sql-add-data"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "Here's how the pieces connect. The schema file from lab sixty one, written by hand, kept in source control. sqlcmd \u2014 the command-line client from Microsoft \u2014 reads that file and executes it against the database. And the target is the database Terraform built in lab fifty eight. Three labs, three jobs, one clean boundary.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/63-sql-add-data-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "Here's how the pieces connect.",
+     "nodes": [],
+     "edges": []
+    },
+    {
+     "narration": "The schema file from lab sixty one, written by hand, kept in source control.",
+     "nodes": [
+      "schema"
+     ],
+     "edges": []
+    },
+    {
+     "narration": "sqlcmd \u2014 the command-line client from Microsoft \u2014 reads that file and executes it against the database.",
+     "nodes": [
+      "cmd"
+     ],
+     "edges": [
+      "schema-cmd",
+      "cmd-db"
+     ]
+    },
+    {
+     "narration": "And the target is the database Terraform built in lab fifty eight. Three labs, three jobs, one clean boundary.",
+     "nodes": [],
+     "edges": []
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3",
+    "audio/S005.step4.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CONCEPT",
+   "narration": "Because Terraform tracks infrastructure \u2014 it has no idea whether dbo dot Products exists inside your database. You could hack it with a null resource and a local-exec provisioner, but that's a migration pretending to be infrastructure: no transaction, no rollback, and a noisy plan every time a row changes. The professional split is what these three labs show \u2014 Terraform for the server, a migration step for the schema, and each one reviewable in its own language.",
+   "audio": "audio/S006.mp3",
+   "heading": "Why not a Terraform resource?"
+  },
+  {
+   "id": "S007",
+   "type": "CONCEPT",
+   "narration": "First, the server address: run terraform output server_fqdn in the lab fifty eight folder \u2014 that's the value with the dash P flag needs. Second, the schema file path: schema dot sql from lab sixty one. And a warning you already know: your machine must be allowed by the client firewall rule from lab fifty nine, or sqlcmd never reaches the server.",
+   "audio": "audio/S007.mp3",
+   "heading": "The two inputs you need"
+  },
+  {
+   "id": "S008",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform output + sqlcmd output \u2014 the shape you'll see when you run it yourself. The line to notice is 3 rows affected.",
+   "audio": "audio/S008.mp3",
+   "asset": "assets/terminal/63-sql-add-data-sqlcmd.svg"
+  },
+  {
+   "id": "S009",
+   "type": "CONCEPT",
+   "narration": "After the command, open the database in the portal \u2014 Query editor \u2014 and run select star from dbo dot Products. Three rows: Widget, Gadget, Gizmo. And notice CreatedAt is already filled \u2014 the SYSUTCDATETIME default did its job without the insert supplying it. In a real project, this exact sqlcmd call lives in a release pipeline, so staging and production always receive the same schema the same way.",
+   "audio": "audio/S009.mp3",
+   "heading": "What you'll see"
+  },
+  {
+   "id": "S010",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: Firewall first. sqlcmd from your machine needs the lab fifty nine client rule \u2014 without it, the connection times out before any authentication happens. Two: Dash d targets the database. The server hosts several \u2014 dash d sqldb-app aims the script at the right one. Three: Don't hardcode the password in the command. Use an environment variable or a prompt \u2014 the command line keeps history. Four: Run it once. The script isn't idempotent \u2014 lab sixty one explained why. Against a fresh database, once.",
+   "audio": "audio/S010.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "No client rule, no connection",
+    "-d picks the database",
+    "Keep the password out of the shell history",
+    "Once, against a fresh database"
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: Terraform never runs T-SQL \u2014 sqlcmd does. Two: terraform output supplies the server address. Three: the firewall must allow your machine first. Four: dash d targets one database on the server. Five: the same call belongs in the release pipeline.",
+   "audio": "audio/S011.mp3",
+   "numbered": true,
+   "points": [
+    "Terraform never runs T-SQL \u2014 sqlcmd does",
+    "terraform output supplies the server address",
+    "the firewall must allow your machine first",
+    "dash d targets one database on the server",
+    "the same call belongs in the release pipeline"
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S012.mp3"
+  },
+  {
+   "id": "S013",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S013.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-03-web-apps-and-databases/63-sql-add-data"
+  }
+ ]
+}

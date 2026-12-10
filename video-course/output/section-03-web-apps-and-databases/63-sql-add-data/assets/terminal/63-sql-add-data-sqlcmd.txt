@@ -1,0 +1,10 @@
+PS> terraform output server_fqdn
+"sqlserver-ab12cd.database.windows.net"
+
+PS> sqlcmd -S sqlserver-ab12cd.database.windows.net \
+     -U sqladmin -P "$SQL_ADMIN_PASSWORD" \
+     -d sqldb-app -i ../61-another-sql-prepare/schema.sql
+
+(1 rows affected)
+(1 rows affected)
+(3 rows affected)

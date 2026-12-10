@@ -1,0 +1,8 @@
+{
+ "mode": "illustrative",
+ "command": "terraform plan",
+ "output_file": "52-another-web-app-plan.txt",
+ "highlight": [
+  "Plan: 2 to add"
+ ]
+}

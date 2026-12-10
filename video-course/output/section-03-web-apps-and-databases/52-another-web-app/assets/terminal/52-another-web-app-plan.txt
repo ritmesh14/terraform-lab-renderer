@@ -1,0 +1,27 @@
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+ <= read (data resources)
+
+Terraform will perform the following actions:
+
+  # data.azurerm_service_plan.this will be read during apply
+ <= data "azurerm_service_plan" "this" {
+      + name                = "asp-webapp"
+      + resource_group_name = "rg-webapp"
+    }
+
+  # random_string.suffix will be created
+  + resource "random_string" "suffix" {
+      + length  = 6
+      + upper   = false
+      + special = false
+    }
+
+  # azurerm_linux_web_app.second will be created
+  + resource "azurerm_linux_web_app" "second" {
+      + name            = "app-second-ab12cd"
+      + service_plan_id = "<plan-id>"
+    }
+
+Plan: 2 to add, 0 to change, 0 to destroy.

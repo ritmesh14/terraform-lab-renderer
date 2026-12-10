@@ -1,0 +1,329 @@
+{
+ "episode": "52-another-web-app",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "Welcome back. Last lab you built a service plan and put one web app on it. Here's the thing nobody tells you: that plan is not married to a single app. It's a shared engine. This is Lab fifty two \u2014 we look up the existing plan with a data block and put a second web app on it, without creating a single piece of compute twice.",
+   "audio": "audio/S001.mp3",
+   "title": "Lab 52 \u2014 A Second Web App",
+   "lesson_label": "Section 3 \u00c2\u00b7 Web apps and databases \u2014 Lab 52"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: data blocks read Azure without managing what they find. Two: one service plan can host many web apps. Three: the second app needs its own globally unique name. Four: the default hostname output returns the new app's live URL.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "data blocks \u2014 read, don't manage",
+    "One plan, many apps \u2014 compute is shared",
+    "Global app names \u2014 the suffix does it again",
+    "default_hostname output \u2014 the second live URL"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "Section three is about apps and data services on managed Azure platforms. Lab fifty one built the resource group, the service plan, and a first web app. This lab stays in that same world but adds the idea you'll use in every real project: looking up what already exists with a data block, instead of recreating it.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 52-another-web-app under Section three, Web apps and databases, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u00e2\u201d\u201d\u00e2\u201d\u20ac\u00e2\u201d\u20ac labs\n      \u00e2\u201d\u201d\u00e2\u201d\u20ac\u00e2\u201d\u20ac section-03-web-apps-and-databases\n          \u00e2\u201d\u201d\u00e2\u201d\u20ac\u00e2\u201d\u20ac 52-another-web-app\n              \u00e2\u201d\u0153\u00e2\u201d\u20ac\u00e2\u201d\u20ac main.tf\n              \u00e2\u201d\u0153\u00e2\u201d\u20ac\u00e2\u201d\u20ac terraform.tf\n              \u00e2\u201d\u201d\u00e2\u201d\u20ac\u00e2\u201d\u20ac README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-03-web-apps-and-databases/52-another-web-app"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "Here's how the pieces connect. On the left, the service plan \u2014 but note the word existing. We don't manage it here; a data block looks it up. The second web app hangs off that plan through service plan I D \u2014 one engine, two apps. And a random string names the new app, because app names are globally unique across Azure. That's the whole shape: read the plan, name the app, attach it.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/52-another-web-app-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "Here's how the pieces connect.",
+     "nodes": [],
+     "edges": []
+    },
+    {
+     "narration": "On the left, the service plan \u2014 but note the word existing. We don't manage it here; a data block looks it up.",
+     "nodes": [
+      "plan"
+     ],
+     "edges": []
+    },
+    {
+     "narration": "The second web app hangs off that plan through service plan I D \u2014 one engine, two apps.",
+     "nodes": [
+      "app"
+     ],
+     "edges": [
+      "plan-app"
+     ]
+    },
+    {
+     "narration": "And a random string names the new app, because app names are globally unique across Azure.",
+     "nodes": [
+      "suffix"
+     ],
+     "edges": [
+      "suffix-app"
+     ]
+    },
+    {
+     "narration": "That's the whole shape: read the plan, name the app, attach it.",
+     "nodes": [],
+     "edges": []
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3",
+    "audio/S005.step4.mp3",
+    "audio/S005.step5.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "First, the tooling pins. The terraform block declares the providers this lab uses: azurerm to talk to Azure, and random for the suffix. The version ranges mean every machine that builds this lab resolves the same provider code. Below, the provider block turns on azurerm's default behaviour \u2014 the empty features block is required by the provider even when you customize nothing inside it.",
+   "audio": "audio/S006.mp3",
+   "source_file": "terraform.tf",
+   "start_line": 1,
+   "end_line": 23,
+   "highlight_lines": [
+    3,
+    5,
+    6,
+    11,
+    21,
+    22
+   ],
+   "asset": "assets/code/52-another-web-app-providers.png",
+   "steps": [
+    {
+     "narration": "First, the tooling pins. The terraform block declares the providers this lab uses: azurerm to talk to Azure, and random for the suffix. The version ranges mean every machine that builds this lab resolves the same provider code. Below, the provider block turns on azurerm's default behaviour \u2014 the empty features block is required by the provider even when you customize nothing inside it.",
+     "active_lines": [
+      3,
+      5,
+      6,
+      11,
+      21,
+      22
+     ],
+     "active_tokens": [
+      "required_providers",
+      "azurerm",
+      "features"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "Two input variables with defaults point at the plan and resource group from lab fifty one. Defaults keep the lab runnable as-is; override them with dash var, t f vars, or environment variables. Then the star of this lab: the data block. It reads the service plan by name and resource group \u2014 Terraform never creates, updates, or destroys it. It just brings the plan's attributes into this configuration.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 5,
+   "end_line": 19,
+   "highlight_lines": [
+    7,
+    8,
+    9,
+    13,
+    14
+   ],
+   "asset": "assets/code/52-another-web-app-vars-data.png",
+   "steps": [
+    {
+     "narration": "Two input variables with defaults point at the plan and resource group from lab fifty one. Defaults keep the lab runnable as-is; override them with dash var, t f vars, or environment variables.",
+     "active_lines": [
+      7,
+      8,
+      9,
+      13,
+      14
+     ],
+     "active_tokens": [
+      "existing_plan_name",
+      "default"
+     ]
+    },
+    {
+     "narration": "Then the star of this lab: the data block. It reads the service plan by name and resource group \u2014 Terraform never creates, updates, or destroys it. It just brings the plan's attributes into this configuration.",
+     "active_lines": [
+      16,
+      17,
+      18,
+      19
+     ],
+     "active_tokens": [
+      "data",
+      "azurerm_service_plan",
+      "resource_group_name"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "The suffix works exactly like last lab: a stateful random string, saved in Terraform state, so the app's name stays stable across every apply. No timestamp tricks.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 21,
+   "end_line": 29,
+   "highlight_lines": [
+    25,
+    26,
+    27,
+    28
+   ],
+   "asset": "assets/code/52-another-web-app-suffix.png",
+   "steps": [
+    {
+     "narration": "The suffix works exactly like last lab: a stateful random string, saved in Terraform state, so the app's name stays stable across every apply. No timestamp tricks.",
+     "active_lines": [
+      25,
+      26,
+      27,
+      28
+     ],
+     "active_tokens": [
+      "random_string",
+      "special",
+      "upper"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "CODE",
+   "narration": "The second web app. Its name carries the suffix, its location comes from the data source \u2014 the plan's location, so the app lands in the same region \u2014 and service plan I D points at the looked-up plan, not a managed one. Inside site config, the application stack pins a node runtime, same as the first app. Each app can pick its own stack \u2014 sharing a plan doesn't mean sharing code settings.",
+   "audio": "audio/S009.mp3",
+   "source_file": "main.tf",
+   "start_line": 31,
+   "end_line": 40,
+   "highlight_lines": [
+    31,
+    32,
+    33,
+    34,
+    35
+   ],
+   "asset": "assets/code/52-another-web-app-app.png",
+   "steps": [
+    {
+     "narration": "The second web app. Its name carries the suffix, its location comes from the data source \u2014 the plan's location, so the app lands in the same region \u2014 and service plan I D points at the looked-up plan, not a managed one.",
+     "active_lines": [
+      31,
+      32,
+      33,
+      34,
+      35
+     ],
+     "active_tokens": [
+      "azurerm_linux_web_app",
+      "service_plan_id",
+      "data.azurerm_service_plan.this.id"
+     ]
+    },
+    {
+     "narration": "Inside site config, the application stack pins a node runtime, same as the first app. Each app can pick its own stack \u2014 sharing a plan doesn't mean sharing code settings.",
+     "active_lines": [
+      37,
+      38,
+      39
+     ],
+     "active_tokens": [
+      "application_stack",
+      "node_version"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S010",
+   "type": "CODE",
+   "narration": "And one output: default hostname hands you the new app's live U R L the moment apply finishes. Second app, second U R L, same plan.",
+   "audio": "audio/S010.mp3",
+   "source_file": "main.tf",
+   "start_line": 42,
+   "end_line": 43,
+   "highlight_lines": [
+    43
+   ],
+   "asset": "assets/code/52-another-web-app-output.png",
+   "steps": [
+    {
+     "narration": "And one output: default hostname hands you the new app's live U R L the moment apply finishes. Second app, second U R L, same plan.",
+     "active_lines": [
+      43
+     ],
+     "active_tokens": [
+      "default_hostname"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 2 to add: every resource in this lab is a create, nothing changes, nothing destroys.",
+   "audio": "audio/S011.mp3",
+   "asset": "assets/terminal/52-another-web-app-plan.svg"
+  },
+  {
+   "id": "S012",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: A data block is not a resource. It never creates anything \u2014 if the plan doesn't exist yet, the plan fails. Create it first, then read it. Two: Run lab fifty one first. The lookup needs the plan and its resource group to already exist in your subscription. Three: App names are globally unique \u2014 again. The dot azurewebsites dot net domain is shared by every app on Azure, so the suffix keeps your name collision-free. Four: The runtime is a per-app choice. Sharing a plan shares compute, not settings \u2014 pick the node version for this app, not just the first one.",
+   "audio": "audio/S012.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "data reads \u2014 it never creates",
+    "The plan must exist first",
+    "Second app, second unique name",
+    "site_config is per app"
+   ]
+  },
+  {
+   "id": "S013",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: data blocks read existing Azure resources. Two: one service plan can host many web apps. Three: service_plan_id comes from the data source. Four: the random suffix names the second app. Five: default hostname output \u2014 the new live URL.",
+   "audio": "audio/S013.mp3",
+   "numbered": true,
+   "points": [
+    "data blocks read existing Azure resources",
+    "one service plan can host many web apps",
+    "service_plan_id comes from the data source",
+    "the random suffix names the second app",
+    "default hostname output \u2014 the new live URL"
+   ]
+  },
+  {
+   "id": "S014",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S014.mp3"
+  },
+  {
+   "id": "S015",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S015.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-03-web-apps-and-databases/52-another-web-app"
+  }
+ ]
+}

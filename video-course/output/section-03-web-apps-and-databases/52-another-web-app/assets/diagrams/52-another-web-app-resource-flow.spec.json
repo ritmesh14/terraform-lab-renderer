@@ -1,0 +1,37 @@
+{
+ "layers": [
+  [
+   "plan",
+   "suffix"
+  ],
+  [
+   "app"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "plan",
+   "label": "asp-webapp (existing \u2014 via data)"
+  },
+  {
+   "id": "suffix",
+   "label": "random_string.suffix"
+  },
+  {
+   "id": "app",
+   "label": "app-second-<suffix>"
+  }
+ ],
+ "edges": [
+  {
+   "from": "plan",
+   "to": "app",
+   "label": "service_plan_id"
+  },
+  {
+   "from": "suffix",
+   "to": "app",
+   "label": "name"
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+{
+ "layers": [
+  [
+   "data"
+  ],
+  [
+   "db",
+   "fw"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "data",
+   "label": "existing server (via data)"
+  },
+  {
+   "id": "db",
+   "label": "dbapp (utf8mb4)"
+  },
+  {
+   "id": "fw",
+   "label": "AllowClient (<your IP>)"
+  }
+ ],
+ "edges": [
+  {
+   "from": "data",
+   "to": "db",
+   "label": "server_name"
+  },
+  {
+   "from": "data",
+   "to": "fw",
+   "label": "server_name"
+  }
+ ]
+}

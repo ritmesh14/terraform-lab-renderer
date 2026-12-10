@@ -1,0 +1,69 @@
+{
+ "episode": "66-mysql-configure",
+ "scenes": [
+  {
+   "id": "S001",
+   "narration": "Welcome back. Your MySQL server is running from lab sixty five \u2014 but it's an empty engine: no database, no door for your machine. This is Lab sixty six: look up the existing server with a data block, then add the database and the client rule on top of it. Read, don't recreate \u2014 the lesson lab fifty two taught you, now on MySQL."
+  },
+  {
+   "id": "S002",
+   "narration": "Here's what you'll learn in this lesson. One: a data block reads the existing MySQL server without managing it. Two: a database with utf8mb4 supports emoji and full Unicode. Three: the client firewall rule uses start and end of your IP. Four: this lab creates only two resources \u2014 everything else is read."
+  },
+  {
+   "id": "S003",
+   "narration": "The MySQL chapters finish the same way the SQL chapters began: data sources looking up what exists, child resources adding what's missing. The pattern is the course's real curriculum \u2014 engines change, the pattern doesn't."
+  },
+  {
+   "id": "S004",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 66-mysql-configure under Section three, Web apps and databases, and the files you'll see on screen are exactly the ones you'll open if you follow along."
+  },
+  {
+   "id": "S005",
+   "narration": "Here's how the pieces connect. The existing server, read through a data block \u2014 lab sixty five's resource, unmanaged here. Two children fan out from it: a database with the utf8mb4 charset, and a firewall rule admitting exactly your I P. Look up, then add. Two resources created, nothing recreated. Now the code."
+  },
+  {
+   "id": "S006",
+   "narration": "Tooling pins \u2014 and notice what's absent: no random provider. This lab creates no random string, because it reads an existing server instead of naming a new one. Just azurerm, pinned, plus the empty features block."
+  },
+  {
+   "id": "S007",
+   "narration": "Four variables: the sensitive password again, then three pointers \u2014 the existing server's name, its resource group from lab sixty five, and your client I P. All three are yours to supply; none has a default, because they name things only you know."
+  },
+  {
+   "id": "S008",
+   "narration": "The data block reads the existing flexible server by name and group \u2014 bringing its attributes, like the FQDN, into this configuration without managing a single attribute of it."
+  },
+  {
+   "id": "S009",
+   "narration": "The new database: dbapp, on the existing server. And the line that matters: charset utf8mb4 with a matching unicode collation. That's the charset that stores emoji and the full Unicode range \u2014 the one you pick when you don't want a production migration at two a m. It's a create-time decision, not an edit."
+  },
+  {
+   "id": "S010",
+   "narration": "And the client rule \u2014 same shape as every client rule in the course: start and end both set to your address, a range of one, with the flexible rule's names-not-I Ds arguments."
+  },
+  {
+   "id": "S011",
+   "narration": "Two outputs: the database's name and the server's FQDN \u2014 the two halves of your connection string for Workbench or the mysql command line."
+  },
+  {
+   "id": "S012",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 2 to add."
+  },
+  {
+   "id": "S013",
+   "narration": "Here are the pitfalls in this lab. One: The server must already exist. The data block fails at plan if lab sixty five isn't applied \u2014 create order is real. Two: utf8mb4 is a create-time choice. Changing a database's charset later is a migration, not a plan line \u2014 pick it before the first table. Three: Your I P moves. Same rule as the SQL labs \u2014 the rule stops matching when your address changes. Four: Names, not I Ds \u2014 again. The flexible firewall family takes resource group plus server name; muscle memory from mssql will fail here."
+  },
+  {
+   "id": "S014",
+   "narration": "Quick recap \u2014 One: the data block reads the lab sixty five server. Two: dbapp is created with utf8mb4 and a unicode collation. Three: the client rule admits exactly your I P. Four: the whole lab creates just two resources. Five: the pattern \u2014 read, then add \u2014 transfers across engines."
+  },
+  {
+   "id": "S015",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure."
+  },
+  {
+   "id": "S016",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below"
+  }
+ ]
+}

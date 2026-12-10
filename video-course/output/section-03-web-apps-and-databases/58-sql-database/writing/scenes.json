@@ -1,0 +1,375 @@
+{
+ "episode": "58-sql-database",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "Welcome back. Web apps are only half of Section three \u2014 the other half is data. And when you think database in Azure, you start here: Azure SQL. This is Lab fifty eight: a logical SQL server, one database on it, and a password that Terraform refuses to let you forget \u2014 because it won't even plan without it.",
+   "audio": "audio/S001.mp3",
+   "title": "Lab 58 \u2014 Azure SQL Database",
+   "lesson_label": "Section 3 \u00b7 Web apps and databases \u2014 Lab 58"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: the logical server and the database are two separate resources. Two: a sensitive variable with no default forces you to supply the password safely. Three: the Basic DTU tier: five DTUs, two gigabytes, cheapest SQL. Four: the server FQDN output is what client tools connect to.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "Server and database \u2014 two resources, one story",
+    "sensitive + no default \u2014 the password rule",
+    "Basic tier \u2014 5 DTU, 2 GB, the cheapest SQL",
+    "server_fqdn \u2014 the connection endpoint"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "Lab fifty two connected apps to each other. This lab opens the database chapters of Section three \u2014 the next several labs all build on this exact server-plus-database shape, from firewall rules to scaling to connecting a web app.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 58-sql-database under Section three, Web apps and databases, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-03-web-apps-and-databases\n          \u2514\u2500\u2500 58-sql-database\n              \u251c\u2500\u2500 main.tf\n              \u251c\u2500\u2500 terraform.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-03-web-apps-and-databases/58-sql-database"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "Here's how the pieces connect. Three inputs feed the logical server: the sensitive admin password, the random suffix for its globally unique name, and the resource group's region. And the database hangs off the server through server I D \u2014 a child resource, like the storage container of an account. Server first, database second \u2014 the dependency writes itself. Now the code.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/58-sql-database-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "Here's how the pieces connect.",
+     "nodes": [],
+     "edges": []
+    },
+    {
+     "narration": "Three inputs feed the logical server: the sensitive admin password, the random suffix for its globally unique name, and the resource group's region.",
+     "nodes": [
+      "pw",
+      "suffix",
+      "rg",
+      "server"
+     ],
+     "edges": [
+      "pw-server",
+      "suffix-server",
+      "rg-server"
+     ]
+    },
+    {
+     "narration": "And the database hangs off the server through server I D \u2014 a child resource, like the storage container of an account.",
+     "nodes": [
+      "db"
+     ],
+     "edges": [
+      "server-db"
+     ]
+    },
+    {
+     "narration": "Server first, database second \u2014 the dependency writes itself. Now the code.",
+     "nodes": [],
+     "edges": []
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3",
+    "audio/S005.step4.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "Tooling pins \u2014 azurerm and random, pinned versions, empty features block.",
+   "audio": "audio/S006.mp3",
+   "source_file": "terraform.tf",
+   "start_line": 1,
+   "end_line": 23,
+   "highlight_lines": [
+    3,
+    5,
+    6,
+    11,
+    21,
+    22
+   ],
+   "asset": "assets/code/58-sql-database-providers.png",
+   "steps": [
+    {
+     "narration": "Tooling pins \u2014 azurerm and random, pinned versions, empty features block.",
+     "active_lines": [
+      3,
+      5,
+      6,
+      11,
+      21,
+      22
+     ],
+     "active_tokens": [
+      "required_providers",
+      "azurerm",
+      "features"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "The admin password variable: no default, and sensitive equals true. No default means Terraform refuses to plan until you supply it \u2014 with dash var, t f vars, or an environment variable. Sensitive means it's hidden from plan and apply output. One honest warning: state still stores it, so protect the state file like the secret it is.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 5,
+   "end_line": 11,
+   "highlight_lines": [
+    8,
+    9,
+    10,
+    11
+   ],
+   "asset": "assets/code/58-sql-database-password.png",
+   "steps": [
+    {
+     "narration": "The admin password variable: no default, and sensitive equals true. No default means Terraform refuses to plan until you supply it \u2014 with dash var, t f vars, or an environment variable. Sensitive means it's hidden from plan and apply output. One honest warning: state still stores it, so protect the state file like the secret it is.",
+     "active_lines": [
+      8,
+      9,
+      10,
+      11
+     ],
+     "active_tokens": [
+      "sql_admin_password",
+      "sensitive"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "The stateful random suffix \u2014 server names are globally unique because they're D N S names.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 12,
+   "end_line": 19,
+   "highlight_lines": [
+    15,
+    16,
+    17,
+    18
+   ],
+   "asset": "assets/code/58-sql-database-suffix.png",
+   "steps": [
+    {
+     "narration": "The stateful random suffix \u2014 server names are globally unique because they're D N S names.",
+     "active_lines": [
+      15,
+      16,
+      17,
+      18
+     ],
+     "active_tokens": [
+      "random_string",
+      "special",
+      "upper"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "CODE",
+   "narration": "The resource group \u2014 Azure's folder.",
+   "audio": "audio/S009.mp3",
+   "source_file": "main.tf",
+   "start_line": 21,
+   "end_line": 25,
+   "highlight_lines": [
+    22,
+    23,
+    24
+   ],
+   "asset": "assets/code/58-sql-database-rg.png",
+   "steps": [
+    {
+     "narration": "The resource group \u2014 Azure's folder.",
+     "active_lines": [
+      22,
+      23,
+      24
+     ],
+     "active_tokens": [
+      "azurerm_resource_group",
+      "rg-sql"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S010",
+   "type": "CODE",
+   "narration": "The logical SQL server. Version twelve, an administrator login, the password from the variable, and a minimum T L S version of one point two \u2014 the server refuses older connections. The name carries the suffix because the full domain, sqlserver-dot-something-dot-database-dot-windows-dot-net, must be unique across all of Azure.",
+   "audio": "audio/S010.mp3",
+   "source_file": "main.tf",
+   "start_line": 27,
+   "end_line": 36,
+   "highlight_lines": [
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36
+   ],
+   "asset": "assets/code/58-sql-database-server.png",
+   "steps": [
+    {
+     "narration": "The logical SQL server. Version twelve, an administrator login, the password from the variable, and a minimum T L S version of one point two \u2014 the server refuses older connections. The name carries the suffix because the full domain, sqlserver-dot-something-dot-database-dot-windows-dot-net, must be unique across all of Azure.",
+     "active_lines": [
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36
+     ],
+     "active_tokens": [
+      "azurerm_mssql_server",
+      "administrator_login",
+      "administrator_login_password",
+      "minimum_tls_version"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "CODE",
+   "narration": "The database itself, on the server through server I D. S K U name Basic means the cheapest D T U tier \u2014 five D T Us and two gigabytes. For a lab, that's plenty; for production, you'd scale it, which is a later lab.",
+   "audio": "audio/S011.mp3",
+   "source_file": "main.tf",
+   "start_line": 38,
+   "end_line": 44,
+   "highlight_lines": [
+    39,
+    40,
+    41,
+    42,
+    43
+   ],
+   "asset": "assets/code/58-sql-database-database.png",
+   "steps": [
+    {
+     "narration": "The database itself, on the server through server I D. S K U name Basic means the cheapest D T U tier \u2014 five D T Us and two gigabytes. For a lab, that's plenty; for production, you'd scale it, which is a later lab.",
+     "active_lines": [
+      39,
+      40,
+      41,
+      42,
+      43
+     ],
+     "active_tokens": [
+      "azurerm_mssql_database",
+      "server_id",
+      "sku_name",
+      "Basic",
+      "max_size_gb"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "CODE",
+   "narration": "Two outputs: the server's fully qualified domain name \u2014 what you paste into S S M S or Azure Data Studio \u2014 and the database's name.",
+   "audio": "audio/S012.mp3",
+   "source_file": "main.tf",
+   "start_line": 46,
+   "end_line": 49,
+   "highlight_lines": [
+    48,
+    49
+   ],
+   "asset": "assets/code/58-sql-database-outputs.png",
+   "steps": [
+    {
+     "narration": "Two outputs: the server's fully qualified domain name \u2014 what you paste into S S M S or Azure Data Studio \u2014 and the database's name.",
+     "active_lines": [
+      48,
+      49
+     ],
+     "active_tokens": [
+      "fully_qualified_domain_name",
+      "database_name"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S013",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 4 to add.",
+   "audio": "audio/S013.mp3",
+   "asset": "assets/terminal/58-sql-database-plan.svg"
+  },
+  {
+   "id": "S014",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: Sensitive is not encrypted. It's hidden from output \u2014 but the password sits in the state file in plain text. Guard the state file, and later labs show the ephemeral road. Two: Server names are DNS. The suffix exists because sqlserver-dot-database-dot-windows-dot-net is one global namespace. Three: Basic is 5 DTUs. It's the cheapest tier, and it behaves like it \u2014 fine for labs, slow under load. Four: Supply the password every run. No default means no accidental default password in a file \u2014 the error at plan time is the feature working.",
+   "audio": "audio/S014.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "State stores the password",
+    "Global server names \u2014 suffix required",
+    "Know what Basic buys",
+    "No default is deliberate"
+   ]
+  },
+  {
+   "id": "S015",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: the logical server and database are two resources. Two: server_id binds the database to the server. Three: sensitive + no default keeps the password out of files. Four: Basic tier: five DTUs, two gigabytes. Five: the FQDN output is the client connection endpoint.",
+   "audio": "audio/S015.mp3",
+   "numbered": true,
+   "points": [
+    "the logical server and database are two resources",
+    "server_id binds the database to the server",
+    "sensitive + no default keeps the password out of files",
+    "Basic tier: five DTUs, two gigabytes",
+    "the FQDN output is the client connection endpoint"
+   ]
+  },
+  {
+   "id": "S016",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S016.mp3"
+  },
+  {
+   "id": "S017",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S017.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-03-web-apps-and-databases/58-sql-database"
+  }
+ ]
+}

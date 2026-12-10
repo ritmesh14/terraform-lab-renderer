@@ -1,0 +1,73 @@
+{
+ "episode": "58-sql-database",
+ "scenes": [
+  {
+   "id": "S001",
+   "narration": "Welcome back. Web apps are only half of Section three \u2014 the other half is data. And when you think database in Azure, you start here: Azure SQL. This is Lab fifty eight: a logical SQL server, one database on it, and a password that Terraform refuses to let you forget \u2014 because it won't even plan without it."
+  },
+  {
+   "id": "S002",
+   "narration": "Here's what you'll learn in this lesson. One: the logical server and the database are two separate resources. Two: a sensitive variable with no default forces you to supply the password safely. Three: the Basic DTU tier: five DTUs, two gigabytes, cheapest SQL. Four: the server FQDN output is what client tools connect to."
+  },
+  {
+   "id": "S003",
+   "narration": "Lab fifty two connected apps to each other. This lab opens the database chapters of Section three \u2014 the next several labs all build on this exact server-plus-database shape, from firewall rules to scaling to connecting a web app."
+  },
+  {
+   "id": "S004",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 58-sql-database under Section three, Web apps and databases, and the files you'll see on screen are exactly the ones you'll open if you follow along."
+  },
+  {
+   "id": "S005",
+   "narration": "Here's how the pieces connect. Three inputs feed the logical server: the sensitive admin password, the random suffix for its globally unique name, and the resource group's region. And the database hangs off the server through server I D \u2014 a child resource, like the storage container of an account. Server first, database second \u2014 the dependency writes itself. Now the code."
+  },
+  {
+   "id": "S006",
+   "narration": "Tooling pins \u2014 azurerm and random, pinned versions, empty features block."
+  },
+  {
+   "id": "S007",
+   "narration": "The admin password variable: no default, and sensitive equals true. No default means Terraform refuses to plan until you supply it \u2014 with dash var, t f vars, or an environment variable. Sensitive means it's hidden from plan and apply output. One honest warning: state still stores it, so protect the state file like the secret it is."
+  },
+  {
+   "id": "S008",
+   "narration": "The stateful random suffix \u2014 server names are globally unique because they're D N S names."
+  },
+  {
+   "id": "S009",
+   "narration": "The resource group \u2014 Azure's folder."
+  },
+  {
+   "id": "S010",
+   "narration": "The logical SQL server. Version twelve, an administrator login, the password from the variable, and a minimum T L S version of one point two \u2014 the server refuses older connections. The name carries the suffix because the full domain, sqlserver-dot-something-dot-database-dot-windows-dot-net, must be unique across all of Azure."
+  },
+  {
+   "id": "S011",
+   "narration": "The database itself, on the server through server I D. S K U name Basic means the cheapest D T U tier \u2014 five D T Us and two gigabytes. For a lab, that's plenty; for production, you'd scale it, which is a later lab."
+  },
+  {
+   "id": "S012",
+   "narration": "Two outputs: the server's fully qualified domain name \u2014 what you paste into S S M S or Azure Data Studio \u2014 and the database's name."
+  },
+  {
+   "id": "S013",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 4 to add."
+  },
+  {
+   "id": "S014",
+   "narration": "Here are the pitfalls in this lab. One: Sensitive is not encrypted. It's hidden from output \u2014 but the password sits in the state file in plain text. Guard the state file, and later labs show the ephemeral road. Two: Server names are DNS. The suffix exists because sqlserver-dot-database-dot-windows-dot-net is one global namespace. Three: Basic is 5 DTUs. It's the cheapest tier, and it behaves like it \u2014 fine for labs, slow under load. Four: Supply the password every run. No default means no accidental default password in a file \u2014 the error at plan time is the feature working."
+  },
+  {
+   "id": "S015",
+   "narration": "Quick recap \u2014 One: the logical server and database are two resources. Two: server_id binds the database to the server. Three: sensitive + no default keeps the password out of files. Four: Basic tier: five DTUs, two gigabytes. Five: the FQDN output is the client connection endpoint."
+  },
+  {
+   "id": "S016",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure."
+  },
+  {
+   "id": "S017",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below"
+  }
+ ]
+}

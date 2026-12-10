@@ -1,0 +1,59 @@
+{
+ "layers": [
+  [
+   "pw",
+   "suffix",
+   "rg"
+  ],
+  [
+   "server"
+  ],
+  [
+   "db"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "pw",
+   "label": "var.sql_admin_password (sensitive)"
+  },
+  {
+   "id": "suffix",
+   "label": "random_string.suffix"
+  },
+  {
+   "id": "rg",
+   "label": "rg-sql"
+  },
+  {
+   "id": "server",
+   "label": "sqlserver-<suffix> (12.0)"
+  },
+  {
+   "id": "db",
+   "label": "sqldb-app (Basic, 5 DTU)"
+  }
+ ],
+ "edges": [
+  {
+   "from": "pw",
+   "to": "server",
+   "label": "admin password"
+  },
+  {
+   "from": "suffix",
+   "to": "server",
+   "label": "name"
+  },
+  {
+   "from": "rg",
+   "to": "server",
+   "label": "region"
+  },
+  {
+   "from": "server",
+   "to": "db",
+   "label": "server_id"
+  }
+ ]
+}

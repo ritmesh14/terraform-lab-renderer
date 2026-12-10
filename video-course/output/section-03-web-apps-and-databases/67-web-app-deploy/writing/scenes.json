@@ -1,0 +1,477 @@
+{
+ "episode": "67-web-app-deploy",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "Welcome back. Last time you managed a MySQL server. Now the reason it exists: an app that needs it. This is Lab sixty seven \u2014 a Linux web app, a MySQL database, and the connection string that ties them together. Everything you know from the SQL chapters, wearing a MySQL shirt.",
+   "audio": "audio/S001.mp3",
+   "title": "Lab 67 \u2014 Deploying a Web App with MySQL",
+   "lesson_label": "Section 3 \u00b7 Web apps and databases \u2014 Lab 67"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: the same app + database pattern now on MySQL Flexible Server. Two: DATABASE_URL is built entirely by interpolation. Three: utf8mb4 is the emoji-safe charset \u2014 choose it at create. Four: B1ms is the smallest real Flexible Server SKU.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "The app + database pattern, MySQL edition",
+    "mysql:// interpolation \u2014 the URL built",
+    "utf8mb4 \u2014 emoji-safe from day one",
+    "B_Standard_B1ms \u2014 the smallest flexible SKU"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "The capstone of the app chapters: your app, your data, your connection string. If lab sixty four was the SQL version of this pattern, this is the MySQL version \u2014 proof that the pattern is the skill, not the engine.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 67-web-app-deploy under Section three, Web apps and databases, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-03-web-apps-and-databases\n          \u2514\u2500\u2500 67-web-app-deploy\n              \u251c\u2500\u2500 main.tf\n              \u251c\u2500\u2500 terraform.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-03-web-apps-and-databases/67-web-app-deploy"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "Here's how the pieces connect. One resource group, two engines: a MySQL flexible server and a B one app service plan. The database lands on the server, with the utf8mb4 charset chosen at create time. And the app rides the plan, holding a DATABASE_URL that interpolates the server's FQDN and the database's name. One string, two references, one system. Now the code.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/67-web-app-deploy-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "Here's how the pieces connect.",
+     "nodes": [],
+     "edges": []
+    },
+    {
+     "narration": "One resource group, two engines: a MySQL flexible server and a B one app service plan.",
+     "nodes": [
+      "rg",
+      "mysql",
+      "plan"
+     ],
+     "edges": [
+      "rg-mysql"
+     ]
+    },
+    {
+     "narration": "The database lands on the server, with the utf8mb4 charset chosen at create time.",
+     "nodes": [
+      "db"
+     ],
+     "edges": [
+      "mysql-db"
+     ]
+    },
+    {
+     "narration": "And the app rides the plan, holding a DATABASE_URL that interpolates the server's FQDN and the database's name. One string, two references, one system.",
+     "nodes": [
+      "app"
+     ],
+     "edges": [
+      "plan-app"
+     ]
+    },
+    {
+     "narration": "Now the code.",
+     "nodes": [],
+     "edges": []
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3",
+    "audio/S005.step4.mp3",
+    "audio/S005.step5.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "Tooling pins \u2014 azurerm and random, empty features block.",
+   "audio": "audio/S006.mp3",
+   "source_file": "terraform.tf",
+   "start_line": 1,
+   "end_line": 23,
+   "highlight_lines": [
+    3,
+    5,
+    6,
+    11,
+    21,
+    22
+   ],
+   "asset": "assets/code/67-web-app-deploy-providers.png",
+   "steps": [
+    {
+     "narration": "Tooling pins \u2014 azurerm and random, empty features block.",
+     "active_lines": [
+      3,
+      5,
+      6,
+      11,
+      21,
+      22
+     ],
+     "active_tokens": [
+      "required_providers",
+      "azurerm",
+      "features"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "The sensitive MySQL admin password \u2014 no default, hidden from output, supplied by you.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 5,
+   "end_line": 10,
+   "highlight_lines": [
+    7,
+    8,
+    9,
+    10
+   ],
+   "asset": "assets/code/67-web-app-deploy-password.png",
+   "steps": [
+    {
+     "narration": "The sensitive MySQL admin password \u2014 no default, hidden from output, supplied by you.",
+     "active_lines": [
+      7,
+      8,
+      9,
+      10
+     ],
+     "active_tokens": [
+      "mysql_admin_password",
+      "sensitive"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "The stateful suffix \u2014 server and app both need global names.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 11,
+   "end_line": 18,
+   "highlight_lines": [
+    14,
+    15,
+    16,
+    17
+   ],
+   "asset": "assets/code/67-web-app-deploy-suffix.png",
+   "steps": [
+    {
+     "narration": "The stateful suffix \u2014 server and app both need global names.",
+     "active_lines": [
+      14,
+      15,
+      16,
+      17
+     ],
+     "active_tokens": [
+      "random_string",
+      "special",
+      "upper"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "CODE",
+   "narration": "The resource group.",
+   "audio": "audio/S009.mp3",
+   "source_file": "main.tf",
+   "start_line": 20,
+   "end_line": 24,
+   "highlight_lines": [
+    21,
+    22,
+    23
+   ],
+   "asset": "assets/code/67-web-app-deploy-rg.png",
+   "steps": [
+    {
+     "narration": "The resource group.",
+     "active_lines": [
+      21,
+      22,
+      23
+     ],
+     "active_tokens": [
+      "azurerm_resource_group",
+      "rg-webapp-mysql"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S010",
+   "type": "CODE",
+   "narration": "The flexible server \u2014 same shape as lab sixty five: name with suffix, group, region, mysqladmin login, password variable, burstable B one m s SKU, version eight.",
+   "audio": "audio/S010.mp3",
+   "source_file": "main.tf",
+   "start_line": 26,
+   "end_line": 39,
+   "highlight_lines": [
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35
+   ],
+   "asset": "assets/code/67-web-app-deploy-server.png",
+   "steps": [
+    {
+     "narration": "The flexible server \u2014 same shape as lab sixty five: name with suffix, group, region, mysqladmin login, password variable, burstable B one m s SKU, version eight.",
+     "active_lines": [
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35
+     ],
+     "active_tokens": [
+      "azurerm_mysql_flexible_server",
+      "administrator_login",
+      "sku_name"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "CODE",
+   "narration": "The database \u2014 dbapp, on the server, with the utf8mb4 charset and a matching unicode collation. Emoji-safe from the first row.",
+   "audio": "audio/S011.mp3",
+   "source_file": "main.tf",
+   "start_line": 41,
+   "end_line": 48,
+   "highlight_lines": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48
+   ],
+   "asset": "assets/code/67-web-app-deploy-database.png",
+   "steps": [
+    {
+     "narration": "The database \u2014 dbapp, on the server, with the utf8mb4 charset and a matching unicode collation. Emoji-safe from the first row.",
+     "active_lines": [
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48
+     ],
+     "active_tokens": [
+      "azurerm_mysql_flexible_database",
+      "utf8mb4",
+      "collation"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "CODE",
+   "narration": "The B one Linux service plan \u2014 the app's compute.",
+   "audio": "audio/S012.mp3",
+   "source_file": "main.tf",
+   "start_line": 50,
+   "end_line": 57,
+   "highlight_lines": [
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57
+   ],
+   "asset": "assets/code/67-web-app-deploy-plan.png",
+   "steps": [
+    {
+     "narration": "The B one Linux service plan \u2014 the app's compute.",
+     "active_lines": [
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57
+     ],
+     "active_tokens": [
+      "azurerm_service_plan",
+      "os_type",
+      "B1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S013",
+   "type": "CODE",
+   "narration": "The Linux web app \u2014 name, region, group, plan. Site config pins the node runtime. And the payoff: DATABASE_URL \u2014 mysql slash slash \u2014 built entirely by interpolation: the login, the password, the server's FQDN, port three three zero six, and the database's name. Your app reads this at runtime and connects.",
+   "audio": "audio/S013.mp3",
+   "source_file": "main.tf",
+   "start_line": 59,
+   "end_line": 73,
+   "highlight_lines": [
+    60,
+    61,
+    62,
+    63,
+    64
+   ],
+   "asset": "assets/code/67-web-app-deploy-app.png",
+   "steps": [
+    {
+     "narration": "The Linux web app \u2014 name, region, group, plan.",
+     "active_lines": [
+      60,
+      61,
+      62,
+      63,
+      64
+     ],
+     "active_tokens": [
+      "azurerm_linux_web_app",
+      "service_plan_id"
+     ]
+    },
+    {
+     "narration": "Site config pins the node runtime.",
+     "active_lines": [
+      65,
+      66,
+      67
+     ],
+     "active_tokens": [
+      "application_stack",
+      "node_version"
+     ]
+    },
+    {
+     "narration": "And the payoff: DATABASE_URL \u2014 mysql slash slash \u2014 built entirely by interpolation: the login, the password, the server's FQDN, port three three zero six, and the database's name. Your app reads this at runtime and connects.",
+     "active_lines": [
+      69,
+      70,
+      71,
+      72
+     ],
+     "active_tokens": [
+      "app_settings",
+      "DATABASE_URL"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S014",
+   "type": "CODE",
+   "narration": "Two outputs \u2014 the app's URL and the MySQL address.",
+   "audio": "audio/S014.mp3",
+   "source_file": "main.tf",
+   "start_line": 75,
+   "end_line": 77,
+   "highlight_lines": [
+    76,
+    77
+   ],
+   "asset": "assets/code/67-web-app-deploy-outputs.png",
+   "steps": [
+    {
+     "narration": "Two outputs \u2014 the app's URL and the MySQL address.",
+     "active_lines": [
+      76,
+      77
+     ],
+     "active_tokens": [
+      "default_hostname",
+      "fqdn"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S015",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 6 to add.",
+   "audio": "audio/S015.mp3",
+   "asset": "assets/terminal/67-web-app-deploy-plan.svg"
+  },
+  {
+   "id": "S016",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: The URL contains the password. It's a secret in app settings and in state \u2014 the same honest rule, now in MySQL colors. Two: Choose the charset before the first table. utf8mb4 is a create-time decision \u2014 changing it later is a migration. Three: B one m s bursts, then throttles. Fine for a lab; felt immediately under real load. Four: Three three zero six is MySQL's port. Not the app's choice \u2014 it's the engine's. You rarely change it; you quote it.",
+   "audio": "audio/S016.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "Same secret, same rule",
+    "Charset: choose at create",
+    "Burstable credits run out",
+    "Port 3306 \u2014 MySQL's own"
+   ]
+  },
+  {
+   "id": "S017",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: the app + database pattern transfers to MySQL. Two: DATABASE_URL interpolates the FQDN and the database name. Three: utf8mb4 is emoji-safe and chosen at create. Four: B one m s is the smallest flexible SKU. Five: the pattern is the skill \u2014 engines change.",
+   "audio": "audio/S017.mp3",
+   "numbered": true,
+   "points": [
+    "the app + database pattern transfers to MySQL",
+    "DATABASE_URL interpolates the FQDN and the database name",
+    "utf8mb4 is emoji-safe and chosen at create",
+    "B one m s is the smallest flexible SKU",
+    "the pattern is the skill \u2014 engines change"
+   ]
+  },
+  {
+   "id": "S018",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S018.mp3"
+  },
+  {
+   "id": "S019",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S019.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-03-web-apps-and-databases/67-web-app-deploy"
+  }
+ ]
+}

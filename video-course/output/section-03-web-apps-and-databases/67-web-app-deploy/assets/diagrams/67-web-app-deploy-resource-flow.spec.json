@@ -1,0 +1,59 @@
+{
+ "layers": [
+  [
+   "rg"
+  ],
+  [
+   "mysql",
+   "plan"
+  ],
+  [
+   "db",
+   "app"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "rg",
+   "label": "rg-webapp-mysql"
+  },
+  {
+   "id": "mysql",
+   "label": "mysql-web-<suffix> (B1ms)"
+  },
+  {
+   "id": "plan",
+   "label": "asp-webapp-mysql (B1)"
+  },
+  {
+   "id": "db",
+   "label": "dbapp (utf8mb4)"
+  },
+  {
+   "id": "app",
+   "label": "app-mysql-<suffix>"
+  }
+ ],
+ "edges": [
+  {
+   "from": "rg",
+   "to": "mysql",
+   "label": "region"
+  },
+  {
+   "from": "mysql",
+   "to": "db",
+   "label": "server_name"
+  },
+  {
+   "from": "plan",
+   "to": "app",
+   "label": "service_plan_id"
+  },
+  {
+   "from": "mysql",
+   "to": "app",
+   "label": "DATABASE_URL"
+  }
+ ]
+}

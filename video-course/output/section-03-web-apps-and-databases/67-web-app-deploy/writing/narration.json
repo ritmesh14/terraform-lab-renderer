@@ -1,0 +1,81 @@
+{
+ "episode": "67-web-app-deploy",
+ "scenes": [
+  {
+   "id": "S001",
+   "narration": "Welcome back. Last time you managed a MySQL server. Now the reason it exists: an app that needs it. This is Lab sixty seven \u2014 a Linux web app, a MySQL database, and the connection string that ties them together. Everything you know from the SQL chapters, wearing a MySQL shirt."
+  },
+  {
+   "id": "S002",
+   "narration": "Here's what you'll learn in this lesson. One: the same app + database pattern now on MySQL Flexible Server. Two: DATABASE_URL is built entirely by interpolation. Three: utf8mb4 is the emoji-safe charset \u2014 choose it at create. Four: B1ms is the smallest real Flexible Server SKU."
+  },
+  {
+   "id": "S003",
+   "narration": "The capstone of the app chapters: your app, your data, your connection string. If lab sixty four was the SQL version of this pattern, this is the MySQL version \u2014 proof that the pattern is the skill, not the engine."
+  },
+  {
+   "id": "S004",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 67-web-app-deploy under Section three, Web apps and databases, and the files you'll see on screen are exactly the ones you'll open if you follow along."
+  },
+  {
+   "id": "S005",
+   "narration": "Here's how the pieces connect. One resource group, two engines: a MySQL flexible server and a B one app service plan. The database lands on the server, with the utf8mb4 charset chosen at create time. And the app rides the plan, holding a DATABASE_URL that interpolates the server's FQDN and the database's name. One string, two references, one system. Now the code."
+  },
+  {
+   "id": "S006",
+   "narration": "Tooling pins \u2014 azurerm and random, empty features block."
+  },
+  {
+   "id": "S007",
+   "narration": "The sensitive MySQL admin password \u2014 no default, hidden from output, supplied by you."
+  },
+  {
+   "id": "S008",
+   "narration": "The stateful suffix \u2014 server and app both need global names."
+  },
+  {
+   "id": "S009",
+   "narration": "The resource group."
+  },
+  {
+   "id": "S010",
+   "narration": "The flexible server \u2014 same shape as lab sixty five: name with suffix, group, region, mysqladmin login, password variable, burstable B one m s SKU, version eight."
+  },
+  {
+   "id": "S011",
+   "narration": "The database \u2014 dbapp, on the server, with the utf8mb4 charset and a matching unicode collation. Emoji-safe from the first row."
+  },
+  {
+   "id": "S012",
+   "narration": "The B one Linux service plan \u2014 the app's compute."
+  },
+  {
+   "id": "S013",
+   "narration": "The Linux web app \u2014 name, region, group, plan. Site config pins the node runtime. And the payoff: DATABASE_URL \u2014 mysql slash slash \u2014 built entirely by interpolation: the login, the password, the server's FQDN, port three three zero six, and the database's name. Your app reads this at runtime and connects."
+  },
+  {
+   "id": "S014",
+   "narration": "Two outputs \u2014 the app's URL and the MySQL address."
+  },
+  {
+   "id": "S015",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 6 to add."
+  },
+  {
+   "id": "S016",
+   "narration": "Here are the pitfalls in this lab. One: The URL contains the password. It's a secret in app settings and in state \u2014 the same honest rule, now in MySQL colors. Two: Choose the charset before the first table. utf8mb4 is a create-time decision \u2014 changing it later is a migration. Three: B one m s bursts, then throttles. Fine for a lab; felt immediately under real load. Four: Three three zero six is MySQL's port. Not the app's choice \u2014 it's the engine's. You rarely change it; you quote it."
+  },
+  {
+   "id": "S017",
+   "narration": "Quick recap \u2014 One: the app + database pattern transfers to MySQL. Two: DATABASE_URL interpolates the FQDN and the database name. Three: utf8mb4 is emoji-safe and chosen at create. Four: B one m s is the smallest flexible SKU. Five: the pattern is the skill \u2014 engines change."
+  },
+  {
+   "id": "S018",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure."
+  },
+  {
+   "id": "S019",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below"
+  }
+ ]
+}

@@ -395,24 +395,29 @@
       "rendered_via": "ci"
     },
     "section-03-web-apps-and-databases/62-another-sql-deploy": {
-      "status": "VALIDATED",
-      "pipeline": "new"
+      "status": "RENDERED",
+      "pipeline": "new",
+      "rendered_via": "ci"
     },
     "section-03-web-apps-and-databases/63-sql-add-data": {
-      "status": "VALIDATED",
-      "pipeline": "new"
+      "status": "RENDERED",
+      "pipeline": "new",
+      "rendered_via": "ci"
     },
     "section-03-web-apps-and-databases/64-web-app-to-sql": {
-      "status": "VALIDATED",
-      "pipeline": "new"
+      "status": "RENDERED",
+      "pipeline": "new",
+      "rendered_via": "ci"
     },
     "section-03-web-apps-and-databases/65-mysql-server": {
-      "status": "VALIDATED",
-      "pipeline": "new"
+      "status": "RENDERED",
+      "pipeline": "new",
+      "rendered_via": "ci"
     },
     "section-03-web-apps-and-databases/66-mysql-configure": {
-      "status": "VALIDATED",
-      "pipeline": "new"
+      "status": "RENDERED",
+      "pipeline": "new",
+      "rendered_via": "ci"
     },
     "section-03-web-apps-and-databases/67-web-app-deploy": {
       "status": "VALIDATED",

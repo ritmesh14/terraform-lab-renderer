@@ -1,0 +1,77 @@
+{
+ "episode": "59-sql-firewall-rules",
+ "scenes": [
+  {
+   "id": "S001",
+   "narration": "Welcome back. Here's a fact that surprises everyone the first time: by default, nothing on Earth can reach your Azure SQL server. Not your laptop, not other Azure services. The firewall starts closed. This is Lab fifty nine: opening it \u2014 carefully, one rule at a time."
+  },
+  {
+   "id": "S002",
+   "narration": "Here's what you'll learn in this lesson. One: a fresh SQL server denies every connection by default. Two: a firewall rule for your client IP lets your tools connect. Three: 0.0.0.0 is the special rule meaning other Azure services. Four: start_ip and end_ip form the allowed range \u2014 one IP is both."
+  },
+  {
+   "id": "S003",
+   "narration": "Lab fifty eight gave you a server you couldn't connect to \u2014 this lab fixes that, and it's the shape you'll repeat for every SQL server you ever manage: client rule plus Azure-services rule, nothing more."
+  },
+  {
+   "id": "S004",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 59-sql-firewall-rules under Section three, Web apps and databases, and the files you'll see on screen are exactly the ones you'll open if you follow along."
+  },
+  {
+   "id": "S005",
+   "narration": "Here's how the pieces connect. The logical server sits in its resource group \u2014 closed by default, rejecting everything. Two child rules hang off it. AllowClient opens exactly your I P address \u2014 the one you're connecting from. And AllowAzureServices uses the special zero-zero-zero-zero address \u2014 meaning Azure-internal services, like a web app, may reach the server. Two rules, one server, and a firewall you opened on purpose. Now the code."
+  },
+  {
+   "id": "S006",
+   "narration": "Tooling pins \u2014 azurerm and random, empty features block."
+  },
+  {
+   "id": "S007",
+   "narration": "Two variables. The sensitive admin password, same rule as last lab. And client I P \u2014 no default, because your address is yours. Find it with a what's-my-I P service and pass it with dash var."
+  },
+  {
+   "id": "S008",
+   "narration": "The stateful suffix \u2014 server names are global D N S names."
+  },
+  {
+   "id": "S009",
+   "narration": "The resource group for this self-contained lab."
+  },
+  {
+   "id": "S010",
+   "narration": "The logical server \u2014 same shape as lab fifty eight: version twelve, the sqladmin login, the password variable, T L S one point two. Fresh copy so this lab runs on its own."
+  },
+  {
+   "id": "S011",
+   "narration": "AllowClient: a firewall rule on the server. Start I P and end I P are both your address \u2014 a range of exactly one. That's the smallest honest opening you can make."
+  },
+  {
+   "id": "S012",
+   "narration": "And the AllowAzureServices rule: start and end of zero zero zero zero. That's not the internet \u2014 it's the documented special address meaning Azure-internal services. Your app in App Service reaches the server through this door."
+  },
+  {
+   "id": "S013",
+   "narration": "The server FQDN output \u2014 paste it into your client tool, and this time the connection actually lands."
+  },
+  {
+   "id": "S014",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 5 to add."
+  },
+  {
+   "id": "S015",
+   "narration": "Here are the pitfalls in this lab. One: 0.0.0.0 is not the internet. It's the special allow-Azure-services range \u2014 but treat it as a decision, not a habit: it means any Azure resource can attempt a connection. Two: Your client IP moves. Home network, hotel, V P N \u2014 the rule stops matching and connections time out. Update the variable, re-apply. Three: Default deny is a feature. A server that rejects everything first is the right starting point \u2014 you open exactly what you can name. Four: One IP, two fields. Start and end form a range; setting both to your address makes a range of one \u2014 the tightest possible rule."
+  },
+  {
+   "id": "S016",
+   "narration": "Quick recap \u2014 One: a fresh SQL server denies every connection. Two: AllowClient opens exactly your I P address. Three: 0.0.0.0 is the allow-Azure-services rule. Four: start and end I P form the allowed range. Five: the FQDN output is what your tools connect to."
+  },
+  {
+   "id": "S017",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure."
+  },
+  {
+   "id": "S018",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below"
+  }
+ ]
+}

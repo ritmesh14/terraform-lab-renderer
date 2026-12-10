@@ -1,0 +1,414 @@
+{
+ "episode": "59-sql-firewall-rules",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "Welcome back. Here's a fact that surprises everyone the first time: by default, nothing on Earth can reach your Azure SQL server. Not your laptop, not other Azure services. The firewall starts closed. This is Lab fifty nine: opening it \u2014 carefully, one rule at a time.",
+   "audio": "audio/S001.mp3",
+   "title": "Lab 59 \u2014 SQL Firewall Rules",
+   "lesson_label": "Section 3 \u00b7 Web apps and databases \u2014 Lab 59"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: a fresh SQL server denies every connection by default. Two: a firewall rule for your client IP lets your tools connect. Three: 0.0.0.0 is the special rule meaning other Azure services. Four: start_ip and end_ip form the allowed range \u2014 one IP is both.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "Default deny \u2014 the server starts closed",
+    "AllowClient \u2014 your machine, one IP",
+    "0.0.0.0 \u2014 the allow-Azure-services rule",
+    "start and end \u2014 a range you control"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "Lab fifty eight gave you a server you couldn't connect to \u2014 this lab fixes that, and it's the shape you'll repeat for every SQL server you ever manage: client rule plus Azure-services rule, nothing more.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 59-sql-firewall-rules under Section three, Web apps and databases, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-03-web-apps-and-databases\n          \u2514\u2500\u2500 59-sql-firewall-rules\n              \u251c\u2500\u2500 main.tf\n              \u251c\u2500\u2500 terraform.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-03-web-apps-and-databases/59-sql-firewall-rules"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "Here's how the pieces connect. The logical server sits in its resource group \u2014 closed by default, rejecting everything. Two child rules hang off it. AllowClient opens exactly your I P address \u2014 the one you're connecting from. And AllowAzureServices uses the special zero-zero-zero-zero address \u2014 meaning Azure-internal services, like a web app, may reach the server. Two rules, one server, and a firewall you opened on purpose. Now the code.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/59-sql-firewall-rules-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "Here's how the pieces connect.",
+     "nodes": [],
+     "edges": []
+    },
+    {
+     "narration": "The logical server sits in its resource group \u2014 closed by default, rejecting everything.",
+     "nodes": [
+      "rg",
+      "server"
+     ],
+     "edges": [
+      "rg-server"
+     ]
+    },
+    {
+     "narration": "Two child rules hang off it. AllowClient opens exactly your I P address \u2014 the one you're connecting from.",
+     "nodes": [
+      "fwc"
+     ],
+     "edges": [
+      "server-fwc"
+     ]
+    },
+    {
+     "narration": "And AllowAzureServices uses the special zero-zero-zero-zero address \u2014 meaning Azure-internal services, like a web app, may reach the server.",
+     "nodes": [
+      "fwa"
+     ],
+     "edges": [
+      "server-fwa"
+     ]
+    },
+    {
+     "narration": "Two rules, one server, and a firewall you opened on purpose. Now the code.",
+     "nodes": [],
+     "edges": []
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3",
+    "audio/S005.step4.mp3",
+    "audio/S005.step5.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "Tooling pins \u2014 azurerm and random, empty features block.",
+   "audio": "audio/S006.mp3",
+   "source_file": "terraform.tf",
+   "start_line": 1,
+   "end_line": 23,
+   "highlight_lines": [
+    3,
+    5,
+    6,
+    11,
+    21,
+    22
+   ],
+   "asset": "assets/code/59-sql-firewall-rules-providers.png",
+   "steps": [
+    {
+     "narration": "Tooling pins \u2014 azurerm and random, empty features block.",
+     "active_lines": [
+      3,
+      5,
+      6,
+      11,
+      21,
+      22
+     ],
+     "active_tokens": [
+      "required_providers",
+      "azurerm",
+      "features"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "Two variables. The sensitive admin password, same rule as last lab. And client I P \u2014 no default, because your address is yours. Find it with a what's-my-I P service and pass it with dash var.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 6,
+   "end_line": 13,
+   "highlight_lines": [
+    8,
+    9,
+    10,
+    13
+   ],
+   "asset": "assets/code/59-sql-firewall-rules-variables.png",
+   "steps": [
+    {
+     "narration": "Two variables. The sensitive admin password, same rule as last lab. And client I P \u2014 no default, because your address is yours. Find it with a what's-my-I P service and pass it with dash var.",
+     "active_lines": [
+      8,
+      9,
+      10,
+      13
+     ],
+     "active_tokens": [
+      "sql_admin_password",
+      "sensitive",
+      "client_ip"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "The stateful suffix \u2014 server names are global D N S names.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 15,
+   "end_line": 22,
+   "highlight_lines": [
+    18,
+    19,
+    20,
+    21
+   ],
+   "asset": "assets/code/59-sql-firewall-rules-suffix.png",
+   "steps": [
+    {
+     "narration": "The stateful suffix \u2014 server names are global D N S names.",
+     "active_lines": [
+      18,
+      19,
+      20,
+      21
+     ],
+     "active_tokens": [
+      "random_string",
+      "special",
+      "upper"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "CODE",
+   "narration": "The resource group for this self-contained lab.",
+   "audio": "audio/S009.mp3",
+   "source_file": "main.tf",
+   "start_line": 24,
+   "end_line": 28,
+   "highlight_lines": [
+    25,
+    26,
+    27
+   ],
+   "asset": "assets/code/59-sql-firewall-rules-rg.png",
+   "steps": [
+    {
+     "narration": "The resource group for this self-contained lab.",
+     "active_lines": [
+      25,
+      26,
+      27
+     ],
+     "active_tokens": [
+      "azurerm_resource_group",
+      "rg-sql-fw"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S010",
+   "type": "CODE",
+   "narration": "The logical server \u2014 same shape as lab fifty eight: version twelve, the sqladmin login, the password variable, T L S one point two. Fresh copy so this lab runs on its own.",
+   "audio": "audio/S010.mp3",
+   "source_file": "main.tf",
+   "start_line": 30,
+   "end_line": 39,
+   "highlight_lines": [
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+   ],
+   "asset": "assets/code/59-sql-firewall-rules-server.png",
+   "steps": [
+    {
+     "narration": "The logical server \u2014 same shape as lab fifty eight: version twelve, the sqladmin login, the password variable, T L S one point two. Fresh copy so this lab runs on its own.",
+     "active_lines": [
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39
+     ],
+     "active_tokens": [
+      "azurerm_mssql_server",
+      "administrator_login",
+      "minimum_tls_version"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "CODE",
+   "narration": "AllowClient: a firewall rule on the server. Start I P and end I P are both your address \u2014 a range of exactly one. That's the smallest honest opening you can make.",
+   "audio": "audio/S011.mp3",
+   "source_file": "main.tf",
+   "start_line": 41,
+   "end_line": 47,
+   "highlight_lines": [
+    42,
+    43,
+    44,
+    45,
+    46,
+    47
+   ],
+   "asset": "assets/code/59-sql-firewall-rules-client-rule.png",
+   "steps": [
+    {
+     "narration": "AllowClient: a firewall rule on the server. Start I P and end I P are both your address \u2014 a range of exactly one. That's the smallest honest opening you can make.",
+     "active_lines": [
+      42,
+      43,
+      44,
+      45,
+      46,
+      47
+     ],
+     "active_tokens": [
+      "azurerm_mssql_firewall_rule",
+      "server_id",
+      "start_ip_address",
+      "end_ip_address"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "CODE",
+   "narration": "And the AllowAzureServices rule: start and end of zero zero zero zero. That's not the internet \u2014 it's the documented special address meaning Azure-internal services. Your app in App Service reaches the server through this door.",
+   "audio": "audio/S012.mp3",
+   "source_file": "main.tf",
+   "start_line": 49,
+   "end_line": 56,
+   "highlight_lines": [
+    51,
+    52,
+    53,
+    54,
+    55,
+    56
+   ],
+   "asset": "assets/code/59-sql-firewall-rules-azure-rule.png",
+   "steps": [
+    {
+     "narration": "And the AllowAzureServices rule: start and end of zero zero zero zero. That's not the internet \u2014 it's the documented special address meaning Azure-internal services. Your app in App Service reaches the server through this door.",
+     "active_lines": [
+      51,
+      52,
+      53,
+      54,
+      55,
+      56
+     ],
+     "active_tokens": [
+      "azurerm_mssql_firewall_rule",
+      "0.0.0.0"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S013",
+   "type": "CODE",
+   "narration": "The server FQDN output \u2014 paste it into your client tool, and this time the connection actually lands.",
+   "audio": "audio/S013.mp3",
+   "source_file": "main.tf",
+   "start_line": 58,
+   "end_line": 59,
+   "highlight_lines": [
+    59
+   ],
+   "asset": "assets/code/59-sql-firewall-rules-output.png",
+   "steps": [
+    {
+     "narration": "The server FQDN output \u2014 paste it into your client tool, and this time the connection actually lands.",
+     "active_lines": [
+      59
+     ],
+     "active_tokens": [
+      "fully_qualified_domain_name"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S014",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 5 to add.",
+   "audio": "audio/S014.mp3",
+   "asset": "assets/terminal/59-sql-firewall-rules-plan.svg"
+  },
+  {
+   "id": "S015",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: 0.0.0.0 is not the internet. It's the special allow-Azure-services range \u2014 but treat it as a decision, not a habit: it means any Azure resource can attempt a connection. Two: Your client IP moves. Home network, hotel, V P N \u2014 the rule stops matching and connections time out. Update the variable, re-apply. Three: Default deny is a feature. A server that rejects everything first is the right starting point \u2014 you open exactly what you can name. Four: One IP, two fields. Start and end form a range; setting both to your address makes a range of one \u2014 the tightest possible rule.",
+   "audio": "audio/S015.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "0.0.0.0 = Azure-internal, use deliberately",
+    "Your IP changes \u2014 the rule must follow",
+    "Start closed, open on purpose",
+    "start == end for a single IP"
+   ]
+  },
+  {
+   "id": "S016",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: a fresh SQL server denies every connection. Two: AllowClient opens exactly your I P address. Three: 0.0.0.0 is the allow-Azure-services rule. Four: start and end I P form the allowed range. Five: the FQDN output is what your tools connect to.",
+   "audio": "audio/S016.mp3",
+   "numbered": true,
+   "points": [
+    "a fresh SQL server denies every connection",
+    "AllowClient opens exactly your I P address",
+    "0.0.0.0 is the allow-Azure-services rule",
+    "start and end I P form the allowed range",
+    "the FQDN output is what your tools connect to"
+   ]
+  },
+  {
+   "id": "S017",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S017.mp3"
+  },
+  {
+   "id": "S018",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S018.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-03-web-apps-and-databases/59-sql-firewall-rules"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+{
+ "layers": [
+  [
+   "rg"
+  ],
+  [
+   "server"
+  ],
+  [
+   "fwc",
+   "fwa"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "rg",
+   "label": "rg-sql-fw"
+  },
+  {
+   "id": "server",
+   "label": "sqlserver-fw-<suffix>"
+  },
+  {
+   "id": "fwc",
+   "label": "AllowClient (<your IP>)"
+  },
+  {
+   "id": "fwa",
+   "label": "AllowAzureServices (0.0.0.0)"
+  }
+ ],
+ "edges": [
+  {
+   "from": "rg",
+   "to": "server",
+   "label": "region"
+  },
+  {
+   "from": "server",
+   "to": "fwc",
+   "label": "your machine"
+  },
+  {
+   "from": "server",
+   "to": "fwa",
+   "label": "other Azure services"
+  }
+ ]
+}

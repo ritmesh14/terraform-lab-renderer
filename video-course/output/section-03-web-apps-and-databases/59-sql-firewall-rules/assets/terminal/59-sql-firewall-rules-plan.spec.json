@@ -1,0 +1,8 @@
+{
+ "mode": "illustrative",
+ "command": "terraform plan",
+ "output_file": "59-sql-firewall-rules-plan.txt",
+ "highlight": [
+  "Plan: 5 to add"
+ ]
+}

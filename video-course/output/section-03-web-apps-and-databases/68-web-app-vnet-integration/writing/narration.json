@@ -1,0 +1,77 @@
+{
+ "episode": "68-web-app-vnet-integration",
+ "scenes": [
+  {
+   "id": "S001",
+   "narration": "Welcome back. Your databases are moving private \u2014 no public access, no firewall exceptions. But your web app still has to reach them. The answer is VNet integration: a subnet delegated to App Service, and the app joined to it. This is Lab sixty eight."
+  },
+  {
+   "id": "S002",
+   "narration": "Here's what you'll learn in this lesson. One: a subnet DELEGATED to Microsoft.Web/serverFarms is required. Two: vnet_route_all_enabled sends ALL app traffic through the VNet. Three: VNet integration needs an S1+ plan \u2014 B1 is too small. Four: 10.253.0.0/16 = 65,536 private addresses carved into subnets."
+  },
+  {
+   "id": "S003",
+   "narration": "The networking you built in section one meets the apps you built in section three. When the database chapter goes private, this lab is the road the app takes."
+  },
+  {
+   "id": "S004",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 68-web-app-vnet-integration under Section three, Web apps and databases, and the files you'll see on screen are exactly the ones you'll open if you follow along."
+  },
+  {
+   "id": "S005",
+   "narration": "Here's how the pieces connect. A virtual network in the resource group \u2014 your private address space. A subnet inside it, DELEGATED to App Service \u2014 Microsoft.Web slash serverFarms. This is the handshake Azure requires. The app joins the subnet through virtual network subnet I D \u2014 and rides the S one plan. One subnet, one join, private reach. Now the code."
+  },
+  {
+   "id": "S006",
+   "narration": "Tooling pins \u2014 azurerm and random, empty features block."
+  },
+  {
+   "id": "S007",
+   "narration": "The stateful suffix \u2014 app names are globally unique."
+  },
+  {
+   "id": "S008",
+   "narration": "The resource group."
+  },
+  {
+   "id": "S009",
+   "narration": "The virtual network \u2014 ten dot two fifty-three dot zero dot zero slash sixteen. Sixty-five thousand five hundred thirty-six private addresses, carved into subnets below."
+  },
+  {
+   "id": "S010",
+   "narration": "A subnet \u2014 ten dot two fifty-three dot one dot zero slash twenty-six inside the VNet. And the delegation block \u2014 the part everyone misses. This subnet is DELEGATED to Microsoft.Web slash serverFarms, with the action that lets App Service join it. Without this, the integration fails."
+  },
+  {
+   "id": "S011",
+   "narration": "The service plan \u2014 and here's the tier lesson: S one, not B one. Regional VNet integration needs Standard or above; the B one plan you've used all section is too small for this feature."
+  },
+  {
+   "id": "S012",
+   "narration": "The web app \u2014 name, region, group, plan. And the join: virtual network subnet I D points at the delegated subnet. The app can now reach private resources inside the VNet. vnet route all enabled \u2014 inside site config \u2014 sends ALL outbound traffic through the VNet, not just traffic to known private ranges. It's the difference between 'some' and 'all'."
+  },
+  {
+   "id": "S013",
+   "narration": "One output \u2014 the app's live URL."
+  },
+  {
+   "id": "S014",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 6 to add."
+  },
+  {
+   "id": "S015",
+   "narration": "Here are the pitfalls in this lab. One: No delegation, no integration. The Microsoft.Web slash serverFarms delegation is the required handshake \u2014 Azure rejects the join without it. Two: B one can't do this. VNet integration is Standard-or-above \u2014 the first feature this section that outgrew the B one plan. Three: Route all changes your egress. All traffic \u2014 including public internet calls \u2014 now flows through the subnet. Some APIs may need routes or NSG rules to keep working. Four: The address space is yours to design. Ten dot two fifty-three dot zero slash sixteen here \u2014 pick a range that doesn't collide with other networks you'll peer later."
+  },
+  {
+   "id": "S016",
+   "narration": "Quick recap \u2014 One: a delegated subnet is required for App Service VNet integration. Two: virtual_network_subnet_id joins the app to it. Three: vnet_route_all_enabled routes ALL traffic. Four: Standard+ (S1) \u2014 B1 is too small. Five: your app can now reach private databases."
+  },
+  {
+   "id": "S017",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure."
+  },
+  {
+   "id": "S018",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below"
+  }
+ ]
+}

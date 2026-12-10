@@ -1,0 +1,43 @@
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # random_string.suffix will be created
+  + resource "random_string" "suffix" { ... }
+
+  # azurerm_resource_group.this will be created
+  + resource "azurerm_resource_group" "this" {
+      + name     = "rg-webapp-vnet"
+      + location = "eastus"
+    }
+
+  # azurerm_virtual_network.this will be created
+  + resource "azurerm_virtual_network" "this" {
+      + name          = "vnet-webapp"
+      + address_space = ["10.253.0.0/16"]
+    }
+
+  # azurerm_subnet.webapp will be created
+  + resource "azurerm_subnet" "webapp" {
+      + name             = "snet-webapp"
+      + address_prefixes = ["10.253.1.0/26"]
+      + delegation {
+          + name = "delegation"
+        }
+    }
+
+  # azurerm_service_plan.this will be created
+  + resource "azurerm_service_plan" "this" {
+      + name     = "asp-vnet"
+      + sku_name = "S1"
+    }
+
+  # azurerm_linux_web_app.this will be created
+  + resource "azurerm_linux_web_app" "this" {
+      + name                     = "app-vnet-ab12cd"
+      + virtual_network_subnet_id = "<subnet-id>"
+    }
+
+Plan: 6 to add, 0 to change, 0 to destroy.

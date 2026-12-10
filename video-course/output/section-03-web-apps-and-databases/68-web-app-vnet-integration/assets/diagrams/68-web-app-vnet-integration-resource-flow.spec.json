@@ -1,0 +1,59 @@
+{
+ "layers": [
+  [
+   "rg"
+  ],
+  [
+   "vnet",
+   "plan"
+  ],
+  [
+   "subnet",
+   "app"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "rg",
+   "label": "rg-webapp-vnet"
+  },
+  {
+   "id": "vnet",
+   "label": "vnet-webapp (10.253.0.0/16)"
+  },
+  {
+   "id": "subnet",
+   "label": "snet-webapp (delegated)"
+  },
+  {
+   "id": "plan",
+   "label": "asp-vnet (S1)"
+  },
+  {
+   "id": "app",
+   "label": "app-vnet-<suffix>"
+  }
+ ],
+ "edges": [
+  {
+   "from": "rg",
+   "to": "vnet",
+   "label": "region"
+  },
+  {
+   "from": "vnet",
+   "to": "subnet",
+   "label": "address prefix"
+  },
+  {
+   "from": "subnet",
+   "to": "app",
+   "label": "virtual_network_subnet_id"
+  },
+  {
+   "from": "plan",
+   "to": "app",
+   "label": "service_plan_id"
+  }
+ ]
+}

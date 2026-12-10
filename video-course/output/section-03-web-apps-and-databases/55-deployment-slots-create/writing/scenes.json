@@ -1,0 +1,394 @@
+{
+ "episode": "55-deployment-slots-create",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "Welcome back. Here's how professional teams ship to production: they don't redeploy over a live app \u2014 they warm a private copy, then flip it into place. That private copy is a deployment slot. This is Lab fifty five: a web app plus a staging slot, built entirely in Terraform.",
+   "audio": "audio/S001.mp3",
+   "title": "Lab 55 \u2014 Deployment Slots (Create)",
+   "lesson_label": "Section 3 \u00c2\u00b7 Web apps and databases \u2014 Lab 55"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: a slot is a live clone of your app with its own hostname. Two: slots need a Basic-or-higher plan \u2014 B1 is the entry ticket. Three: the slot hangs off the app via app_service_id and inherits it. Four: each slot has its own hostname \u2014 staging gets its own URL.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "A slot \u2014 your app, warmed, with its own URL",
+    "B1 or better \u2014 Free plans can't host slots",
+    "app_service_id \u2014 the slot hangs off the app",
+    "staging-<app>.azurewebsites.net \u2014 its own URL"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "Section three's app-service story continues. Lab fifty one gave you the app, fifty two put a second app on the plan \u2014 this lab gives the same app a staging environment for zero-downtime deploys. The swap itself is the next lab.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 55-deployment-slots-create under Section three, Web apps and databases, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u00e2\u201d\u201d\u00e2\u201d\u20ac\u00e2\u201d\u20ac labs\n      \u00e2\u201d\u201d\u00e2\u201d\u20ac\u00e2\u201d\u20ac section-03-web-apps-and-databases\n          \u00e2\u201d\u201d\u00e2\u201d\u20ac\u00e2\u201d\u20ac 55-deployment-slots-create\n              \u00e2\u201d\u0153\u00e2\u201d\u20ac\u00e2\u201d\u20ac main.tf\n              \u00e2\u201d\u0153\u00e2\u201d\u20ac\u00e2\u201d\u20ac terraform.tf\n              \u00e2\u201d\u201d\u00e2\u201d\u20ac\u00e2\u201d\u20ac README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-03-web-apps-and-databases/55-deployment-slots-create"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "Here's how the pieces connect. The resource group contains everything, as always. The service plan \u2014 B one, Linux \u2014 because slots simply don't exist on the Free tier. The production web app runs on that plan. And the staging slot hangs off the app itself \u2014 not the plan \u2014 through app service I D. It inherits region and plan from its parent. Two hostnames, one plan, one app \u2014 that's the slot pattern.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/55-deployment-slots-create-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "Here's how the pieces connect.",
+     "nodes": [],
+     "edges": []
+    },
+    {
+     "narration": "The resource group contains everything, as always.",
+     "nodes": [
+      "rg"
+     ],
+     "edges": []
+    },
+    {
+     "narration": "The service plan \u2014 B one, Linux \u2014 because slots simply don't exist on the Free tier.",
+     "nodes": [
+      "plan"
+     ],
+     "edges": [
+      "rg-plan"
+     ]
+    },
+    {
+     "narration": "The production web app runs on that plan.",
+     "nodes": [
+      "app"
+     ],
+     "edges": [
+      "plan-app"
+     ]
+    },
+    {
+     "narration": "And the staging slot hangs off the app itself \u2014 not the plan \u2014 through app service I D. It inherits region and plan from its parent.",
+     "nodes": [
+      "slot"
+     ],
+     "edges": [
+      "app-slot"
+     ]
+    },
+    {
+     "narration": "Two hostnames, one plan, one app \u2014 that's the slot pattern.",
+     "nodes": [],
+     "edges": []
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3",
+    "audio/S005.step4.mp3",
+    "audio/S005.step5.mp3",
+    "audio/S005.step6.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "Tooling pins, same as the section: azurerm and random, pinned versions, empty features block.",
+   "audio": "audio/S006.mp3",
+   "source_file": "terraform.tf",
+   "start_line": 1,
+   "end_line": 23,
+   "highlight_lines": [
+    3,
+    5,
+    6,
+    11,
+    21,
+    22
+   ],
+   "asset": "assets/code/55-deployment-slots-create-providers.png",
+   "steps": [
+    {
+     "narration": "Tooling pins, same as the section: azurerm and random, pinned versions, empty features block.",
+     "active_lines": [
+      3,
+      5,
+      6,
+      11,
+      21,
+      22
+     ],
+     "active_tokens": [
+      "required_providers",
+      "azurerm",
+      "features"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "The stateful suffix for the app's global name. And the resource group everything lands in.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 5,
+   "end_line": 18,
+   "highlight_lines": [
+    8,
+    9,
+    10,
+    11
+   ],
+   "asset": "assets/code/55-deployment-slots-create-suffix-rg.png",
+   "steps": [
+    {
+     "narration": "The stateful suffix for the app's global name.",
+     "active_lines": [
+      8,
+      9,
+      10,
+      11
+     ],
+     "active_tokens": [
+      "random_string",
+      "special",
+      "upper"
+     ]
+    },
+    {
+     "narration": "And the resource group everything lands in.",
+     "active_lines": [
+      15,
+      16,
+      17
+     ],
+     "active_tokens": [
+      "azurerm_resource_group",
+      "rg-slots"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "The service plan: Linux, B one. That B is not decoration \u2014 Free and Shared plans cannot host slots at all, so this is the entry ticket.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 20,
+   "end_line": 27,
+   "highlight_lines": [
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27
+   ],
+   "asset": "assets/code/55-deployment-slots-create-plan.png",
+   "steps": [
+    {
+     "narration": "The service plan: Linux, B one. That B is not decoration \u2014 Free and Shared plans cannot host slots at all, so this is the entry ticket.",
+     "active_lines": [
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27
+     ],
+     "active_tokens": [
+      "azurerm_service_plan",
+      "os_type",
+      "sku_name",
+      "B1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "CODE",
+   "narration": "The production app on the plan \u2014 the same shape as lab fifty one: name with suffix, region, resource group, service plan I D. And the node runtime in site config, same as before.",
+   "audio": "audio/S009.mp3",
+   "source_file": "main.tf",
+   "start_line": 29,
+   "end_line": 38,
+   "highlight_lines": [
+    30,
+    31,
+    32,
+    33,
+    34
+   ],
+   "asset": "assets/code/55-deployment-slots-create-app.png",
+   "steps": [
+    {
+     "narration": "The production app on the plan \u2014 the same shape as lab fifty one: name with suffix, region, resource group, service plan I D.",
+     "active_lines": [
+      30,
+      31,
+      32,
+      33,
+      34
+     ],
+     "active_tokens": [
+      "azurerm_linux_web_app",
+      "service_plan_id"
+     ]
+    },
+    {
+     "narration": "And the node runtime in site config, same as before.",
+     "active_lines": [
+      35,
+      36,
+      37,
+      38
+     ],
+     "active_tokens": [
+      "application_stack",
+      "node_version"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S010",
+   "type": "CODE",
+   "narration": "Now the new shape: a linux web app slot, named staging. Its parent is the app \u2014 app service I D \u2014 not the plan. No location, no resource group, no service plan: it inherits all three from the app. The slot gets its own site config \u2014 you can even run a different stack in staging if your pipeline wants it.",
+   "audio": "audio/S010.mp3",
+   "source_file": "main.tf",
+   "start_line": 40,
+   "end_line": 49,
+   "highlight_lines": [
+    43,
+    44,
+    45
+   ],
+   "asset": "assets/code/55-deployment-slots-create-slot.png",
+   "steps": [
+    {
+     "narration": "Now the new shape: a linux web app slot, named staging. Its parent is the app \u2014 app service I D \u2014 not the plan. No location, no resource group, no service plan: it inherits all three from the app.",
+     "active_lines": [
+      43,
+      44,
+      45
+     ],
+     "active_tokens": [
+      "azurerm_linux_web_app_slot",
+      "app_service_id"
+     ]
+    },
+    {
+     "narration": "The slot gets its own site config \u2014 you can even run a different stack in staging if your pipeline wants it.",
+     "active_lines": [
+      46,
+      47,
+      48,
+      49
+     ],
+     "active_tokens": [
+      "application_stack",
+      "node_version"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "CODE",
+   "narration": "Two outputs: production's hostname and staging's. The slot's URL carries the slot name as a subdomain \u2014 staging dot, then the app name, then azurewebsites dot net.",
+   "audio": "audio/S011.mp3",
+   "source_file": "main.tf",
+   "start_line": 51,
+   "end_line": 54,
+   "highlight_lines": [
+    53,
+    54
+   ],
+   "asset": "assets/code/55-deployment-slots-create-outputs.png",
+   "steps": [
+    {
+     "narration": "Two outputs: production's hostname and staging's. The slot's URL carries the slot name as a subdomain \u2014 staging dot, then the app name, then azurewebsites dot net.",
+     "active_lines": [
+      53,
+      54
+     ],
+     "active_tokens": [
+      "default_hostname"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 5 to add: every resource in this lab is a create, nothing changes, nothing destroys.",
+   "audio": "audio/S012.mp3",
+   "asset": "assets/terminal/55-deployment-slots-create-plan.svg"
+  },
+  {
+   "id": "S013",
+   "type": "CONCEPT",
+   "narration": "Here's the payoff. Deploy your new build to the staging slot and let it warm up \u2014 real instances, real startup cost, paid before any user sees it. Then swap the two slots: the warm build becomes production instantly, with no redeploy and typically no restart. And if it goes wrong, the old build is still sitting in staging \u2014 swap back. That swap is a runtime action, and it's exactly what the next lab covers.",
+   "audio": "audio/S013.mp3",
+   "heading": "Why a staging slot"
+  },
+  {
+   "id": "S014",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: Free tier can't do slots. The plan must be Basic or higher \u2014 if you try this on F one, the slot resource fails at apply. Two: The slot's parent is the app, not the plan. app service I D points at the web app \u2014 the slot inherits region and plan through that link. Three: Settings can be sticky. Connection strings and app settings flagged as slot settings stay with the slot through a swap \u2014 staging keeps pointing at the test database. Four: Two hostnames, one bill. The slot runs on the same plan's compute \u2014 a second app would need plan capacity too.",
+   "audio": "audio/S014.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "B1 is the minimum for slots",
+    "app_service_id, not service_plan_id",
+    "Sticky settings stay with the slot",
+    "Slots share the plan's compute"
+   ]
+  },
+  {
+   "id": "S015",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: a deployment slot is a live clone of the app. Two: B one or higher \u2014 Free plans can't host slots. Three: the slot attaches via app service I D and inherits. Four: staging gets its own hostname subdomain. Five: swap it warm \u2014 zero-downtime deploys, next lab.",
+   "audio": "audio/S015.mp3",
+   "numbered": true,
+   "points": [
+    "a deployment slot is a live clone of the app",
+    "B one or higher \u2014 Free plans can't host slots",
+    "the slot attaches via app service I D and inherits",
+    "staging gets its own hostname subdomain",
+    "swap it warm \u2014 zero-downtime deploys, next lab"
+   ]
+  },
+  {
+   "id": "S016",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S016.mp3"
+  },
+  {
+   "id": "S017",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S017.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-03-web-apps-and-databases/55-deployment-slots-create"
+  }
+ ]
+}

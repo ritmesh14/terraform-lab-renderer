@@ -1,0 +1,369 @@
+{
+ "episode": "53-lifecycle",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "Welcome back. So far Terraform has decided one thing for you every single time: how a resource changes over time. The lifecycle block takes that control back. This is Lab fifty three \u2014 ignore changes you don't own, replace without a gap, and put a seatbelt on the things you can never afford to destroy.",
+   "audio": "audio/S001.mp3",
+   "title": "Lab 53 \u2014 The Lifecycle Meta-Argument",
+   "lesson_label": "Section 3 \u00c2\u00b7 Web apps and databases \u2014 Lab 53"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: ignore_changes lets chosen attributes drift without plan noise. Two: create_before_destroy replaces without a service gap. Three: prevent_destroy refuses destroy plans \u2014 the production seatbelt. Four: each one has a specific job \u2014 pick deliberately, not all three.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "ignore_changes \u2014 let attributes drift",
+    "create_before_destroy \u2014 no-gap replacement",
+    "prevent_destroy \u2014 the seatbelt",
+    "Deliberate choices \u2014 one block, one job"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "Section three keeps us in managed-platform territory, and this lab is pure Terraform skill \u2014 it works the same on any provider. It answers the question every team hits eventually: another tool is changing my resources \u2014 how do I stop Terraform from fighting it?",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 53-lifecycle under Section three, Web apps and databases, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u00e2\u201d\u201d\u00e2\u201d\u20ac\u00e2\u201d\u20ac labs\n      \u00e2\u201d\u201d\u00e2\u201d\u20ac\u00e2\u201d\u20ac section-03-web-apps-and-databases\n          \u00e2\u201d\u201d\u00e2\u201d\u20ac\u00e2\u201d\u20ac 53-lifecycle\n              \u00e2\u201d\u0153\u00e2\u201d\u20ac\u00e2\u201d\u20ac main.tf\n              \u00e2\u201d\u0153\u00e2\u201d\u20ac\u00e2\u201d\u20ac terraform.tf\n              \u00e2\u201d\u201d\u00e2\u201d\u20ac\u00e2\u201d\u20ac README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-03-web-apps-and-databases/53-lifecycle"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "Here's how the pieces connect. A random suffix feeds the locals block, which lowercases the storage account name \u2014 Azure only allows lowercase letters and digits. The resource group is the container, and the storage account lands inside it. The blob container hangs off the account \u2014 this is the resource that gets the create-before-destroy treatment. The storage account carries the other block: ignore changes on one tag. Keep the picture \u2014 the code walk is next.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/53-lifecycle-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "Here's how the pieces connect.",
+     "nodes": [],
+     "edges": []
+    },
+    {
+     "narration": "A random suffix feeds the locals block, which lowercases the storage account name \u2014 Azure only allows lowercase letters and digits.",
+     "nodes": [
+      "suffix",
+      "locals"
+     ],
+     "edges": [
+      "suffix-locals"
+     ]
+    },
+    {
+     "narration": "The resource group is the container, and the storage account lands inside it.",
+     "nodes": [
+      "rg",
+      "st"
+     ],
+     "edges": [
+      "rg-st"
+     ]
+    },
+    {
+     "narration": "The blob container hangs off the account \u2014 this is the resource that gets the create-before-destroy treatment.",
+     "nodes": [
+      "container"
+     ],
+     "edges": [
+      "st-container"
+     ]
+    },
+    {
+     "narration": "The storage account carries the other block: ignore changes on one tag. Keep the picture \u2014 the code walk is next.",
+     "nodes": [],
+     "edges": []
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3",
+    "audio/S005.step4.mp3",
+    "audio/S005.step5.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "Same tooling pins as every lab in this section: azurerm around three seventy, random around three six, and the empty features block that the provider requires.",
+   "audio": "audio/S006.mp3",
+   "source_file": "terraform.tf",
+   "start_line": 1,
+   "end_line": 23,
+   "highlight_lines": [
+    3,
+    5,
+    6,
+    11,
+    21,
+    22
+   ],
+   "asset": "assets/code/53-lifecycle-providers.png",
+   "steps": [
+    {
+     "narration": "Same tooling pins as every lab in this section: azurerm around three seventy, random around three six, and the empty features block that the provider requires.",
+     "active_lines": [
+      3,
+      5,
+      6,
+      11,
+      21,
+      22
+     ],
+     "active_tokens": [
+      "required_providers",
+      "azurerm",
+      "features"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "One locals line builds the account name: lower, so it passes Azure's naming rule \u2014 lowercase letters and digits only \u2014 with the random suffix baked in.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 7,
+   "end_line": 9,
+   "highlight_lines": [
+    9
+   ],
+   "asset": "assets/code/53-lifecycle-locals.png",
+   "steps": [
+    {
+     "narration": "One locals line builds the account name: lower, so it passes Azure's naming rule \u2014 lowercase letters and digits only \u2014 with the random suffix baked in.",
+     "active_lines": [
+      9
+     ],
+     "active_tokens": [
+      "locals",
+      "lower"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "The stateful random suffix again \u2014 saved in state, so the name survives every apply.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 11,
+   "end_line": 18,
+   "highlight_lines": [
+    14,
+    15,
+    16,
+    17
+   ],
+   "asset": "assets/code/53-lifecycle-suffix.png",
+   "steps": [
+    {
+     "narration": "The stateful random suffix again \u2014 saved in state, so the name survives every apply.",
+     "active_lines": [
+      14,
+      15,
+      16,
+      17
+     ],
+     "active_tokens": [
+      "random_string",
+      "special",
+      "upper"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "CODE",
+   "narration": "The resource group \u2014 Azure's folder for everything this lab creates.",
+   "audio": "audio/S009.mp3",
+   "source_file": "main.tf",
+   "start_line": 20,
+   "end_line": 24,
+   "highlight_lines": [
+    21,
+    22,
+    23
+   ],
+   "asset": "assets/code/53-lifecycle-rg.png",
+   "steps": [
+    {
+     "narration": "The resource group \u2014 Azure's folder for everything this lab creates.",
+     "active_lines": [
+      21,
+      22,
+      23
+     ],
+     "active_tokens": [
+      "azurerm_resource_group",
+      "name",
+      "location"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S010",
+   "type": "CODE",
+   "narration": "The storage account, with a tags map carrying an owner tag. And here's the first lifecycle tool: ignore changes, scoped to the owner tag key. Azure Policy retags this account in the real world \u2014 this line tells Terraform to stop reporting that drift as a change. Everything else still gets managed.",
+   "audio": "audio/S010.mp3",
+   "source_file": "main.tf",
+   "start_line": 26,
+   "end_line": 40,
+   "highlight_lines": [
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34
+   ],
+   "asset": "assets/code/53-lifecycle-storage.png",
+   "steps": [
+    {
+     "narration": "The storage account, with a tags map carrying an owner tag.",
+     "active_lines": [
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34
+     ],
+     "active_tokens": [
+      "azurerm_storage_account",
+      "account_tier",
+      "tags"
+     ]
+    },
+    {
+     "narration": "And here's the first lifecycle tool: ignore changes, scoped to the owner tag key. Azure Policy retags this account in the real world \u2014 this line tells Terraform to stop reporting that drift as a change. Everything else still gets managed.",
+     "active_lines": [
+      36,
+      37,
+      38,
+      39,
+      40
+     ],
+     "active_tokens": [
+      "lifecycle",
+      "ignore_changes",
+      "tags"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "CODE",
+   "narration": "A private blob container inside the account \u2014 like a folder for blobs. And the second tool: create before destroy. If anything forces this container to be replaced, Terraform builds the new one first, then removes the old \u2014 no moment where the container doesn't exist.",
+   "audio": "audio/S011.mp3",
+   "source_file": "main.tf",
+   "start_line": 42,
+   "end_line": 52,
+   "highlight_lines": [
+    43,
+    44,
+    45,
+    46
+   ],
+   "asset": "assets/code/53-lifecycle-container.png",
+   "steps": [
+    {
+     "narration": "A private blob container inside the account \u2014 like a folder for blobs.",
+     "active_lines": [
+      43,
+      44,
+      45,
+      46
+     ],
+     "active_tokens": [
+      "azurerm_storage_container",
+      "container_access_type"
+     ]
+    },
+    {
+     "narration": "And the second tool: create before destroy. If anything forces this container to be replaced, Terraform builds the new one first, then removes the old \u2014 no moment where the container doesn't exist.",
+     "active_lines": [
+      48,
+      49,
+      50,
+      51,
+      52
+     ],
+     "active_tokens": [
+      "lifecycle",
+      "create_before_destroy"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 3 to add: every resource in this lab is a create, nothing changes, nothing destroys.",
+   "audio": "audio/S012.mp3",
+   "asset": "assets/terminal/53-lifecycle-plan.svg"
+  },
+  {
+   "id": "S013",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: Don't ignore a whole resource. Ignoring the entire block hides real drift \u2014 scope ignore changes to the exact attribute another tool owns, like one tag key. Two: create before destroy needs headroom. The old and new resource exist at the same time \u2014 if names must be unique, the replacement needs a different name, or it collides. Three: prevent destroy is forever, deliberately. While it's in the config, destroy and replace both fail \u2014 removing the line is the intentional human act. Four: The lifecycle block lives inside the resource. It's not a top-level block \u2014 nest it inside the resource whose behavior you want to change.",
+   "audio": "audio/S013.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "Scope ignore_changes narrowly",
+    "CBD means two exist at once",
+    "prevent_destroy needs an edit to lift",
+    "lifecycle is nested in the resource"
+   ]
+  },
+  {
+   "id": "S014",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: the lifecycle block changes how Terraform treats a resource. Two: ignore_changes hides drift on attributes you don't own. Three: create_before_destroy builds the replacement first. Four: prevent_destroy refuses destroy plans until you edit it. Five: one block, one job \u2014 choose deliberately.",
+   "audio": "audio/S014.mp3",
+   "numbered": true,
+   "points": [
+    "the lifecycle block changes how Terraform treats a resource",
+    "ignore_changes hides drift on attributes you don't own",
+    "create_before_destroy builds the replacement first",
+    "prevent_destroy refuses destroy plans until you edit it",
+    "one block, one job \u2014 choose deliberately"
+   ]
+  },
+  {
+   "id": "S015",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S015.mp3"
+  },
+  {
+   "id": "S016",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S016.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-03-web-apps-and-databases/53-lifecycle"
+  }
+ ]
+}

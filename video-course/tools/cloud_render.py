@@ -125,9 +125,12 @@ def trigger(ep, source_root, section=None):
                  "Run it manually:\n"
                  f"  gh workflow run {WORKFLOW} -f lab={lab_ref}{extra}\n"
                  f"  gh run watch   # then download the artifact")
-    # newest queued run for this workflow
+    # newest queued run for this workflow. -R is required: the caller's cwd
+    # may not be a git checkout and gh refuses to resolve the repo otherwise
+    # (same class as the wait_and_download fix 2b7312b).
     r = subprocess.run(["gh", "run", "list", "--workflow", WORKFLOW,
-                        "--limit", "1", "--json", "databaseId,url"],
+                        "--limit", "1", "--json", "databaseId,url",
+                        "-R", DEFAULT_REPO],
                        capture_output=True, text=True)
     try:
         import json as _json

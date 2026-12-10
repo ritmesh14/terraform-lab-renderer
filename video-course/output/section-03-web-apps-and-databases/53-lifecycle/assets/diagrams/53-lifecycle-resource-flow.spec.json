@@ -1,0 +1,61 @@
+{
+ "layers": [
+  [
+   "suffix"
+  ],
+  [
+   "locals",
+   "rg"
+  ],
+  [
+   "st"
+  ],
+  [
+   "container"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "suffix",
+   "label": "random_string.suffix"
+  },
+  {
+   "id": "locals",
+   "label": "local.st (lowercased name)"
+  },
+  {
+   "id": "rg",
+   "label": "rg-lifecycle"
+  },
+  {
+   "id": "st",
+   "label": "storage account (ignore tags)"
+  },
+  {
+   "id": "container",
+   "label": "container (create-first)"
+  }
+ ],
+ "edges": [
+  {
+   "from": "suffix",
+   "to": "locals",
+   "label": "feeds"
+  },
+  {
+   "from": "locals",
+   "to": "st",
+   "label": "name"
+  },
+  {
+   "from": "rg",
+   "to": "st",
+   "label": ""
+  },
+  {
+   "from": "st",
+   "to": "container",
+   "label": "storage_account_name"
+  }
+ ]
+}

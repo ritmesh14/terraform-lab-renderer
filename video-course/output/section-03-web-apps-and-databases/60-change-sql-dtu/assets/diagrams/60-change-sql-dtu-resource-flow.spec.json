@@ -1,0 +1,49 @@
+{
+ "layers": [
+  [
+   "rg"
+  ],
+  [
+   "server",
+   "sku"
+  ],
+  [
+   "db"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "rg",
+   "label": "rg-sql-dtu"
+  },
+  {
+   "id": "server",
+   "label": "sqlserver-dtu-<suffix>"
+  },
+  {
+   "id": "sku",
+   "label": "var.sku_name (Basic \u2192 S0 \u2192 S1)"
+  },
+  {
+   "id": "db",
+   "label": "sqldb-dtu"
+  }
+ ],
+ "edges": [
+  {
+   "from": "rg",
+   "to": "server",
+   "label": "region"
+  },
+  {
+   "from": "server",
+   "to": "db",
+   "label": "server_id"
+  },
+  {
+   "from": "sku",
+   "to": "db",
+   "label": "sku_name"
+  }
+ ]
+}

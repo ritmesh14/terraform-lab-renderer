@@ -1,0 +1,73 @@
+{
+ "episode": "60-change-sql-dtu",
+ "scenes": [
+  {
+   "id": "S001",
+   "narration": "Welcome back. Your database is live, and it's slow. What now? Here's the beautiful part of infrastructure as code: scaling is just changing a word. This is Lab sixty: one variable, Basic to S0 to S1, and a plan that updates the database in place \u2014 no destroy, no recreate, no data loss."
+  },
+  {
+   "id": "S002",
+   "narration": "Here's what you'll learn in this lesson. One: the database SKU comes from a variable with a default. Two: changing the SKU is an in-place update \u2014 plan says update. Three: DTU tiers: Basic, S0, S1... vCore tiers look different. Four: plan first: the diff tells you what the scale costs you."
+  },
+  {
+   "id": "S003",
+   "narration": "Lab fifty eight built the server and database; this lab shows the shape that makes Terraform worth using for databases: the same configuration, one changed value, a reviewed plan, an in-place update."
+  },
+  {
+   "id": "S004",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 60-change-sql-dtu under Section three, Web apps and databases, and the files you'll see on screen are exactly the ones you'll open if you follow along."
+  },
+  {
+   "id": "S005",
+   "narration": "Here's how the pieces connect. The server holds the database, same shape as lab fifty eight. But the database's S K U no longer sits in the code \u2014 a variable feeds it. Change the variable's value in t f vars, and the database scales in place. The picture doesn't move \u2014 the value does."
+  },
+  {
+   "id": "S006",
+   "narration": "Tooling pins \u2014 azurerm and random, empty features block."
+  },
+  {
+   "id": "S007",
+   "narration": "Two variables. The sensitive password \u2014 no default, same rule as the last two labs. And the star: sku_name, defaulting to Basic \u2014 the cheapest D T U tier. The D T U ladder runs Basic, S zero, S one, up to P one; vCore tiers look completely different, like G P underscore Gen five underscore two. Change this value in t f vars to scale."
+  },
+  {
+   "id": "S008",
+   "narration": "The stateful suffix for the server's global name."
+  },
+  {
+   "id": "S009",
+   "narration": "The resource group."
+  },
+  {
+   "id": "S010",
+   "narration": "The logical server \u2014 version twelve, admin login, password variable. Same shape as lab fifty eight, fresh copy so this lab is self-contained."
+  },
+  {
+   "id": "S011",
+   "narration": "And the database \u2014 with one difference from lab fifty eight: sku_name takes the variable, not a literal. Scaling this database is exactly one line of t f vars away."
+  },
+  {
+   "id": "S012",
+   "narration": "One output confirms which S K U is live \u2014 your proof after scaling."
+  },
+  {
+   "id": "S013",
+   "narration": "Here's the illustrative terraform plan (after tfvars: Basic \u2192 S0) output \u2014 the shape you'll see when you run it yourself. The line to notice is sku_name."
+  },
+  {
+   "id": "S014",
+   "narration": "Here are the pitfalls in this lab. One: In-place, but check the plan. Most D T U moves are pure updates \u2014 but the plan is the contract; read it before every apply. Two: Tiers cost differently. S zero is roughly triple Basic's price; P one is a different universe. The tier ladder is a bill. Three: Don't confuse the SKU languages. D T U names are words \u2014 Basic, S one; vCore names are codes like G P underscore Gen five underscore two. Mixing them fails. Four: Change tfvars, not the default. The default is the lab's baseline \u2014 your change belongs in t f vars, where it's reviewable in source control."
+  },
+  {
+   "id": "S015",
+   "narration": "Quick recap \u2014 One: scaling is a variable value, not a rebuild. Two: the plan shows update-in-place, not destroy. Three: D T U ladder: Basic, S zero, S one, P one. Four: vCore S K Us use a different naming scheme. Five: tfvars holds the override \u2014 reviewable and repeatable."
+  },
+  {
+   "id": "S016",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure."
+  },
+  {
+   "id": "S017",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below"
+  }
+ ]
+}

@@ -1,0 +1,380 @@
+{
+ "episode": "60-change-sql-dtu",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "Welcome back. Your database is live, and it's slow. What now? Here's the beautiful part of infrastructure as code: scaling is just changing a word. This is Lab sixty: one variable, Basic to S0 to S1, and a plan that updates the database in place \u2014 no destroy, no recreate, no data loss.",
+   "audio": "audio/S001.mp3",
+   "title": "Lab 60 \u2014 Scaling a SQL Database",
+   "lesson_label": "Section 3 \u00b7 Web apps and databases \u2014 Lab 60"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: the database SKU comes from a variable with a default. Two: changing the SKU is an in-place update \u2014 plan says update. Three: DTU tiers: Basic, S0, S1... vCore tiers look different. Four: plan first: the diff tells you what the scale costs you.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "sku_name from a variable \u2014 scale by editing tfvars",
+    "In-place scaling \u2014 plan shows update, not replace",
+    "DTU versus vCore \u2014 two SKU languages",
+    "Plan before apply \u2014 read the scaling diff"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "Lab fifty eight built the server and database; this lab shows the shape that makes Terraform worth using for databases: the same configuration, one changed value, a reviewed plan, an in-place update.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 60-change-sql-dtu under Section three, Web apps and databases, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-03-web-apps-and-databases\n          \u2514\u2500\u2500 60-change-sql-dtu\n              \u251c\u2500\u2500 main.tf\n              \u251c\u2500\u2500 terraform.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-03-web-apps-and-databases/60-change-sql-dtu"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "Here's how the pieces connect. The server holds the database, same shape as lab fifty eight. But the database's S K U no longer sits in the code \u2014 a variable feeds it. Change the variable's value in t f vars, and the database scales in place. The picture doesn't move \u2014 the value does.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/60-change-sql-dtu-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "Here's how the pieces connect.",
+     "nodes": [],
+     "edges": []
+    },
+    {
+     "narration": "The server holds the database, same shape as lab fifty eight.",
+     "nodes": [
+      "rg",
+      "server"
+     ],
+     "edges": [
+      "rg-server"
+     ]
+    },
+    {
+     "narration": "But the database's S K U no longer sits in the code \u2014 a variable feeds it.",
+     "nodes": [
+      "sku",
+      "db"
+     ],
+     "edges": [
+      "server-db",
+      "sku-db"
+     ]
+    },
+    {
+     "narration": "Change the variable's value in t f vars, and the database scales in place. The picture doesn't move \u2014 the value does.",
+     "nodes": [],
+     "edges": []
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3",
+    "audio/S005.step4.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "Tooling pins \u2014 azurerm and random, empty features block.",
+   "audio": "audio/S006.mp3",
+   "source_file": "terraform.tf",
+   "start_line": 1,
+   "end_line": 23,
+   "highlight_lines": [
+    3,
+    5,
+    6,
+    11,
+    21,
+    22
+   ],
+   "asset": "assets/code/60-change-sql-dtu-providers.png",
+   "steps": [
+    {
+     "narration": "Tooling pins \u2014 azurerm and random, empty features block.",
+     "active_lines": [
+      3,
+      5,
+      6,
+      11,
+      21,
+      22
+     ],
+     "active_tokens": [
+      "required_providers",
+      "azurerm",
+      "features"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "Two variables. The sensitive password \u2014 no default, same rule as the last two labs. And the star: sku_name, defaulting to Basic \u2014 the cheapest D T U tier. The D T U ladder runs Basic, S zero, S one, up to P one; vCore tiers look completely different, like G P underscore Gen five underscore two. Change this value in t f vars to scale.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 5,
+   "end_line": 16,
+   "highlight_lines": [
+    7,
+    8,
+    9,
+    10
+   ],
+   "asset": "assets/code/60-change-sql-dtu-variables.png",
+   "steps": [
+    {
+     "narration": "Two variables. The sensitive password \u2014 no default, same rule as the last two labs.",
+     "active_lines": [
+      7,
+      8,
+      9,
+      10
+     ],
+     "active_tokens": [
+      "sql_admin_password",
+      "sensitive"
+     ]
+    },
+    {
+     "narration": "And the star: sku_name, defaulting to Basic \u2014 the cheapest D T U tier. The D T U ladder runs Basic, S zero, S one, up to P one; vCore tiers look completely different, like G P underscore Gen five underscore two. Change this value in t f vars to scale.",
+     "active_lines": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+     ],
+     "active_tokens": [
+      "sku_name",
+      "Basic",
+      "default"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "The stateful suffix for the server's global name.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 17,
+   "end_line": 24,
+   "highlight_lines": [
+    20,
+    21,
+    22,
+    23
+   ],
+   "asset": "assets/code/60-change-sql-dtu-suffix.png",
+   "steps": [
+    {
+     "narration": "The stateful suffix for the server's global name.",
+     "active_lines": [
+      20,
+      21,
+      22,
+      23
+     ],
+     "active_tokens": [
+      "random_string",
+      "special",
+      "upper"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "CODE",
+   "narration": "The resource group.",
+   "audio": "audio/S009.mp3",
+   "source_file": "main.tf",
+   "start_line": 26,
+   "end_line": 30,
+   "highlight_lines": [
+    27,
+    28,
+    29
+   ],
+   "asset": "assets/code/60-change-sql-dtu-rg.png",
+   "steps": [
+    {
+     "narration": "The resource group.",
+     "active_lines": [
+      27,
+      28,
+      29
+     ],
+     "active_tokens": [
+      "azurerm_resource_group",
+      "rg-sql-dtu"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S010",
+   "type": "CODE",
+   "narration": "The logical server \u2014 version twelve, admin login, password variable. Same shape as lab fifty eight, fresh copy so this lab is self-contained.",
+   "audio": "audio/S010.mp3",
+   "source_file": "main.tf",
+   "start_line": 32,
+   "end_line": 40,
+   "highlight_lines": [
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40
+   ],
+   "asset": "assets/code/60-change-sql-dtu-server.png",
+   "steps": [
+    {
+     "narration": "The logical server \u2014 version twelve, admin login, password variable. Same shape as lab fifty eight, fresh copy so this lab is self-contained.",
+     "active_lines": [
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40
+     ],
+     "active_tokens": [
+      "azurerm_mssql_server",
+      "administrator_login"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "CODE",
+   "narration": "And the database \u2014 with one difference from lab fifty eight: sku_name takes the variable, not a literal. Scaling this database is exactly one line of t f vars away.",
+   "audio": "audio/S011.mp3",
+   "source_file": "main.tf",
+   "start_line": 42,
+   "end_line": 46,
+   "highlight_lines": [
+    42,
+    43,
+    44,
+    45,
+    46
+   ],
+   "asset": "assets/code/60-change-sql-dtu-database.png",
+   "steps": [
+    {
+     "narration": "And the database \u2014 with one difference from lab fifty eight: sku_name takes the variable, not a literal. Scaling this database is exactly one line of t f vars away.",
+     "active_lines": [
+      42,
+      43,
+      44,
+      45,
+      46
+     ],
+     "active_tokens": [
+      "azurerm_mssql_database",
+      "sku_name",
+      "var.sku_name"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "CODE",
+   "narration": "One output confirms which S K U is live \u2014 your proof after scaling.",
+   "audio": "audio/S012.mp3",
+   "source_file": "main.tf",
+   "start_line": 48,
+   "end_line": 49,
+   "highlight_lines": [
+    49
+   ],
+   "asset": "assets/code/60-change-sql-dtu-output.png",
+   "steps": [
+    {
+     "narration": "One output confirms which S K U is live \u2014 your proof after scaling.",
+     "active_lines": [
+      49
+     ],
+     "active_tokens": [
+      "sku_name"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S013",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan (after tfvars: Basic \u2192 S0) output \u2014 the shape you'll see when you run it yourself. The line to notice is sku_name.",
+   "audio": "audio/S013.mp3",
+   "asset": "assets/terminal/60-change-sql-dtu-plan2.svg"
+  },
+  {
+   "id": "S014",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: In-place, but check the plan. Most D T U moves are pure updates \u2014 but the plan is the contract; read it before every apply. Two: Tiers cost differently. S zero is roughly triple Basic's price; P one is a different universe. The tier ladder is a bill. Three: Don't confuse the SKU languages. D T U names are words \u2014 Basic, S one; vCore names are codes like G P underscore Gen five underscore two. Mixing them fails. Four: Change tfvars, not the default. The default is the lab's baseline \u2014 your change belongs in t f vars, where it's reviewable in source control.",
+   "audio": "audio/S014.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "Read the update diff first",
+    "Each rung is a bill",
+    "DTU words, vCore codes",
+    "Overrides live in tfvars"
+   ]
+  },
+  {
+   "id": "S015",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: scaling is a variable value, not a rebuild. Two: the plan shows update-in-place, not destroy. Three: D T U ladder: Basic, S zero, S one, P one. Four: vCore S K Us use a different naming scheme. Five: tfvars holds the override \u2014 reviewable and repeatable.",
+   "audio": "audio/S015.mp3",
+   "numbered": true,
+   "points": [
+    "scaling is a variable value, not a rebuild",
+    "the plan shows update-in-place, not destroy",
+    "D T U ladder: Basic, S zero, S one, P one",
+    "vCore S K Us use a different naming scheme",
+    "tfvars holds the override \u2014 reviewable and repeatable"
+   ]
+  },
+  {
+   "id": "S016",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S016.mp3"
+  },
+  {
+   "id": "S017",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S017.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-03-web-apps-and-databases/60-change-sql-dtu"
+  }
+ ]
+}

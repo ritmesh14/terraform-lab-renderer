@@ -1,0 +1,9 @@
+{
+ "mode": "illustrative",
+ "command": "terraform plan (after tfvars: Basic \u2192 S0)",
+ "output_file": "60-change-sql-dtu-plan2.txt",
+ "highlight": [
+  "~ update",
+  "sku_name"
+ ]
+}

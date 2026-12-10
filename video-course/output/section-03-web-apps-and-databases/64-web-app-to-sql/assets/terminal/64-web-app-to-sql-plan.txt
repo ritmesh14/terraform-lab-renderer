@@ -1,0 +1,49 @@
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # random_string.suffix will be created
+  + resource "random_string" "suffix" { ... }
+
+  # azurerm_resource_group.this will be created
+  + resource "azurerm_resource_group" "this" {
+      + name     = "rg-webapp-sql"
+      + location = "eastus"
+    }
+
+  # azurerm_mssql_server.this will be created
+  + resource "azurerm_mssql_server" "this" {
+      + name = "sqlserver-webapp-ab12cd"
+    }
+
+  # azurerm_mssql_firewall_rule.azure will be created
+  + resource "azurerm_mssql_firewall_rule" "azure" {
+      + name             = "AllowAzure"
+      + start_ip_address = "0.0.0.0"
+      + end_ip_address   = "0.0.0.0"
+    }
+
+  # azurerm_mssql_database.this will be created
+  + resource "azurerm_mssql_database" "this" {
+      + name     = "sqldb-webapp"
+      + sku_name = "Basic"
+    }
+
+  # azurerm_service_plan.this will be created
+  + resource "azurerm_service_plan" "this" {
+      + name     = "asp-webapp-sql"
+      + os_type  = "Linux"
+      + sku_name = "B1"
+    }
+
+  # azurerm_linux_web_app.this will be created
+  + resource "azurerm_linux_web_app" "this" {
+      + name = "app-webapp-sql-ab12cd"
+      + app_settings = {
+          + "DATABASE_URL" = (sensitive value)
+        }
+    }
+
+Plan: 7 to add, 0 to change, 0 to destroy.

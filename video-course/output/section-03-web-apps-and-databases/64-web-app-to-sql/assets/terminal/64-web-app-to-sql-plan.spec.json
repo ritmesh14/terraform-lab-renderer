@@ -1,0 +1,8 @@
+{
+ "mode": "illustrative",
+ "command": "terraform plan",
+ "output_file": "64-web-app-to-sql-plan.txt",
+ "highlight": [
+  "Plan: 7 to add"
+ ]
+}

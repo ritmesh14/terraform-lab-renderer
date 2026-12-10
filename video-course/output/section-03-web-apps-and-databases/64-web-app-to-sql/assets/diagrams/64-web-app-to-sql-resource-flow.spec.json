@@ -1,0 +1,69 @@
+{
+ "layers": [
+  [
+   "rg"
+  ],
+  [
+   "server",
+   "plan"
+  ],
+  [
+   "fw",
+   "db",
+   "app"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "rg",
+   "label": "rg-webapp-sql"
+  },
+  {
+   "id": "server",
+   "label": "sqlserver-webapp-<suffix>"
+  },
+  {
+   "id": "plan",
+   "label": "asp-webapp-sql (B1, Linux)"
+  },
+  {
+   "id": "fw",
+   "label": "AllowAzure (0.0.0.0)"
+  },
+  {
+   "id": "db",
+   "label": "sqldb-webapp"
+  },
+  {
+   "id": "app",
+   "label": "app-webapp-sql + DATABASE_URL"
+  }
+ ],
+ "edges": [
+  {
+   "from": "rg",
+   "to": "server",
+   "label": "region"
+  },
+  {
+   "from": "server",
+   "to": "fw",
+   "label": "server_id"
+  },
+  {
+   "from": "server",
+   "to": "db",
+   "label": "server_id"
+  },
+  {
+   "from": "plan",
+   "to": "app",
+   "label": "service_plan_id"
+  },
+  {
+   "from": "server",
+   "to": "app",
+   "label": "DATABASE_URL (conn string)"
+  }
+ ]
+}

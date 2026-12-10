@@ -1,0 +1,514 @@
+{
+ "episode": "64-web-app-to-sql",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "Welcome back. Everything in this section has been leading here: a web app, a SQL database, and the connection string that makes them one system. This is Lab sixty four \u2014 the capstone: app settings carrying a secret, a firewall opening for Azure itself, and the moment your infrastructure becomes an application platform.",
+   "audio": "audio/S001.mp3",
+   "title": "Lab 64 \u2014 Connecting an App to SQL",
+   "lesson_label": "Section 3 \u00b7 Web apps and databases \u2014 Lab 64"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: app_settings are environment variables for your running app. Two: the connection string is interpolated and injected as a secret. Three: the 0.0.0.0 rule is what lets App Service reach SQL. Four: Encrypt=true belongs in every ADO connection string.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "app_settings \u2014 env vars for the app",
+    "The conn string \u2014 interpolated, injected",
+    "0.0.0.0 \u2014 the Azure door the app walks through",
+    "Encrypt=true \u2014 non-negotiable in transit"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "Lab fifty one built apps, fifty eight built SQL, fifty nine opened the firewall \u2014 this lab wires them together. If you deploy one lab from Section three to production, it's this shape: app, plan, SQL server, database, connection string.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 64-web-app-to-sql under Section three, Web apps and databases, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-03-web-apps-and-databases\n          \u2514\u2500\u2500 64-web-app-to-sql\n              \u251c\u2500\u2500 main.tf\n              \u251c\u2500\u2500 terraform.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-03-web-apps-and-databases/64-web-app-to-sql"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "Here's how the pieces connect \u2014 the whole section in one picture. The resource group holds a SQL server and a service plan \u2014 data and compute side by side. The firewall rule opens the server's Azure door \u2014 zero zero zero zero \u2014 and the database sits on the server. The web app runs on the plan, and its app settings carry the connection string built from the server's address, the database's name, and the password. That's the edge that makes them one system. Now the code \u2014 all seven resources.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/64-web-app-to-sql-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "Here's how the pieces connect \u2014 the whole section in one picture.",
+     "nodes": [],
+     "edges": []
+    },
+    {
+     "narration": "The resource group holds a SQL server and a service plan \u2014 data and compute side by side.",
+     "nodes": [
+      "rg",
+      "server",
+      "plan"
+     ],
+     "edges": [
+      "rg-server"
+     ]
+    },
+    {
+     "narration": "The firewall rule opens the server's Azure door \u2014 zero zero zero zero \u2014 and the database sits on the server.",
+     "nodes": [
+      "fw",
+      "db"
+     ],
+     "edges": [
+      "server-fw",
+      "server-db"
+     ]
+    },
+    {
+     "narration": "The web app runs on the plan, and its app settings carry the connection string built from the server's address, the database's name, and the password. That's the edge that makes them one system.",
+     "nodes": [
+      "app"
+     ],
+     "edges": [
+      "plan-app",
+      "server-app"
+     ]
+    },
+    {
+     "narration": "Now the code \u2014 all seven resources.",
+     "nodes": [],
+     "edges": []
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3",
+    "audio/S005.step4.mp3",
+    "audio/S005.step5.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "Tooling pins \u2014 azurerm and random, empty features block.",
+   "audio": "audio/S006.mp3",
+   "source_file": "terraform.tf",
+   "start_line": 1,
+   "end_line": 23,
+   "highlight_lines": [
+    3,
+    5,
+    6,
+    11,
+    21,
+    22
+   ],
+   "asset": "assets/code/64-web-app-to-sql-providers.png",
+   "steps": [
+    {
+     "narration": "Tooling pins \u2014 azurerm and random, empty features block.",
+     "active_lines": [
+      3,
+      5,
+      6,
+      11,
+      21,
+      22
+     ],
+     "active_tokens": [
+      "required_providers",
+      "azurerm",
+      "features"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "The sensitive admin password \u2014 no default, hidden from output.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 5,
+   "end_line": 11,
+   "highlight_lines": [
+    8,
+    9,
+    10,
+    11
+   ],
+   "asset": "assets/code/64-web-app-to-sql-password.png",
+   "steps": [
+    {
+     "narration": "The sensitive admin password \u2014 no default, hidden from output.",
+     "active_lines": [
+      8,
+      9,
+      10,
+      11
+     ],
+     "active_tokens": [
+      "sql_admin_password",
+      "sensitive"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "The stateful suffix \u2014 both the server and the app need globally unique names, and one string serves both.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 12,
+   "end_line": 19,
+   "highlight_lines": [
+    15,
+    16,
+    17,
+    18
+   ],
+   "asset": "assets/code/64-web-app-to-sql-suffix.png",
+   "steps": [
+    {
+     "narration": "The stateful suffix \u2014 both the server and the app need globally unique names, and one string serves both.",
+     "active_lines": [
+      15,
+      16,
+      17,
+      18
+     ],
+     "active_tokens": [
+      "random_string",
+      "special",
+      "upper"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "CODE",
+   "narration": "The resource group holding the whole system.",
+   "audio": "audio/S009.mp3",
+   "source_file": "main.tf",
+   "start_line": 21,
+   "end_line": 25,
+   "highlight_lines": [
+    22,
+    23,
+    24
+   ],
+   "asset": "assets/code/64-web-app-to-sql-rg.png",
+   "steps": [
+    {
+     "narration": "The resource group holding the whole system.",
+     "active_lines": [
+      22,
+      23,
+      24
+     ],
+     "active_tokens": [
+      "azurerm_resource_group",
+      "rg-webapp-sql"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S010",
+   "type": "CODE",
+   "narration": "The logical SQL server \u2014 version twelve, admin, password variable. By now you can read this block in your sleep \u2014 that's the point of a consistent pattern.",
+   "audio": "audio/S010.mp3",
+   "source_file": "main.tf",
+   "start_line": 27,
+   "end_line": 36,
+   "highlight_lines": [
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36
+   ],
+   "asset": "assets/code/64-web-app-to-sql-server.png",
+   "steps": [
+    {
+     "narration": "The logical SQL server \u2014 version twelve, admin, password variable. By now you can read this block in your sleep \u2014 that's the point of a consistent pattern.",
+     "active_lines": [
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36
+     ],
+     "active_tokens": [
+      "azurerm_mssql_server",
+      "administrator_login",
+      "administrator_login_password"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "CODE",
+   "narration": "The Azure door: a firewall rule with start and end of zero zero zero zero on the server \u2014 allowing Azure-internal services. This is what lets the App Service app reach SQL. Without it, the connection string points at a server that refuses your app.",
+   "audio": "audio/S011.mp3",
+   "source_file": "main.tf",
+   "start_line": 38,
+   "end_line": 44,
+   "highlight_lines": [
+    39,
+    40,
+    41,
+    42,
+    43,
+    44
+   ],
+   "asset": "assets/code/64-web-app-to-sql-firewall.png",
+   "steps": [
+    {
+     "narration": "The Azure door: a firewall rule with start and end of zero zero zero zero on the server \u2014 allowing Azure-internal services. This is what lets the App Service app reach SQL. Without it, the connection string points at a server that refuses your app.",
+     "active_lines": [
+      39,
+      40,
+      41,
+      42,
+      43,
+      44
+     ],
+     "active_tokens": [
+      "azurerm_mssql_firewall_rule",
+      "0.0.0.0",
+      "server_id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "CODE",
+   "narration": "The database on the server \u2014 its name gets interpolated into the connection string in a moment.",
+   "audio": "audio/S012.mp3",
+   "source_file": "main.tf",
+   "start_line": 46,
+   "end_line": 52,
+   "highlight_lines": [
+    48,
+    49,
+    50,
+    51,
+    52
+   ],
+   "asset": "assets/code/64-web-app-to-sql-database.png",
+   "steps": [
+    {
+     "narration": "The database on the server \u2014 its name gets interpolated into the connection string in a moment.",
+     "active_lines": [
+      48,
+      49,
+      50,
+      51,
+      52
+     ],
+     "active_tokens": [
+      "azurerm_mssql_database",
+      "sqldb-webapp",
+      "Basic"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S013",
+   "type": "CODE",
+   "narration": "The B one Linux service plan \u2014 the app's compute.",
+   "audio": "audio/S013.mp3",
+   "source_file": "main.tf",
+   "start_line": 54,
+   "end_line": 61,
+   "highlight_lines": [
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61
+   ],
+   "asset": "assets/code/64-web-app-to-sql-plan.png",
+   "steps": [
+    {
+     "narration": "The B one Linux service plan \u2014 the app's compute.",
+     "active_lines": [
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61
+     ],
+     "active_tokens": [
+      "azurerm_service_plan",
+      "os_type",
+      "B1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S014",
+   "type": "CODE",
+   "narration": "The web app \u2014 name, region, group, plan. Site config pins the node runtime, like every app this section. And the line this lab exists for. App settings are environment variables delivered to your running code \u2014 and here, DATABASE URL is built entirely by interpolation: the server's domain, the database's name, the login, and the sensitive password. Encrypt equals true, because unencrypted database traffic is a finding, not a choice. Your app reads this string and connects \u2014 no secrets in code, no secrets in a config file.",
+   "audio": "audio/S014.mp3",
+   "source_file": "main.tf",
+   "start_line": 63,
+   "end_line": 78,
+   "highlight_lines": [
+    64,
+    65,
+    66,
+    67,
+    68
+   ],
+   "asset": "assets/code/64-web-app-to-sql-app.png",
+   "steps": [
+    {
+     "narration": "The web app \u2014 name, region, group, plan.",
+     "active_lines": [
+      64,
+      65,
+      66,
+      67,
+      68
+     ],
+     "active_tokens": [
+      "azurerm_linux_web_app",
+      "service_plan_id"
+     ]
+    },
+    {
+     "narration": "Site config pins the node runtime, like every app this section.",
+     "active_lines": [
+      69,
+      70,
+      71
+     ],
+     "active_tokens": [
+      "application_stack",
+      "node_version"
+     ]
+    },
+    {
+     "narration": "And the line this lab exists for. App settings are environment variables delivered to your running code \u2014 and here, DATABASE URL is built entirely by interpolation: the server's domain, the database's name, the login, and the sensitive password. Encrypt equals true, because unencrypted database traffic is a finding, not a choice. Your app reads this string and connects \u2014 no secrets in code, no secrets in a config file.",
+     "active_lines": [
+      73,
+      74,
+      75,
+      76,
+      77
+     ],
+     "active_tokens": [
+      "app_settings",
+      "DATABASE_URL",
+      "Encrypt=true"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S015",
+   "type": "CODE",
+   "narration": "Two outputs: the app's hostname and the SQL address \u2014 the two ends of the system you just wired.",
+   "audio": "audio/S015.mp3",
+   "source_file": "main.tf",
+   "start_line": 80,
+   "end_line": 82,
+   "highlight_lines": [
+    81,
+    82
+   ],
+   "asset": "assets/code/64-web-app-to-sql-outputs.png",
+   "steps": [
+    {
+     "narration": "Two outputs: the app's hostname and the SQL address \u2014 the two ends of the system you just wired.",
+     "active_lines": [
+      81,
+      82
+     ],
+     "active_tokens": [
+      "default_hostname",
+      "fully_qualified_domain_name"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S016",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 7 to add.",
+   "audio": "audio/S016.mp3",
+   "asset": "assets/terminal/64-web-app-to-sql-plan.svg"
+  },
+  {
+   "id": "S017",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: The secret lives in app settings \u2014 and in state. The connection string is real in both. Masked in logs, plain in state \u2014 the same honest rule, third time this section. Two: Without the 0.0.0.0 rule the app is locked out. The conn string is perfect and useless \u2014 Azure-internal access is a firewall decision, remember it's a range you chose to open. Three: Encrypt equals true, always. Modern clients default toward it, but say it explicitly \u2014 unencrypted SQL traffic fails audits. Four: DATABASE_URL is your app's contract. The name is convention, not Azure's \u2014 your code reads whatever key you set here.",
+   "audio": "audio/S017.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "Same secret, same rule: guard the state",
+    "The Azure rule is load-bearing",
+    "Explicit encryption in the string",
+    "The key name is yours to define"
+   ]
+  },
+  {
+   "id": "S018",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: app settings are environment variables for the app. Two: the connection string is interpolated with the secret inside. Three: the zero zero zero zero rule opens the Azure door. Four: encrypt equals true in every A D O string. Five: app plus plan plus SQL plus firewall equals a platform.",
+   "audio": "audio/S018.mp3",
+   "numbered": true,
+   "points": [
+    "app settings are environment variables for the app",
+    "the connection string is interpolated with the secret inside",
+    "the zero zero zero zero rule opens the Azure door",
+    "encrypt equals true in every A D O string",
+    "app plus plan plus SQL plus firewall equals a platform"
+   ]
+  },
+  {
+   "id": "S019",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S019.mp3"
+  },
+  {
+   "id": "S020",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S020.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-03-web-apps-and-databases/64-web-app-to-sql"
+  }
+ ]
+}

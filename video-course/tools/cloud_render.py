@@ -150,7 +150,7 @@ def trigger(ep, source_root, section=None):
     head = subprocess.run(["git", "-C", clone, "rev-parse", "HEAD"],
                            capture_output=True, text=True).stdout.strip()
     run = None
-    for _attempt in range(10):
+    for _attempt in range(40):          # API lag can exceed 30s at busy times
         for cand in _runs():
             if (cand.get("headSha") == head
                     and int(cand["databaseId"]) > pre_max):

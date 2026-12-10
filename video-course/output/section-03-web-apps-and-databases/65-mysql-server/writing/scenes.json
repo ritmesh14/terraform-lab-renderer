@@ -1,0 +1,382 @@
+{
+ "episode": "65-mysql-server",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "Welcome back. Azure SQL is Microsoft's database \u2014 but most of the world runs open-source engines too. Azure's managed offering for that is the Flexible Server. This is Lab sixty five: a MySQL eight instance, fully managed, with the same Terraform patterns you've been using all course.",
+   "audio": "audio/S001.mp3",
+   "title": "Lab 65 \u2014 Azure Database for MySQL",
+   "lesson_label": "Section 3 \u00b7 Web apps and databases \u2014 Lab 65"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: the Flexible Server is Azure's managed MySQL 8. Two: burstable B1ms is the smallest real SKU \u2014 1 vCPU, 2 GB. Three: the nested storage block sizes the data disk. Four: the flexible firewall takes names, not server_id.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "Flexible Server \u2014 managed MySQL, your engine",
+    "B_Standard_B1ms \u2014 burstable, 1 vCPU, 2 GB",
+    "storage { size_gb } \u2014 the disk block",
+    "resource_group_name + server_name \u2014 the flexible rule"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "The SQL chapters close and the MySQL chapters open. Same skills, different engine: managed server, firewall rules, client access \u2014 the pattern transfers, and that's the real lesson.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 65-mysql-server under Section three, Web apps and databases, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-03-web-apps-and-databases\n          \u2514\u2500\u2500 65-mysql-server\n              \u251c\u2500\u2500 main.tf\n              \u251c\u2500\u2500 terraform.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-03-web-apps-and-databases/65-mysql-server"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "Here's how the pieces connect. The managed MySQL server in its resource group \u2014 the engine itself, version eight point zero point two one, on the smallest burstable S K U. And one firewall rule for Azure services \u2014 but notice how it attaches: by resource group name and server name, not a server I D. The flexible resources speak their own argument language. Server, then rule. Now the code.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/65-mysql-server-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "Here's how the pieces connect.",
+     "nodes": [],
+     "edges": []
+    },
+    {
+     "narration": "The managed MySQL server in its resource group \u2014 the engine itself, version eight point zero point two one, on the smallest burstable S K U.",
+     "nodes": [
+      "rg",
+      "mysql"
+     ],
+     "edges": [
+      "rg-mysql"
+     ]
+    },
+    {
+     "narration": "And one firewall rule for Azure services \u2014 but notice how it attaches: by resource group name and server name, not a server I D. The flexible resources speak their own argument language.",
+     "nodes": [
+      "fw"
+     ],
+     "edges": [
+      "mysql-fw"
+     ]
+    },
+    {
+     "narration": "Server, then rule. Now the code.",
+     "nodes": [],
+     "edges": []
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3",
+    "audio/S005.step4.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "Tooling pins \u2014 azurerm and random, empty features block.",
+   "audio": "audio/S006.mp3",
+   "source_file": "terraform.tf",
+   "start_line": 1,
+   "end_line": 23,
+   "highlight_lines": [
+    3,
+    5,
+    6,
+    11,
+    21,
+    22
+   ],
+   "asset": "assets/code/65-mysql-server-providers.png",
+   "steps": [
+    {
+     "narration": "Tooling pins \u2014 azurerm and random, empty features block.",
+     "active_lines": [
+      3,
+      5,
+      6,
+      11,
+      21,
+      22
+     ],
+     "active_tokens": [
+      "required_providers",
+      "azurerm",
+      "features"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "The sensitive admin password \u2014 no default, hidden from output. The MySQL labs keep the same rule as the SQL labs.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 5,
+   "end_line": 10,
+   "highlight_lines": [
+    7,
+    8,
+    9,
+    10
+   ],
+   "asset": "assets/code/65-mysql-server-password.png",
+   "steps": [
+    {
+     "narration": "The sensitive admin password \u2014 no default, hidden from output. The MySQL labs keep the same rule as the SQL labs.",
+     "active_lines": [
+      7,
+      8,
+      9,
+      10
+     ],
+     "active_tokens": [
+      "mysql_admin_password",
+      "sensitive"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "The stateful suffix \u2014 server names are global D N S names here too.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 11,
+   "end_line": 18,
+   "highlight_lines": [
+    14,
+    15,
+    16,
+    17
+   ],
+   "asset": "assets/code/65-mysql-server-suffix.png",
+   "steps": [
+    {
+     "narration": "The stateful suffix \u2014 server names are global D N S names here too.",
+     "active_lines": [
+      14,
+      15,
+      16,
+      17
+     ],
+     "active_tokens": [
+      "random_string",
+      "special",
+      "upper"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "CODE",
+   "narration": "The resource group.",
+   "audio": "audio/S009.mp3",
+   "source_file": "main.tf",
+   "start_line": 20,
+   "end_line": 24,
+   "highlight_lines": [
+    21,
+    22,
+    23
+   ],
+   "asset": "assets/code/65-mysql-server-rg.png",
+   "steps": [
+    {
+     "narration": "The resource group.",
+     "active_lines": [
+      21,
+      22,
+      23
+     ],
+     "active_tokens": [
+      "azurerm_resource_group",
+      "rg-mysql"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S010",
+   "type": "CODE",
+   "narration": "The flexible server: name with suffix, group, region, the mysqladmin login, the password variable \u2014 and two settings worth your attention: the S K U, B underscore Standard underscore B one m s \u2014 burstable, one virtual C P U, two gigabytes, the smallest real tier \u2014 and version eight point zero point two one. The nested storage block sizes the data disk \u2014 twenty gigabytes, the minimum. Nested blocks like this one are how flexible server settings arrive.",
+   "audio": "audio/S010.mp3",
+   "source_file": "main.tf",
+   "start_line": 26,
+   "end_line": 40,
+   "highlight_lines": [
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35
+   ],
+   "asset": "assets/code/65-mysql-server-server.png",
+   "steps": [
+    {
+     "narration": "The flexible server: name with suffix, group, region, the mysqladmin login, the password variable \u2014 and two settings worth your attention: the S K U, B underscore Standard underscore B one m s \u2014 burstable, one virtual C P U, two gigabytes, the smallest real tier \u2014 and version eight point zero point two one.",
+     "active_lines": [
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35
+     ],
+     "active_tokens": [
+      "azurerm_mysql_flexible_server",
+      "sku_name",
+      "B_Standard_B1ms",
+      "version"
+     ]
+    },
+    {
+     "narration": "The nested storage block sizes the data disk \u2014 twenty gigabytes, the minimum. Nested blocks like this one are how flexible server settings arrive.",
+     "active_lines": [
+      36,
+      37,
+      38,
+      39
+     ],
+     "active_tokens": [
+      "storage",
+      "size_gb"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "CODE",
+   "narration": "The Azure door again \u2014 zero zero zero zero \u2014 but look closely at the arguments: resource group name and server name. The mssql rule took server I D; the flexible MySQL rule takes names. Provider A P Is differ, and reading the reference is the skill.",
+   "audio": "audio/S011.mp3",
+   "source_file": "main.tf",
+   "start_line": 42,
+   "end_line": 51,
+   "highlight_lines": [
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51
+   ],
+   "asset": "assets/code/65-mysql-server-firewall.png",
+   "steps": [
+    {
+     "narration": "The Azure door again \u2014 zero zero zero zero \u2014 but look closely at the arguments: resource group name and server name. The mssql rule took server I D; the flexible MySQL rule takes names. Provider A P Is differ, and reading the reference is the skill.",
+     "active_lines": [
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51
+     ],
+     "active_tokens": [
+      "azurerm_mysql_flexible_server_firewall_rule",
+      "resource_group_name",
+      "server_name",
+      "0.0.0.0"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "CODE",
+   "narration": "One output: the FQDN \u2014 what MySQL Workbench or the mysql command line connects to.",
+   "audio": "audio/S012.mp3",
+   "source_file": "main.tf",
+   "start_line": 53,
+   "end_line": 55,
+   "highlight_lines": [
+    55
+   ],
+   "asset": "assets/code/65-mysql-server-output.png",
+   "steps": [
+    {
+     "narration": "One output: the FQDN \u2014 what MySQL Workbench or the mysql command line connects to.",
+     "active_lines": [
+      55
+     ],
+     "active_tokens": [
+      "fqdn"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S013",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 4 to add.",
+   "audio": "audio/S013.mp3",
+   "asset": "assets/terminal/65-mysql-server-plan.svg"
+  },
+  {
+   "id": "S014",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: The SKU name is not a typo. B underscore Standard underscore B one m s \u2014 the burstable family names read like codes; copy them, don't type them from memory. Two: Names, not I Ds, for flexible firewall rules. Different resource family, different A P I shape \u2014 the reference docs, not habit, decide the arguments. Three: B1ms bursts, then throttles. The credits run out under load \u2014 fine for labs, felt immediately in production. Four: Public access is a choice. This lab's shape allows public network access with a firewall \u2014 private networking is the production alternative.",
+   "audio": "audio/S014.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "SKU codes \u2014 copy, verify",
+    "Flexible rules take names",
+    "Burstable credits are finite",
+    "Public + firewall, by design here"
+   ]
+  },
+  {
+   "id": "S015",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: flexible server is Azure's managed MySQL eight. Two: B one m s burstable: one v C P U, two gigabytes. Three: the storage block sizes the data disk. Four: flexible firewall rules take names, not I Ds. Five: the FQDN output feeds your client tools.",
+   "audio": "audio/S015.mp3",
+   "numbered": true,
+   "points": [
+    "flexible server is Azure's managed MySQL eight",
+    "B one m s burstable: one v C P U, two gigabytes",
+    "the storage block sizes the data disk",
+    "flexible firewall rules take names, not I Ds",
+    "the FQDN output feeds your client tools"
+   ]
+  },
+  {
+   "id": "S016",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S016.mp3"
+  },
+  {
+   "id": "S017",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S017.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-03-web-apps-and-databases/65-mysql-server"
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "layers": [
+  [
+   "rg"
+  ],
+  [
+   "mysql"
+  ],
+  [
+   "fw"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "rg",
+   "label": "rg-mysql"
+  },
+  {
+   "id": "mysql",
+   "label": "mysql-<suffix> (8.0.21, B1ms)"
+  },
+  {
+   "id": "fw",
+   "label": "AllowAzure (0.0.0.0)"
+  }
+ ],
+ "edges": [
+  {
+   "from": "rg",
+   "to": "mysql",
+   "label": "region"
+  },
+  {
+   "from": "mysql",
+   "to": "fw",
+   "label": "resource_group_name + server_name"
+  }
+ ]
+}

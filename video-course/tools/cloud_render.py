@@ -125,30 +125,37 @@ def trigger(ep, source_root, section=None):
                  "Run it manually:\n"
                  f"  gh workflow run {WORKFLOW} -f lab={lab_ref}{extra}\n"
                  f"  gh run watch   # then download the artifact")
-    # newest queued run for this workflow. -R is required: the caller's cwd
-    # may not be a git checkout and gh refuses to resolve the repo otherwise
-    # (same class as the wait_and_download fix 2b7312b).
-    # The run is matched by headSha == the just-pushed commit, NOT by list
-    # position: when several labs are dispatched back-to-back the API list
-    # lags one run behind and "limit 1" returns the PREVIOUS lab's run
-    # (cost a mis-mapped batch 2026-12-11). Poll briefly until our commit
-    # shows up.
-    head = subprocess.run(["git", "-C", clone, "rev-parse", "HEAD"],
-                           capture_output=True, text=True).stdout.strip()
-    run = None
+    # Run-id capture, race-proof (two lessons learned 2026-12-11):
+    # (1) -R is required - the caller's cwd may not be a git checkout.
+    # (2) match the NEW run, never the newest-list-entry: with back-to-back
+    #     dispatches the API list lags one run behind, and when nothing was
+    #     pushed (inputs already in sync) HEAD equals an OLDER run's headSha
+    #     too - so headSha alone is ambiguous. Run ids are monotonic: capture
+    #     the newest id BEFORE dispatch, then poll for a run whose headSha
+    #     matches AND whose id is greater than the pre-dispatch maximum.
     import json as _json
-    for _attempt in range(10):
+
+    def _runs(limit="10"):
         r = subprocess.run(["gh", "run", "list", "--workflow", WORKFLOW,
-                            "--limit", "10", "--json", "databaseId,url,headSha",
+                            "--limit", limit, "--json", "databaseId,url,headSha",
                             "-R", DEFAULT_REPO],
                            capture_output=True, text=True)
         try:
-            for cand in _json.loads(r.stdout):
-                if cand.get("headSha") == head:
-                    run = cand
-                    break
+            return _json.loads(r.stdout)
         except ValueError:
-            pass
+            return []
+
+    pre = _runs(limit="5")
+    pre_max = max((int(c["databaseId"]) for c in pre), default=0)
+    head = subprocess.run(["git", "-C", clone, "rev-parse", "HEAD"],
+                           capture_output=True, text=True).stdout.strip()
+    run = None
+    for _attempt in range(10):
+        for cand in _runs():
+            if (cand.get("headSha") == head
+                    and int(cand["databaseId"]) > pre_max):
+                run = cand
+                break
         if run:
             break
         time.sleep(3)

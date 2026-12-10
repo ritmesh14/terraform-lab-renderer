@@ -370,24 +370,29 @@
       "rendered_via": "ci"
     },
     "section-03-web-apps-and-databases/57-app-service-logs": {
-      "status": "VALIDATED",
-      "pipeline": "new"
+      "status": "RENDERED",
+      "pipeline": "new",
+      "rendered_via": "ci"
     },
     "section-03-web-apps-and-databases/58-sql-database": {
-      "status": "VALIDATED",
-      "pipeline": "new"
+      "status": "RENDERED",
+      "pipeline": "new",
+      "rendered_via": "ci"
     },
     "section-03-web-apps-and-databases/59-sql-firewall-rules": {
-      "status": "VALIDATED",
-      "pipeline": "new"
+      "status": "RENDERED",
+      "pipeline": "new",
+      "rendered_via": "ci"
     },
     "section-03-web-apps-and-databases/60-change-sql-dtu": {
-      "status": "VALIDATED",
-      "pipeline": "new"
+      "status": "RENDERED",
+      "pipeline": "new",
+      "rendered_via": "ci"
     },
     "section-03-web-apps-and-databases/61-another-sql-prepare": {
-      "status": "VALIDATED",
-      "pipeline": "new"
+      "status": "RENDERED",
+      "pipeline": "new",
+      "rendered_via": "ci"
     },
     "section-03-web-apps-and-databases/62-another-sql-deploy": {
       "status": "VALIDATED",

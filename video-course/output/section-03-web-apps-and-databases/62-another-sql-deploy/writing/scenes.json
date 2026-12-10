@@ -1,0 +1,390 @@
+{
+ "episode": "62-another-sql-deploy",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "Welcome back. Last time, one server, one database. But a real SQL server is a shared engine \u2014 like a service plan for data. This is Lab sixty two: two databases on one logical server, and a connection string output that carries a secret inside it.",
+   "audio": "audio/S001.mp3",
+   "title": "Lab 62 \u2014 Two Databases, One Server",
+   "lesson_label": "Section 3 \u00b7 Web apps and databases \u2014 Lab 62"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: one logical server can host many databases. Two: billing and SKU are per database, not per server. Three: string interpolation builds a full ADO connection string. Four: a sensitive output masks the secret in every log.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "One server, many databases \u2014 shared engine",
+    "Per-database billing \u2014 each db picks its tier",
+    "${...} interpolation \u2014 the connection string",
+    "sensitive output \u2014 masked, but still in state"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "The SQL chapters continue. Lab fifty eight gave you the server-plus-database shape; this lab multiplies the database and hands your app a ready-to-paste connection string \u2014 the exact pattern every real application uses to reach its data.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 62-another-sql-deploy under Section three, Web apps and databases, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-03-web-apps-and-databases\n          \u2514\u2500\u2500 62-another-sql-deploy\n              \u251c\u2500\u2500 main.tf\n              \u251c\u2500\u2500 terraform.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-03-web-apps-and-databases/62-another-sql-deploy"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "Here's how the pieces connect. One logical server in one resource group. And here's the point: the server fans out to two databases, each a separate resource with its own name \u2014 and its own bill. Same admin, same server, two purposes: app data and reports. Now the code.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/62-another-sql-deploy-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "Here's how the pieces connect.",
+     "nodes": [],
+     "edges": []
+    },
+    {
+     "narration": "One logical server in one resource group.",
+     "nodes": [
+      "rg",
+      "server"
+     ],
+     "edges": [
+      "rg-server"
+     ]
+    },
+    {
+     "narration": "And here's the point: the server fans out to two databases, each a separate resource with its own name \u2014 and its own bill.",
+     "nodes": [
+      "appdb",
+      "repdb"
+     ],
+     "edges": [
+      "server-appdb",
+      "server-repdb"
+     ]
+    },
+    {
+     "narration": "Same admin, same server, two purposes: app data and reports. Now the code.",
+     "nodes": [],
+     "edges": []
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3",
+    "audio/S005.step4.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "Tooling pins \u2014 azurerm and random, empty features block.",
+   "audio": "audio/S006.mp3",
+   "source_file": "terraform.tf",
+   "start_line": 1,
+   "end_line": 23,
+   "highlight_lines": [
+    3,
+    5,
+    6,
+    11,
+    21,
+    22
+   ],
+   "asset": "assets/code/62-another-sql-deploy-providers.png",
+   "steps": [
+    {
+     "narration": "Tooling pins \u2014 azurerm and random, empty features block.",
+     "active_lines": [
+      3,
+      5,
+      6,
+      11,
+      21,
+      22
+     ],
+     "active_tokens": [
+      "required_providers",
+      "azurerm",
+      "features"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "The sensitive admin password \u2014 no default, hidden from output, same rule as the last two labs.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 5,
+   "end_line": 10,
+   "highlight_lines": [
+    7,
+    8,
+    9,
+    10
+   ],
+   "asset": "assets/code/62-another-sql-deploy-password.png",
+   "steps": [
+    {
+     "narration": "The sensitive admin password \u2014 no default, hidden from output, same rule as the last two labs.",
+     "active_lines": [
+      7,
+      8,
+      9,
+      10
+     ],
+     "active_tokens": [
+      "sql_admin_password",
+      "sensitive"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "The stateful random suffix \u2014 server names are global D N S names.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 11,
+   "end_line": 18,
+   "highlight_lines": [
+    14,
+    15,
+    16,
+    17
+   ],
+   "asset": "assets/code/62-another-sql-deploy-suffix.png",
+   "steps": [
+    {
+     "narration": "The stateful random suffix \u2014 server names are global D N S names.",
+     "active_lines": [
+      14,
+      15,
+      16,
+      17
+     ],
+     "active_tokens": [
+      "random_string",
+      "special",
+      "upper"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "CODE",
+   "narration": "The resource group.",
+   "audio": "audio/S009.mp3",
+   "source_file": "main.tf",
+   "start_line": 20,
+   "end_line": 24,
+   "highlight_lines": [
+    21,
+    22,
+    23
+   ],
+   "asset": "assets/code/62-another-sql-deploy-rg.png",
+   "steps": [
+    {
+     "narration": "The resource group.",
+     "active_lines": [
+      21,
+      22,
+      23
+     ],
+     "active_tokens": [
+      "azurerm_resource_group",
+      "rg-sql-two"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S010",
+   "type": "CODE",
+   "narration": "The logical server \u2014 the instance that will host both databases. Same shape as lab fifty eight: version twelve, admin login, password from the variable.",
+   "audio": "audio/S010.mp3",
+   "source_file": "main.tf",
+   "start_line": 26,
+   "end_line": 35,
+   "highlight_lines": [
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35
+   ],
+   "asset": "assets/code/62-another-sql-deploy-server.png",
+   "steps": [
+    {
+     "narration": "The logical server \u2014 the instance that will host both databases. Same shape as lab fifty eight: version twelve, admin login, password from the variable.",
+     "active_lines": [
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35
+     ],
+     "active_tokens": [
+      "azurerm_mssql_server",
+      "administrator_login",
+      "administrator_login_password"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "CODE",
+   "narration": "Database one: sqldb-app, on the server, Basic tier. Database two: sqldb-reports \u2014 same server, same admin, its own name and its own S K U. Billing is per database, so the reports database could be a different tier without touching the app's.",
+   "audio": "audio/S011.mp3",
+   "source_file": "main.tf",
+   "start_line": 37,
+   "end_line": 49,
+   "highlight_lines": [
+    38,
+    39,
+    40,
+    41,
+    42
+   ],
+   "asset": "assets/code/62-another-sql-deploy-databases.png",
+   "steps": [
+    {
+     "narration": "Database one: sqldb-app, on the server, Basic tier.",
+     "active_lines": [
+      38,
+      39,
+      40,
+      41,
+      42
+     ],
+     "active_tokens": [
+      "azurerm_mssql_database",
+      "sqldb-app",
+      "Basic"
+     ]
+    },
+    {
+     "narration": "Database two: sqldb-reports \u2014 same server, same admin, its own name and its own S K U. Billing is per database, so the reports database could be a different tier without touching the app's.",
+     "active_lines": [
+      45,
+      46,
+      47,
+      48,
+      49
+     ],
+     "active_tokens": [
+      "azurerm_mssql_database",
+      "sqldb-reports",
+      "server_id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "CODE",
+   "narration": "Two outputs. The server FQDN, as before. And the interesting one: a full A D O connection string, built with string interpolation \u2014 the server's domain, the database name, the login, and the password variable inside the braces. Sensitive equals true, so logs and terminals mask it. Your app receives exactly this shape in real projects.",
+   "audio": "audio/S012.mp3",
+   "source_file": "main.tf",
+   "start_line": 51,
+   "end_line": 57,
+   "highlight_lines": [
+    52,
+    54,
+    55,
+    56,
+    57
+   ],
+   "asset": "assets/code/62-another-sql-deploy-outputs.png",
+   "steps": [
+    {
+     "narration": "Two outputs. The server FQDN, as before. And the interesting one: a full A D O connection string, built with string interpolation \u2014 the server's domain, the database name, the login, and the password variable inside the braces. Sensitive equals true, so logs and terminals mask it. Your app receives exactly this shape in real projects.",
+     "active_lines": [
+      52,
+      54,
+      55,
+      56,
+      57
+     ],
+     "active_tokens": [
+      "output",
+      "sensitive",
+      "Server=tcp:"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S013",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 5 to add.",
+   "audio": "audio/S013.mp3",
+   "asset": "assets/terminal/62-another-sql-deploy-plan.svg"
+  },
+  {
+   "id": "S014",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: The connection string contains the password. Treat the output like the secret it is \u2014 and remember it sits in state, masked everywhere else. Two: Sensitive masks, it doesn't encrypt. Same honest rule as the variable: state stores the real value. Three: Each database bills separately. Two Basic databases cost twice one \u2014 scale them independently when usage differs. Four: One admin across databases is a lab choice. Production apps get their own contained-database users \u2014 least privilege, per app.",
+   "audio": "audio/S014.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "The output IS a secret",
+    "Masked in logs, plain in state",
+    "Billing follows the database",
+    "Real apps don't share the admin"
+   ]
+  },
+  {
+   "id": "S015",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: one logical server hosts many databases. Two: each database is its own resource and its own bill. Three: interpolation builds the A D O connection string. Four: sensitive output masks it in logs. Five: state still holds the real value \u2014 guard it.",
+   "audio": "audio/S015.mp3",
+   "numbered": true,
+   "points": [
+    "one logical server hosts many databases",
+    "each database is its own resource and its own bill",
+    "interpolation builds the A D O connection string",
+    "sensitive output masks it in logs",
+    "state still holds the real value \u2014 guard it"
+   ]
+  },
+  {
+   "id": "S016",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S016.mp3"
+  },
+  {
+   "id": "S017",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S017.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-03-web-apps-and-databases/62-another-sql-deploy"
+  }
+ ]
+}

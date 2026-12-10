@@ -1,0 +1,49 @@
+{
+ "layers": [
+  [
+   "rg"
+  ],
+  [
+   "server"
+  ],
+  [
+   "appdb",
+   "repdb"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "rg",
+   "label": "rg-sql-two"
+  },
+  {
+   "id": "server",
+   "label": "sqlserver-two-<suffix>"
+  },
+  {
+   "id": "appdb",
+   "label": "sqldb-app (Basic)"
+  },
+  {
+   "id": "repdb",
+   "label": "sqldb-reports (Basic)"
+  }
+ ],
+ "edges": [
+  {
+   "from": "rg",
+   "to": "server",
+   "label": "region"
+  },
+  {
+   "from": "server",
+   "to": "appdb",
+   "label": "server_id"
+  },
+  {
+   "from": "server",
+   "to": "repdb",
+   "label": "server_id"
+  }
+ ]
+}

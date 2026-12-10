@@ -1,0 +1,73 @@
+{
+ "episode": "62-another-sql-deploy",
+ "scenes": [
+  {
+   "id": "S001",
+   "narration": "Welcome back. Last time, one server, one database. But a real SQL server is a shared engine \u2014 like a service plan for data. This is Lab sixty two: two databases on one logical server, and a connection string output that carries a secret inside it."
+  },
+  {
+   "id": "S002",
+   "narration": "Here's what you'll learn in this lesson. One: one logical server can host many databases. Two: billing and SKU are per database, not per server. Three: string interpolation builds a full ADO connection string. Four: a sensitive output masks the secret in every log."
+  },
+  {
+   "id": "S003",
+   "narration": "The SQL chapters continue. Lab fifty eight gave you the server-plus-database shape; this lab multiplies the database and hands your app a ready-to-paste connection string \u2014 the exact pattern every real application uses to reach its data."
+  },
+  {
+   "id": "S004",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 62-another-sql-deploy under Section three, Web apps and databases, and the files you'll see on screen are exactly the ones you'll open if you follow along."
+  },
+  {
+   "id": "S005",
+   "narration": "Here's how the pieces connect. One logical server in one resource group. And here's the point: the server fans out to two databases, each a separate resource with its own name \u2014 and its own bill. Same admin, same server, two purposes: app data and reports. Now the code."
+  },
+  {
+   "id": "S006",
+   "narration": "Tooling pins \u2014 azurerm and random, empty features block."
+  },
+  {
+   "id": "S007",
+   "narration": "The sensitive admin password \u2014 no default, hidden from output, same rule as the last two labs."
+  },
+  {
+   "id": "S008",
+   "narration": "The stateful random suffix \u2014 server names are global D N S names."
+  },
+  {
+   "id": "S009",
+   "narration": "The resource group."
+  },
+  {
+   "id": "S010",
+   "narration": "The logical server \u2014 the instance that will host both databases. Same shape as lab fifty eight: version twelve, admin login, password from the variable."
+  },
+  {
+   "id": "S011",
+   "narration": "Database one: sqldb-app, on the server, Basic tier. Database two: sqldb-reports \u2014 same server, same admin, its own name and its own S K U. Billing is per database, so the reports database could be a different tier without touching the app's."
+  },
+  {
+   "id": "S012",
+   "narration": "Two outputs. The server FQDN, as before. And the interesting one: a full A D O connection string, built with string interpolation \u2014 the server's domain, the database name, the login, and the password variable inside the braces. Sensitive equals true, so logs and terminals mask it. Your app receives exactly this shape in real projects."
+  },
+  {
+   "id": "S013",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 5 to add."
+  },
+  {
+   "id": "S014",
+   "narration": "Here are the pitfalls in this lab. One: The connection string contains the password. Treat the output like the secret it is \u2014 and remember it sits in state, masked everywhere else. Two: Sensitive masks, it doesn't encrypt. Same honest rule as the variable: state stores the real value. Three: Each database bills separately. Two Basic databases cost twice one \u2014 scale them independently when usage differs. Four: One admin across databases is a lab choice. Production apps get their own contained-database users \u2014 least privilege, per app."
+  },
+  {
+   "id": "S015",
+   "narration": "Quick recap \u2014 One: one logical server hosts many databases. Two: each database is its own resource and its own bill. Three: interpolation builds the A D O connection string. Four: sensitive output masks it in logs. Five: state still holds the real value \u2014 guard it."
+  },
+  {
+   "id": "S016",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure."
+  },
+  {
+   "id": "S017",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below"
+  }
+ ]
+}

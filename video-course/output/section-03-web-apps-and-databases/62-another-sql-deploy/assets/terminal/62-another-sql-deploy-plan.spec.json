@@ -1,0 +1,8 @@
+{
+ "mode": "illustrative",
+ "command": "terraform plan",
+ "output_file": "62-another-sql-deploy-plan.txt",
+ "highlight": [
+  "Plan: 5 to add"
+ ]
+}

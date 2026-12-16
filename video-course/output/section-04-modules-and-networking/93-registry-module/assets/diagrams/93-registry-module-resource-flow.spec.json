@@ -1,0 +1,54 @@
+{
+ "layers": [
+  [
+   "root"
+  ],
+  [
+   "reg"
+  ],
+  [
+   "vnet"
+  ],
+  [
+   "subs"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "root",
+   "label": "root main.tf (module network)"
+  },
+  {
+   "id": "reg",
+   "label": "registry: Azure/network/azurerm 5.2.0"
+  },
+  {
+   "id": "vnet",
+   "label": "acctvnet 10.33.0.0/16 (in rg-registry-module)"
+  },
+  {
+   "id": "subs",
+   "label": "subnets web + app (use_for_each)"
+  }
+ ],
+ "edges": [
+  {
+   "id": "root-reg",
+   "from": "root",
+   "to": "reg",
+   "label": "init downloads"
+  },
+  {
+   "id": "reg-vnet",
+   "from": "reg",
+   "to": "vnet",
+   "label": "apply creates"
+  },
+  {
+   "id": "vnet-subs",
+   "from": "vnet",
+   "to": "subs",
+   "label": "two prefixes"
+  }
+ ]
+}

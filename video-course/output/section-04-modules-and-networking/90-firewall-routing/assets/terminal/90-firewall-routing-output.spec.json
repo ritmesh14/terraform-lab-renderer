@@ -1,0 +1,8 @@
+{
+ "mode": "illustrative",
+ "command": "terraform output route_table_id",
+ "output_file": "90-firewall-routing-output.txt",
+ "highlight": [
+  "routeTables/rt-fw"
+ ]
+}

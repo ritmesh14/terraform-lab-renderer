@@ -1,0 +1,52 @@
+{
+ "layers": [
+  [
+   "dns"
+  ],
+  [
+   "tm"
+  ],
+  [
+   "pri",
+   "sec"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "dns",
+   "label": "user asks the TM DNS name"
+  },
+  {
+   "id": "tm",
+   "label": "tm profile: Priority routing"
+  },
+  {
+   "id": "pri",
+   "label": "app eastus \u2014 priority 1 (ALL traffic)"
+  },
+  {
+   "id": "sec",
+   "label": "app westus2 \u2014 priority 2 (standing by)"
+  }
+ ],
+ "edges": [
+  {
+   "id": "dns-tm",
+   "from": "dns",
+   "to": "tm",
+   "label": "DNS query"
+  },
+  {
+   "id": "tm-pri",
+   "from": "tm",
+   "to": "pri",
+   "label": "healthy \u2192 priority 1"
+  },
+  {
+   "id": "tm-sec",
+   "from": "tm",
+   "to": "sec",
+   "label": "failover only"
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+Terraform used the selected providers to generate the following execution
+plan.
+
+  # azurerm_resource_group.this will be created
+  # azurerm_route_table.this will be created
+  + resource "azurerm_route_table" "this" {
+      + name = "rt-fw"
+
+      + route {
+          + name         = "to-firewall"
+          + address_prefix = "0.0.0.0/0"
+          + next_hop_type  = "VirtualAppliance"
+        }
+    }
+
+Plan: 2 to add, 0 to change, 0 to destroy.

@@ -1,0 +1,65 @@
+{
+ "episode": "87-app-gateway-impl",
+ "scenes": [
+  {
+   "id": "S001",
+   "narration": "The backends are warm and the subnet sits empty, waiting. Lab eighty-seven fills it: an Application Gateway v2 \u2014 a load balancer that speaks HTTP \u2014 built as a chain of named blocks, listening on one public IP and proxying to lab eighty-six's machines."
+  },
+  {
+   "id": "S002",
+   "narration": "Here's what you'll learn in this lesson. One: App Gateway is Layer 7. Two: The config is a named chain. Three: v2 has hard requirements. Four: Backends arrive as input."
+  },
+  {
+   "id": "S003",
+   "narration": "Lab eighty-six built two nginx backends, one VNet, and \u2014 deliberately \u2014 an empty subnet with nothing in it. This lab is the reason it was empty: the Application Gateway v2 deploys into that reserved subnet and becomes the backends' only front door. Its configuration reads like a chain \u2014 a listener waits for HTTP, a routing rule hands traffic to a backend pool, and HTTP settings say how to reach it. Every link references the next BY NAME. And the backend IPs arrive as a variable \u2014 the exact list lab eighty-six output, closing the contract between the two configs."
+  },
+  {
+   "id": "S004",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 87-app-gateway-impl under Section four, Modules and networking, and the files you'll see on screen are exactly the ones you'll open if you follow along."
+  },
+  {
+   "id": "S005",
+   "narration": "Clients browse to one public IP \u2014 Standard SKU, Static allocation, because v2 requires it. The listener waits for plain HTTP on port eighty, on that frontend. The routing rule ties the listener \u2014 BY NAME \u2014 to a pool and a set of HTTP settings, with priority one. The pool holds the backend IPs passed in from lab eighty-six; the settings say how the gateway talks to them \u2014 plain HTTP on port eighty. And every request is proxied to the nginx backends \u2014 each page stamped with the hostname that served it, so you can watch the balancing happen."
+  },
+  {
+   "id": "S006",
+   "narration": "The header lists the whole anatomy before the code does: an L7 load balancer \u2014 path, cookie, WAF aware \u2014 made of frontend port, frontend IP, pool, settings, listener, and rule. The input contract: backend_ips, a list of strings \u2014 lab eighty-six's backend_ips output plugs in here. The resource group: rg-appgw-impl, eastus."
+  },
+  {
+   "id": "S007",
+   "narration": "The VNet and its dedicated appgw subnet \u2014 the comment warns that v2 wants a /26 or larger, and the gateway must have the subnet to itself. The public IP clients browse to \u2014 Static allocation, Standard SKU, both required by an App Gateway v2."
+  },
+  {
+   "id": "S008",
+   "narration": "The gateway itself \u2014 and the sku block: Standard_v2, with capacity one as the minimum instance count. gateway_ip_configuration places the gateway's own interface in the dedicated subnet. A frontend port named http on eighty \u2014 and the frontend configuration named fe, bound to the public IP."
+  },
+  {
+   "id": "S009",
+   "narration": "The backend pool: be-pool, its ip_addresses fed straight from var.backend_ips \u2014 lab eighty-six's list, unchanged. The HTTP settings: how the gateway talks to the pool \u2014 HTTP on port eighty, no cookie affinity, a sixty-second request timeout."
+  },
+  {
+   "id": "S010",
+   "narration": "The listener: HTTP, waiting on the frontend named fe and the port named http \u2014 both referenced BY NAME. The routing rule closes the chain \u2014 listener to pool to settings, all by name \u2014 and v2 requires that priority, where one means highest. The output is the address you browse to \u2014 and the gateway proxies every request to the nginx backends from lab eighty-six."
+  },
+  {
+   "id": "S011",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 5 to add."
+  },
+  {
+   "id": "S012",
+   "narration": "Here are the pitfalls in this lab. One: A name mismatch anywhere in the chain the rule references the listener, pool and settings BY NAME \u2014 'listener' must match the http_listener block's name exactly, or the plan fails on the spot. Two: Standard_v2 with a Basic public IP v2 requires a Standard SKU IP with Static allocation \u2014 a Basic IP is rejected when the gateway is created. Three: An empty var.backend_ips the pool is whatever the variable holds \u2014 run this without lab eighty-six's IPs and the gateway happily balances to nothing."
+  },
+  {
+   "id": "S013",
+   "narration": "Quick recap \u2014 One: Application Gateway is a Layer 7 HTTP load balancer. Two: Standard_v2 needs a dedicated subnet and a Standard static IP. Three: The config is a chain: listener, routing rule, pool, settings. Four: Blocks reference each other by name; priority orders the rules. Five: var.backend_ips carries lab eighty-six's backends into the pool."
+  },
+  {
+   "id": "S014",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure."
+  },
+  {
+   "id": "S015",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below"
+  }
+ ]
+}

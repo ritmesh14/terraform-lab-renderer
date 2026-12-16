@@ -1,0 +1,8 @@
+{
+ "mode": "illustrative",
+ "command": "terraform init",
+ "output_file": "93-registry-module-init.txt",
+ "highlight": [
+  "Downloading registry.terraform.io/Azure/network/azurerm"
+ ]
+}

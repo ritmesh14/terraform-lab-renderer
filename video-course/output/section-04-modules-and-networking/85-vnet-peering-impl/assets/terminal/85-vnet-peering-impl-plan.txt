@@ -1,0 +1,19 @@
+Terraform used the selected providers to generate the following execution
+plan.
+
+  # azurerm_resource_group.this will be created
+  # azurerm_virtual_network.hub will be created
+  # azurerm_virtual_network.spoke will be created
+
+  # azurerm_virtual_network_peering.hub_to_spoke will be created
+  + resource "azurerm_virtual_network_peering" "hub_to_spoke" {
+      + allow_forwarded_traffic       = true
+      + allow_virtual_network_access = true
+      + name                       = "hub-to-spoke"
+      + remote_virtual_network_id    = (known after apply)
+      + virtual_network_name         = "vnet-impl-hub"
+    }
+
+  # azurerm_virtual_network_peering.spoke_to_hub will be created
+
+Plan: 5 to add, 0 to change, 0 to destroy.

@@ -1,0 +1,9 @@
+{
+ "mode": "illustrative",
+ "command": "terraform plan",
+ "output_file": "82-traffic-manager-impl-plan.txt",
+ "highlight": [
+  "priority",
+  "Plan: 9 to add"
+ ]
+}

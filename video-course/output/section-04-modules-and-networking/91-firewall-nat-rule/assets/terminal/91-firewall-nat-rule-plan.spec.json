@@ -1,0 +1,10 @@
+{
+ "mode": "illustrative",
+ "command": "terraform plan",
+ "output_file": "91-firewall-nat-rule-plan.txt",
+ "highlight": [
+  "azurerm_firewall_nat_rule_collection",
+  "Dnat",
+  "Plan: 6 to add"
+ ]
+}

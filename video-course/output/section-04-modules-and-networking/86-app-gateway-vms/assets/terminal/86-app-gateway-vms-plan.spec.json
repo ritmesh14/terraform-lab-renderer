@@ -1,0 +1,9 @@
+{
+ "mode": "illustrative",
+ "command": "terraform plan",
+ "output_file": "86-app-gateway-vms-plan.txt",
+ "highlight": [
+  "vm-appgw-be-0",
+  "Plan: 8 to add"
+ ]
+}

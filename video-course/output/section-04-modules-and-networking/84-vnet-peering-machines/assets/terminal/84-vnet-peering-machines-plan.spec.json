@@ -1,0 +1,9 @@
+{
+ "mode": "illustrative",
+ "command": "terraform plan",
+ "output_file": "84-vnet-peering-machines-plan.txt",
+ "highlight": [
+  "private_ip_address_allocation",
+  "Plan: 10 to add"
+ ]
+}

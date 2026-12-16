@@ -1,0 +1,329 @@
+{
+ "episode": "91-firewall-nat-rule",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "The workload VM has no public IP \u2014 so how do you ever SSH to it? Lab ninety-one answers with destination NAT: one rule translates port twenty-two on the firewall's public address into port twenty-two on the private VM. You SSH to the firewall; you land on the workload.",
+   "audio": "audio/S001.mp3",
+   "title": "DNAT: SSH to the Firewall, Land on the VM",
+   "lesson_label": "Section 4 \u00b7 Modules and networking"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: DNAT rewrites the destination. Two: Rule collections are separate resources. Three: The rule matches the firewall itself. Four: translated_address is the landing spot.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "the firewall's public IP port twenty-two becomes the workload's private IP port twenty-two",
+    "in azurerm 3.x the collection is no longer nested inside the firewall block",
+    "destination_addresses is the firewall's own public IP \u2014 referenced from the resource, never retyped",
+    "the workload's private IP arrives as a variable"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "The routing episode steered outbound traffic through the firewall. This one opens a controlled door inbound. The deployment half repeats the pattern you now know \u2014 hub VNet, reserved subnet, Standard public IP, firewall \u2014 and the new material is a single nat_rule_collection resource: SSH from anywhere hits the firewall's edge and is translated straight onto the private workload.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 91-firewall-nat-rule under Section four, Modules and networking, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-04-modules-and-networking\n          \u2514\u2500\u2500 91-firewall-nat-rule\n              \u251c\u2500\u2500 main.tf\n              \u251c\u2500\u2500 variables.tf\n              \u251c\u2500\u2500 terraform.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-04-modules-and-networking/91-firewall-nat-rule"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "You SSH to the firewall's public address, port twenty-two. That address is the Standard public IP \u2014 the edge the firewall listens on. The firewall carries the NAT rule collection \u2014 priority one hundred, action Dnat. The rule matches destination port twenty-two on the firewall's own public IP. And translates the destination to the workload's private IP, same port \u2014 your SSH session lands on a VM that has no public address at all.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/91-firewall-nat-rule-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "You SSH to the firewall's public address, port twenty-two.",
+     "nodes": [
+      "client"
+     ],
+     "edges": []
+    },
+    {
+     "narration": "That address is the Standard public IP \u2014 the edge the firewall listens on.",
+     "nodes": [
+      "pip"
+     ],
+     "edges": [
+      "client-pip"
+     ]
+    },
+    {
+     "narration": "The firewall carries the NAT rule collection \u2014 priority one hundred, action Dnat.",
+     "nodes": [
+      "fw"
+     ],
+     "edges": [
+      "pip-fw"
+     ]
+    },
+    {
+     "narration": "The rule matches destination port twenty-two on the firewall's own public IP.",
+     "nodes": [
+      "rule"
+     ],
+     "edges": [
+      "fw-rule"
+     ]
+    },
+    {
+     "narration": "And translates the destination to the workload's private IP, same port \u2014 your SSH session lands on a VM that has no public address at all.",
+     "nodes": [
+      "vm"
+     ],
+     "edges": [
+      "rule-vm"
+     ]
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3",
+    "audio/S005.step4.mp3",
+    "audio/S005.step5.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "The variable: workload_private_ip \u2014 the VM's private address, where the DNAT rule will land your SSH session. The hub VNet \u2014 vnet-hub-fw-nat, 10.31.0.0/16 \u2014 in its own resource group, rg-fw-nat. And the reserved subnet: AzureFirewallSubnet at /26. The name requirement is the same in every episode of this series.",
+   "audio": "audio/S006.mp3",
+   "source_file": "main.tf",
+   "start_line": 6,
+   "end_line": 28,
+   "highlight_lines": [
+    6
+   ],
+   "asset": "assets/code/91-firewall-nat-rule-hub.png",
+   "steps": [
+    {
+     "narration": "The variable: workload_private_ip \u2014 the VM's private address, where the DNAT rule will land your SSH session.",
+     "active_lines": [
+      6
+     ],
+     "active_tokens": [
+      "variable \"workload_private_ip\"",
+      "string"
+     ]
+    },
+    {
+     "narration": "The hub VNet \u2014 vnet-hub-fw-nat, 10.31.0.0/16 \u2014 in its own resource group, rg-fw-nat.",
+     "active_lines": [
+      9,
+      10,
+      15,
+      16,
+      19
+     ],
+     "active_tokens": [
+      "azurerm_resource_group",
+      "rg-fw-nat",
+      "azurerm_virtual_network",
+      "vnet-hub-fw-nat",
+      "10.31.0.0/16"
+     ]
+    },
+    {
+     "narration": "And the reserved subnet: AzureFirewallSubnet at /26. The name requirement is the same in every episode of this series.",
+     "active_lines": [
+      23,
+      24,
+      27
+     ],
+     "active_tokens": [
+      "AzureFirewallSubnet",
+      "10.31.0.0/26"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "A Standard public IP \u2014 pip-fw-nat. This is the address you SSH to. The firewall: fw-app1-nat, AZFW_VNet, Standard tier \u2014 the same deployment as the last two episodes. One ip_configuration pairs the subnet and the public IP, and the firewall is up.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 30,
+   "end_line": 51,
+   "highlight_lines": [
+    31,
+    32,
+    35,
+    36
+   ],
+   "asset": "assets/code/91-firewall-nat-rule-firewall.png",
+   "steps": [
+    {
+     "narration": "A Standard public IP \u2014 pip-fw-nat. This is the address you SSH to.",
+     "active_lines": [
+      31,
+      32,
+      35,
+      36
+     ],
+     "active_tokens": [
+      "azurerm_public_ip",
+      "pip-fw-nat",
+      "Static",
+      "Standard"
+     ]
+    },
+    {
+     "narration": "The firewall: fw-app1-nat, AZFW_VNet, Standard tier \u2014 the same deployment as the last two episodes.",
+     "active_lines": [
+      40,
+      41,
+      44,
+      45
+     ],
+     "active_tokens": [
+      "azurerm_firewall",
+      "fw-app1-nat",
+      "AZFW_VNet",
+      "Standard"
+     ]
+    },
+    {
+     "narration": "One ip_configuration pairs the subnet and the public IP, and the firewall is up.",
+     "active_lines": [
+      46,
+      48,
+      49
+     ],
+     "active_tokens": [
+      "ip_configuration",
+      "azurerm_subnet.firewall.id",
+      "azurerm_public_ip.fw.id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "Now the new resource. In azurerm 3.x, rule collections are SEPARATE resources \u2014 no longer nested blocks inside the firewall. This one: nat-ssh, priority one hundred, action Dnat, tied to the firewall by azure_firewall_name. The rule: ssh-to-workload. Any source, destination port twenty-two \u2014 and destination_addresses is the firewall's own public IP, read from the resource, not typed. Translated port twenty-two, translated address the workload variable, protocol TCP. The output is the public IP to SSH at \u2014 and the DNAT rule does the rest.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 53,
+   "end_line": 75,
+   "highlight_lines": [
+    53,
+    56,
+    59,
+    61
+   ],
+   "asset": "assets/code/91-firewall-nat-rule-nat-rule.png",
+   "steps": [
+    {
+     "narration": "Now the new resource. In azurerm 3.x, rule collections are SEPARATE resources \u2014 no longer nested blocks inside the firewall. This one: nat-ssh, priority one hundred, action Dnat, tied to the firewall by azure_firewall_name.",
+     "active_lines": [
+      53,
+      56,
+      59,
+      61
+     ],
+     "active_tokens": [
+      "azurerm_firewall_nat_rule_collection",
+      "Dnat",
+      "azure_firewall_name"
+     ]
+    },
+    {
+     "narration": "The rule: ssh-to-workload. Any source, destination port twenty-two \u2014 and destination_addresses is the firewall's own public IP, read from the resource, not typed. Translated port twenty-two, translated address the workload variable, protocol TCP.",
+     "active_lines": [
+      63,
+      64,
+      66,
+      67,
+      68,
+      69,
+      70
+     ],
+     "active_tokens": [
+      "ssh-to-workload",
+      "destination_ports",
+      "destination_addresses",
+      "translated_port",
+      "translated_address",
+      "TCP"
+     ]
+    },
+    {
+     "narration": "The output is the public IP to SSH at \u2014 and the DNAT rule does the rest.",
+     "active_lines": [
+      75
+     ],
+     "active_tokens": [
+      "fw_public_ip",
+      "azurerm_public_ip.fw.ip_address"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 6 to add.",
+   "audio": "audio/S009.mp3",
+   "asset": "assets/terminal/91-firewall-nat-rule-plan.svg"
+  },
+  {
+   "id": "S010",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: Hardcoding the public IP into the rule destination_addresses must reference the resource \u2014 a literal IP silently breaks the day the address changes. Two: Nesting the collection inside the firewall in azurerm 3.x a nested nat_rule_collection is a schema error \u2014 the collection is its own resource, tied by azure_firewall_name. Three: DNAT to an unreachable address translated_address points at the workload \u2014 a wrong variable value means SSH connects to the firewall and dies there. Four: Leaving the door wide open source_addresses star forwards SSH from the entire internet \u2014 fine for a lab, a scoped source list in production.",
+   "audio": "audio/S010.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "Reference azurerm_public_ip.fw.ip_address, never a literal",
+    "Collections are separate resources in 3.x",
+    "The translated address must be reachable from the firewall",
+    "Star matches everyone \u2014 scope sources in production"
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: DNAT rewrites the destination: firewall public 22 \u2192 workload private 22. Two: Rule collections are separate resources in azurerm 3.x. Three: destination_addresses references the firewall's own public IP. Four: translated_address is the workload's private IP, from a variable. Five: You SSH to the firewall's public address and land on the private VM.",
+   "audio": "audio/S011.mp3",
+   "numbered": true,
+   "points": [
+    "DNAT rewrites the destination: firewall public 22 \u2192 workload private 22",
+    "Rule collections are separate resources in azurerm 3.x",
+    "destination_addresses references the firewall's own public IP",
+    "translated_address is the workload's private IP, from a variable",
+    "You SSH to the firewall's public address and land on the private VM"
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S012.mp3"
+  },
+  {
+   "id": "S013",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S013.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-04-modules-and-networking/91-firewall-nat-rule"
+  }
+ ]
+}

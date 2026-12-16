@@ -1,0 +1,63 @@
+{
+ "layers": [
+  [
+   "root"
+  ],
+  [
+   "hub",
+   "spoke"
+  ],
+  [
+   "p1",
+   "p2"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "root",
+   "label": "root main.tf (rg-peer-impl, eastus)"
+  },
+  {
+   "id": "hub",
+   "label": "vnet-impl-hub 10.24.0.0/16"
+  },
+  {
+   "id": "spoke",
+   "label": "vnet-impl-spoke 10.25.0.0/16"
+  },
+  {
+   "id": "p1",
+   "label": "peering hub-to-spoke (lives ON the hub)"
+  },
+  {
+   "id": "p2",
+   "label": "peering spoke-to-hub (lives ON the spoke)"
+  }
+ ],
+ "edges": [
+  {
+   "id": "root-hub",
+   "from": "root",
+   "to": "hub",
+   "label": "creates"
+  },
+  {
+   "id": "root-spoke",
+   "from": "root",
+   "to": "spoke",
+   "label": "creates"
+  },
+  {
+   "id": "hub-p1",
+   "from": "hub",
+   "to": "p1",
+   "label": "remote = spoke id"
+  },
+  {
+   "id": "spoke-p2",
+   "from": "spoke",
+   "to": "p2",
+   "label": "remote = hub id"
+  }
+ ]
+}

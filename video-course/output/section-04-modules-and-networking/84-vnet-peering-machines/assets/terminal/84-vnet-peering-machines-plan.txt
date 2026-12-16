@@ -1,0 +1,27 @@
+Terraform used the selected providers to generate the following execution
+plan.
+
+  # azurerm_resource_group.hub will be created
+  # azurerm_resource_group.spoke will be created
+  # azurerm_virtual_network.hub will be created
+  # azurerm_virtual_network.spoke will be created
+  # azurerm_subnet.hub will be created
+  # azurerm_subnet.spoke will be created
+
+  # azurerm_network_interface.spoke will be created
+  + resource "azurerm_network_interface" "spoke" {
+      + ip_configuration {
+          + private_ip_address_allocation = "Dynamic"
+          + subnet_id                     = (known after apply)
+          }
+    }
+
+  # azurerm_linux_virtual_machine.hub will be created
+  # azurerm_linux_virtual_machine.spoke will be created
+  + resource "azurerm_linux_virtual_machine" "spoke" {
+      + admin_username = "azureadmin"
+      + name          = "vm-spoke"
+      + size          = "Standard_B1s"
+    }
+
+Plan: 10 to add, 0 to change, 0 to destroy.

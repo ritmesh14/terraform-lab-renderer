@@ -1,0 +1,58 @@
+{
+ "layers": [
+  [
+   "root"
+  ],
+  [
+   "hub",
+   "spoke"
+  ],
+  [
+   "vms"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "root",
+   "label": "root main.tf (one variable, two stacks)"
+  },
+  {
+   "id": "hub",
+   "label": "hub: rg-peer-hub + vnet-peer-hub 10.22/16 + NIC"
+  },
+  {
+   "id": "spoke",
+   "label": "spoke: rg-peer-spoke + vnet-peer-spoke 10.23/16 + NIC"
+  },
+  {
+   "id": "vms",
+   "label": "vm-hub + vm-spoke (private IPs only)"
+  }
+ ],
+ "edges": [
+  {
+   "id": "root-hub",
+   "from": "root",
+   "to": "hub",
+   "label": "creates"
+  },
+  {
+   "id": "root-spoke",
+   "from": "root",
+   "to": "spoke",
+   "label": "creates"
+  },
+  {
+   "id": "hub-vms",
+   "from": "hub",
+   "to": "vms",
+   "label": "nic-hub \u2192 vm-hub"
+  },
+  {
+   "id": "spoke-vms",
+   "from": "spoke",
+   "to": "vms",
+   "label": "nic-spoke \u2192 vm-spoke"
+  }
+ ]
+}

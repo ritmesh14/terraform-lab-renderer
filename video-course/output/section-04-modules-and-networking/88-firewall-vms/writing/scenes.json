@@ -1,0 +1,299 @@
+{
+ "episode": "88-firewall-vms",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "Lab eighty-eight starts a five-episode story about Azure Firewall. Before a firewall can exist, Azure demands a very specific stage: a hub VNet, a subnet whose NAME is literally AzureFirewallSubnet, and a workload VM with no public IP at all \u2014 the machine the firewall will spend the rest of the series protecting.",
+   "audio": "audio/S001.mp3",
+   "title": "The Stage Before the Firewall",
+   "lesson_label": "Section 4 \u00b7 Modules and networking"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: A subnet name that is a hard requirement. Two: Two subnets, two different jobs. Three: A workload VM that is private by design. Four: Outputs that feed the whole series.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "Azure Firewall only deploys into a subnet literally named AzureFirewallSubnet \u2014 minimum /26, shared with nothing else",
+    "one reserved for the firewall, one ordinary subnet for the workload",
+    "dynamic private IP only \u2014 no public address on the NIC",
+    "the subnet and vnet ids become the handoff the routing and rule labs build on"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "The section has built modules, load balancers, peering, and application gateways. Now it turns to controlled networking, told as one arc across five episodes. This lab is the foundation: nothing here inspects a single packet \u2014 but the reserved subnet and the private-only workload are exactly what Azure Firewall demands before it can be deployed, routed to, and opened up.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 88-firewall-vms under Section four, Modules and networking, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-04-modules-and-networking\n          \u2514\u2500\u2500 88-firewall-vms\n              \u251c\u2500\u2500 main.tf\n              \u251c\u2500\u2500 variables.tf\n              \u251c\u2500\u2500 terraform.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-04-modules-and-networking/88-firewall-vms"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "Everything starts with one resource group and one hub virtual network \u2014 address space 10.28.0.0/16. Inside it, the first subnet is literally named AzureFirewallSubnet \u2014 /26, reserved for the firewall the next episode deploys. Nothing else may live in it. The second subnet is ordinary \u2014 snet-workload, 10.28.1.0/24 \u2014 home for the workload. And the workload VM lands there through its NIC \u2014 private IP only, no public address. That's the machine the firewall will protect.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/88-firewall-vms-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "Everything starts with one resource group and one hub virtual network \u2014 address space 10.28.0.0/16.",
+     "nodes": [
+      "hub"
+     ],
+     "edges": []
+    },
+    {
+     "narration": "Inside it, the first subnet is literally named AzureFirewallSubnet \u2014 /26, reserved for the firewall the next episode deploys. Nothing else may live in it.",
+     "nodes": [
+      "fsub"
+     ],
+     "edges": [
+      "hub-fsub"
+     ]
+    },
+    {
+     "narration": "The second subnet is ordinary \u2014 snet-workload, 10.28.1.0/24 \u2014 home for the workload.",
+     "nodes": [
+      "wsub"
+     ],
+     "edges": [
+      "hub-wsub"
+     ]
+    },
+    {
+     "narration": "And the workload VM lands there through its NIC \u2014 private IP only, no public address. That's the machine the firewall will protect.",
+     "nodes": [
+      "vm"
+     ],
+     "edges": [
+      "wsub-vm"
+     ]
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3",
+    "audio/S005.step4.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "The root variable is the SSH public key \u2014 sensitive, so it never prints in a plan. One resource group, rg-fw, in eastus \u2014 everything in this episode lives here. And the hub virtual network: vnet-hub-fw, address space 10.28.0.0/16. Two subnets are carved out of it next.",
+   "audio": "audio/S006.mp3",
+   "source_file": "main.tf",
+   "start_line": 7,
+   "end_line": 25,
+   "highlight_lines": [
+    8,
+    9,
+    10
+   ],
+   "asset": "assets/code/88-firewall-vms-hub.png",
+   "steps": [
+    {
+     "narration": "The root variable is the SSH public key \u2014 sensitive, so it never prints in a plan.",
+     "active_lines": [
+      8,
+      9,
+      10
+     ],
+     "active_tokens": [
+      "variable \"admin_ssh_key\"",
+      "sensitive"
+     ]
+    },
+    {
+     "narration": "One resource group, rg-fw, in eastus \u2014 everything in this episode lives here.",
+     "active_lines": [
+      14,
+      15,
+      16
+     ],
+     "active_tokens": [
+      "azurerm_resource_group",
+      "rg-fw"
+     ]
+    },
+    {
+     "narration": "And the hub virtual network: vnet-hub-fw, address space 10.28.0.0/16. Two subnets are carved out of it next.",
+     "active_lines": [
+      20,
+      21,
+      24
+     ],
+     "active_tokens": [
+      "azurerm_virtual_network",
+      "vnet-hub-fw",
+      "10.28.0.0/16"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "The first subnet is the one Azure dictates: it must be named exactly AzureFirewallSubnet, minimum /26 \u2014 10.28.0.0/26 \u2014 and nothing else may live in it. The name is not a convention; it is the deployment requirement. The second subnet is ordinary: snet-workload, 10.28.1.0/24. This is where the workload VM lives.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 27,
+   "end_line": 43,
+   "highlight_lines": [
+    30,
+    31,
+    34
+   ],
+   "asset": "assets/code/88-firewall-vms-subnets.png",
+   "steps": [
+    {
+     "narration": "The first subnet is the one Azure dictates: it must be named exactly AzureFirewallSubnet, minimum /26 \u2014 10.28.0.0/26 \u2014 and nothing else may live in it. The name is not a convention; it is the deployment requirement.",
+     "active_lines": [
+      30,
+      31,
+      34
+     ],
+     "active_tokens": [
+      "azurerm_subnet",
+      "AzureFirewallSubnet",
+      "10.28.0.0/26"
+     ]
+    },
+    {
+     "narration": "The second subnet is ordinary: snet-workload, 10.28.1.0/24. This is where the workload VM lives.",
+     "active_lines": [
+      38,
+      39,
+      42
+     ],
+     "active_tokens": [
+      "snet-workload",
+      "10.28.1.0/24"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "The NIC lands in the workload subnet with a dynamic private IP and no public address \u2014 the VM will be reachable only through what later episodes put in front of it. The workload VM: a Standard_B1s Ubuntu machine, SSH key from the sensitive variable. It runs, it has a private IP, and it has no way in from the internet. And the outputs: the workload subnet id, the firewall subnet id, and the vnet id \u2014 the handoff the rest of the series consumes.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 45,
+   "end_line": 84,
+   "highlight_lines": [
+    46,
+    47,
+    50,
+    52
+   ],
+   "asset": "assets/code/88-firewall-vms-workload.png",
+   "steps": [
+    {
+     "narration": "The NIC lands in the workload subnet with a dynamic private IP and no public address \u2014 the VM will be reachable only through what later episodes put in front of it.",
+     "active_lines": [
+      46,
+      47,
+      50,
+      52
+     ],
+     "active_tokens": [
+      "azurerm_network_interface",
+      "nic-fw-vm",
+      "azurerm_subnet.workload.id"
+     ]
+    },
+    {
+     "narration": "The workload VM: a Standard_B1s Ubuntu machine, SSH key from the sensitive variable. It runs, it has a private IP, and it has no way in from the internet.",
+     "active_lines": [
+      58,
+      59,
+      62,
+      64,
+      67
+     ],
+     "active_tokens": [
+      "azurerm_linux_virtual_machine",
+      "vm-fw-workload",
+      "Standard_B1s",
+      "var.admin_ssh_key"
+     ]
+    },
+    {
+     "narration": "And the outputs: the workload subnet id, the firewall subnet id, and the vnet id \u2014 the handoff the rest of the series consumes.",
+     "active_lines": [
+      82,
+      83,
+      84
+     ],
+     "active_tokens": [
+      "workload_subnet_id",
+      "firewall_subnet_id",
+      "vnet_id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 6 to add.",
+   "audio": "audio/S009.mp3",
+   "asset": "assets/terminal/88-firewall-vms-plan.svg"
+  },
+  {
+   "id": "S010",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: Renaming the firewall subnet Azure Firewall refuses to deploy unless the subnet is literally named AzureFirewallSubnet \u2014 fw-subnet or subnet-firewall fails at creation time. Two: Making the subnet too small the minimum is /26 \u2014 a /27 or smaller is rejected when the firewall arrives in the next episode. Three: Putting anything else in the reserved subnet Azure requires the firewall's subnet to hold the firewall and nothing else \u2014 a NIC or a VM there breaks the deployment. Four: Giving the workload VM a public IP the whole point is a private workload \u2014 a public address on the NIC bypasses the firewall story completely.",
+   "audio": "audio/S010.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "The name AzureFirewallSubnet is the contract",
+    "Reserve /26 or bigger for the firewall",
+    "One subnet, one tenant",
+    "Private IP only \u2014 the firewall owns the edge"
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: A hub VNet with a reserved AzureFirewallSubnet, /26 minimum. Two: A workload subnet and a private-IP Ubuntu VM. Three: The subnet name is a hard Azure requirement. Four: The VM's NIC has no public address. Five: Outputs export the subnet and vnet ids for the series.",
+   "audio": "audio/S011.mp3",
+   "numbered": true,
+   "points": [
+    "A hub VNet with a reserved AzureFirewallSubnet, /26 minimum",
+    "A workload subnet and a private-IP Ubuntu VM",
+    "The subnet name is a hard Azure requirement",
+    "The VM's NIC has no public address",
+    "Outputs export the subnet and vnet ids for the series"
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S012.mp3"
+  },
+  {
+   "id": "S013",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S013.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-04-modules-and-networking/88-firewall-vms"
+  }
+ ]
+}

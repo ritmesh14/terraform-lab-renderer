@@ -1,0 +1,305 @@
+{
+ "episode": "85-vnet-peering-impl",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "Here's the part about peering that surprises everyone: it's not one resource. Lab eighty-five wires two VNets together with a PAIR of peering resources \u2014 one per direction \u2014 and only when both exist do the networks talk.",
+   "audio": "audio/S001.mp3",
+   "title": "Peering: Two Resources, Both Directions",
+   "lesson_label": "Section 4 \u00b7 Modules and networking"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: Peering is a pair, not a resource. Two: Each direction names its home. Three: Traffic gates live on the peering. Four: Overlapping ranges can never peer.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "hub_to_spoke and spoke_to_hub must BOTH exist for two-way traffic",
+    "virtual_network_name is the VNet it lives ON; remote_virtual_network_id points across",
+    "allow_virtual_network_access and allow_forwarded_traffic control what may cross",
+    "10.24.0.0/16 and 10.25.0.0/16 are disjoint on purpose"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "Labs eighty-three and eighty-four built the two-sided shape \u2014 networks first, then machines to test with. This lab composes the idea and adds the missing piece: the wire itself. Azure models a peering as TWO one-way objects, each created on one VNet and pointing at the other's id \u2014 so the Terraform config needs both, and only when the second one lands does connectivity become bidirectional. Everything is rebuilt here as one self-contained config: one resource group, two fresh VNets, and the pair of peerings between them.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 85-vnet-peering-impl under Section four, Modules and networking, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-04-modules-and-networking\n          \u2514\u2500\u2500 85-vnet-peering-impl\n              \u251c\u2500\u2500 main.tf\n              \u251c\u2500\u2500 terraform.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-04-modules-and-networking/85-vnet-peering-impl"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "One resource group in eastus holds the whole lab \u2014 peering works across groups too, but same-group keeps the example simple. Two independent VNets \u2014 hub on 10.24, spoke on 10.25. Non-overlapping ranges, ready to be wired. Direction one: a peering created ON the hub, pointing at the spoke's id \u2014 and allowing forwarded traffic, so the hub can route for the spoke. Direction two: created ON the spoke, pointing back at the hub. Only now, with BOTH resources in state, is traffic bidirectional.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/85-vnet-peering-impl-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "One resource group in eastus holds the whole lab \u2014 peering works across groups too, but same-group keeps the example simple.",
+     "nodes": [
+      "root"
+     ],
+     "edges": []
+    },
+    {
+     "narration": "Two independent VNets \u2014 hub on 10.24, spoke on 10.25. Non-overlapping ranges, ready to be wired.",
+     "nodes": [
+      "hub",
+      "spoke"
+     ],
+     "edges": [
+      "root-hub",
+      "root-spoke"
+     ]
+    },
+    {
+     "narration": "Direction one: a peering created ON the hub, pointing at the spoke's id \u2014 and allowing forwarded traffic, so the hub can route for the spoke.",
+     "nodes": [
+      "p1"
+     ],
+     "edges": [
+      "hub-p1"
+     ]
+    },
+    {
+     "narration": "Direction two: created ON the spoke, pointing back at the hub. Only now, with BOTH resources in state, is traffic bidirectional.",
+     "nodes": [
+      "p2"
+     ],
+     "edges": [
+      "spoke-p2"
+     ]
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3",
+    "audio/S005.step4.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "The header is the lesson: peering is NOT one resource \u2014 you need both directions, and after both exist the VNets talk by private IP. One resource group \u2014 both VNets live here; the comment notes peering works across resource groups too. The hub VNet on 10.24.0.0/16 \u2014 \u2014 and the spoke on 10.25.0.0/16. Disjoint ranges: the precondition for any peering.",
+   "audio": "audio/S006.mp3",
+   "source_file": "main.tf",
+   "start_line": 1,
+   "end_line": 25,
+   "highlight_lines": [
+    2,
+    3,
+    5
+   ],
+   "asset": "assets/code/85-vnet-peering-impl-foundations.png",
+   "steps": [
+    {
+     "narration": "The header is the lesson: peering is NOT one resource \u2014 you need both directions, and after both exist the VNets talk by private IP.",
+     "active_lines": [
+      2,
+      3,
+      5
+     ],
+     "active_tokens": [
+      "NOT one resource",
+      "allow_forwarded_traffic",
+      "private IP"
+     ]
+    },
+    {
+     "narration": "One resource group \u2014 both VNets live here; the comment notes peering works across resource groups too.",
+     "active_lines": [
+      6,
+      7,
+      8
+     ],
+     "active_tokens": [
+      "rg-peer-impl"
+     ]
+    },
+    {
+     "narration": "The hub VNet on 10.24.0.0/16 \u2014",
+     "active_lines": [
+      13,
+      14,
+      17
+     ],
+     "active_tokens": [
+      "vnet-impl-hub",
+      "10.24.0.0/16"
+     ]
+    },
+    {
+     "narration": "\u2014 and the spoke on 10.25.0.0/16. Disjoint ranges: the precondition for any peering.",
+     "active_lines": [
+      20,
+      21,
+      24
+     ],
+     "active_tokens": [
+      "vnet-impl-spoke",
+      "10.25.0.0/16"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "Direction one is created ON the hub \u2014 and its allow_forwarded_traffic accepts traffic forwarded from the spoke's VMs or an NVA. The resource itself: it lives on vnet-impl-hub \u2014 that's virtual_network_name \u2014 and points at the spoke's id as remote_virtual_network_id, with network access allowed.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 27,
+   "end_line": 36,
+   "highlight_lines": [
+    27,
+    28
+   ],
+   "asset": "assets/code/85-vnet-peering-impl-direction-one.png",
+   "steps": [
+    {
+     "narration": "Direction one is created ON the hub \u2014 and its allow_forwarded_traffic accepts traffic forwarded from the spoke's VMs or an NVA.",
+     "active_lines": [
+      27,
+      28
+     ],
+     "active_tokens": [
+      "created ON the hub",
+      "allow_forwarded_traffic"
+     ]
+    },
+    {
+     "narration": "The resource itself: it lives on vnet-impl-hub \u2014 that's virtual_network_name \u2014 and points at the spoke's id as remote_virtual_network_id, with network access allowed.",
+     "active_lines": [
+      29,
+      30,
+      32,
+      33,
+      34,
+      35
+     ],
+     "active_tokens": [
+      "azurerm_virtual_network_peering\" \"hub_to_spoke\"",
+      "hub-to-spoke",
+      "virtual_network_name",
+      "remote_virtual_network_id",
+      "allow_virtual_network_access"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "Direction two mirrors it: created ON the spoke, remote_virtual_network_id pointing back at the hub \u2014 only after BOTH peerings exist is connectivity bidirectional. The outputs hand back both VNet ids \u2014 and the portal shows each peering's status right on the VNet blade.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 38,
+   "end_line": 51,
+   "highlight_lines": [
+    38,
+    39,
+    40,
+    41,
+    43,
+    44,
+    46
+   ],
+   "asset": "assets/code/85-vnet-peering-impl-direction-two.png",
+   "steps": [
+    {
+     "narration": "Direction two mirrors it: created ON the spoke, remote_virtual_network_id pointing back at the hub \u2014 only after BOTH peerings exist is connectivity bidirectional.",
+     "active_lines": [
+      38,
+      39,
+      40,
+      41,
+      43,
+      44,
+      46
+     ],
+     "active_tokens": [
+      "Direction 2",
+      "spoke-to-hub",
+      "remote_virtual_network_id",
+      "azurerm_virtual_network.hub.id",
+      "allow_forwarded_traffic"
+     ]
+    },
+    {
+     "narration": "The outputs hand back both VNet ids \u2014 and the portal shows each peering's status right on the VNet blade.",
+     "active_lines": [
+      49,
+      50,
+      51
+     ],
+     "active_tokens": [
+      "hub_id",
+      "spoke_id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 5 to add.",
+   "audio": "audio/S009.mp3",
+   "asset": "assets/terminal/85-vnet-peering-impl-plan.svg"
+  },
+  {
+   "id": "S010",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: Building only one direction one peering gives you one-way traffic \u2014 and a ping back needs the SECOND resource. Azure even flags the dangling one-way state in the portal. Two: Wrong home resource group the resource_group_name on a peering must be the group of the HOME VNet \u2014 the one in virtual_network_name \u2014 not the remote network's group. Three: Overlapping spaces at peering time if the two address spaces overlap, creation fails \u2014 the disjoint 10.24 and 10.25 ranges are a hard requirement, not a style choice.",
+   "audio": "audio/S010.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "A peering pair, or nothing bidirectional",
+    "The peering lives where its home VNet lives",
+    "Disjoint ranges are a precondition for peering"
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: Peering is TWO resources \u2014 one per direction. Two: Each names its home VNet and the remote VNet's id. Three: allow_virtual_network_access and allow_forwarded_traffic gate the crossing. Four: Only after BOTH exist is connectivity bidirectional. Five: Peering works across regions and resource groups alike.",
+   "audio": "audio/S011.mp3",
+   "numbered": true,
+   "points": [
+    "Peering is TWO resources \u2014 one per direction",
+    "Each names its home VNet and the remote VNet's id",
+    "allow_virtual_network_access and allow_forwarded_traffic gate the crossing",
+    "Only after BOTH exist is connectivity bidirectional",
+    "Peering works across regions and resource groups alike"
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S012.mp3"
+  },
+  {
+   "id": "S013",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S013.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-04-modules-and-networking/85-vnet-peering-impl"
+  }
+ ]
+}

@@ -1,0 +1,58 @@
+{
+ "layers": [
+  [
+   "caller"
+  ],
+  [
+   "lb"
+  ],
+  [
+   "probe",
+   "vms"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "caller",
+   "label": "caller inside the VNet (curl 172.23.0.68)"
+  },
+  {
+   "id": "lb",
+   "label": "lb-internal (private fe in snet-frontend)"
+  },
+  {
+   "id": "probe",
+   "label": "http probe (GET / on port 80)"
+  },
+  {
+   "id": "vms",
+   "label": "vm-internal-be-0 + 1 (nginx, snet-backend)"
+  }
+ ],
+ "edges": [
+  {
+   "id": "caller-lb",
+   "from": "caller",
+   "to": "lb",
+   "label": "HTTP to 172.23.0.68"
+  },
+  {
+   "id": "lb-probe",
+   "from": "lb",
+   "to": "probe",
+   "label": "health check"
+  },
+  {
+   "id": "lb-vms",
+   "from": "lb",
+   "to": "vms",
+   "label": "rule 80 to 80"
+  },
+  {
+   "id": "probe-vms",
+   "from": "probe",
+   "to": "vms",
+   "label": "healthy only"
+  }
+ ]
+}

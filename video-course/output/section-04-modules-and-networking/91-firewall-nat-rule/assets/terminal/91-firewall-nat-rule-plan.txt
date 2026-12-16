@@ -1,0 +1,23 @@
+Terraform used the selected providers to generate the following execution
+plan.
+
+  # azurerm_resource_group.this will be created
+  # azurerm_virtual_network.hub will be created
+  # azurerm_subnet.firewall will be created
+  # azurerm_public_ip.fw will be created
+  # azurerm_firewall.this will be created
+  # azurerm_firewall_nat_rule_collection.nat-ssh will be created
+  + resource "azurerm_firewall_nat_rule_collection" "nat-ssh" {
+      + name   = "nat-ssh"
+      + action = "Dnat"
+
+      + rule {
+          + name             = "ssh-to-workload"
+          + destination_ports = [
+              "22",
+            ]
+          + translated_address = (sensitive value)
+        }
+    }
+
+Plan: 6 to add, 0 to change, 0 to destroy.

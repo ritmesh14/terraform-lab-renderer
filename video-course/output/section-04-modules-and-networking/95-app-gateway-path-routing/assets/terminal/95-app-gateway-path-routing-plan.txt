@@ -1,0 +1,13 @@
+Terraform used the selected providers to generate the following execution
+plan.
+
+  # azurerm_application_gateway.this will be created
+  + resource "azurerm_application_gateway" "this" {
+      + name = "appgw-path"
+    }
+
+  # azurerm_linux_virtual_machine.backend[0] will be created
+  # azurerm_linux_virtual_machine.backend[1] will be created
+  # azurerm_linux_virtual_machine.backend[2] will be created
+
+Plan: 12 to add, 0 to change, 0 to destroy.

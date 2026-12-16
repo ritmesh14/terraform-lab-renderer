@@ -1,0 +1,53 @@
+{
+ "episode": "82-traffic-manager-impl",
+ "scenes": [
+  {
+   "id": "S001",
+   "narration": "Same two-app shape as the last lab \u2014 but now ALL traffic goes to one region, and the other waits. Lab eighty-two is failover with the Priority routing method."
+  },
+  {
+   "id": "S002",
+   "narration": "Here's what you'll learn in this lesson. One: Priority routing sends everything to number one. Two: Failover is automatic. Three: Priority is order, not weight. Four: The shape repeats deliberately."
+  },
+  {
+   "id": "S003",
+   "narration": "Lab eighty-one used Performance routing to spread users across regions. Priority routing answers a different question: what happens when a region DIES? One endpoint takes everything; the other is a standing spare. This is the active-passive pattern \u2014 and the beauty is that the Terraform diff from the last lab is about three lines."
+  },
+  {
+   "id": "S004",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 82-traffic-manager-impl under Section four, Modules and networking, and the files you'll see on screen are exactly the ones you'll open if you follow along."
+  },
+  {
+   "id": "S005",
+   "narration": "One DNS name again \u2014 the user never knows which region answers. The profile routes by Priority now \u2014 and watches every endpoint's health. Priority one in eastus takes all traffic while it's healthy. Priority two in westus2 gets nothing \u2014 until the monitor catches the primary failing. Then it owns everything, with no code change."
+  },
+  {
+   "id": "S006",
+   "narration": "The one-line difference from the last lab: traffic_routing_method Priority \u2014 plus the same DNS and monitor shape."
+  },
+  {
+   "id": "S007",
+   "narration": "The primary: priority one. Every request lands here while the monitor says it's healthy. The standby: priority two. Same resource, same profile \u2014 different number, different fate. The DNS name always resolves to whoever currently owns traffic."
+  },
+  {
+   "id": "S008",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 9 to add."
+  },
+  {
+   "id": "S009",
+   "narration": "Here are the pitfalls in this lab. One: Duplicate priorities two endpoints with the same priority is an undefined winner \u2014 Azure picks arbitrarily and your failover is luck. Two: Confusing priority with weight priority chooses a failover ORDER; weighted routing splits traffic by numbers. Different methods, different meanings. Three: A health check that lies the monitor hits GET slash \u2014 an app that's up but erroring on the root path still looks healthy until it stops answering."
+  },
+  {
+   "id": "S010",
+   "narration": "Quick recap \u2014 One: Priority routing sends all traffic to priority one. Two: The standby takes over automatically on health failure. Three: Only the routing method and endpoint priorities differ from Performance routing. Four: The monitor's GET decides who's healthy. Five: The same DNS name serves whoever currently owns traffic."
+  },
+  {
+   "id": "S011",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure."
+  },
+  {
+   "id": "S012",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below"
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "layers": [
+  [
+   "vnet",
+   "pip"
+  ],
+  [
+   "fw"
+  ],
+  [
+   "out"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "vnet",
+   "label": "vnet-hub-fw-deploy + AzureFirewallSubnet"
+  },
+  {
+   "id": "pip",
+   "label": "pip-fw (Standard, static)"
+  },
+  {
+   "id": "fw",
+   "label": "fw-app1-hub (AZFW_VNet / Standard)"
+  },
+  {
+   "id": "out",
+   "label": "firewall_private_ip output"
+  }
+ ],
+ "edges": [
+  {
+   "id": "vnet-fw",
+   "from": "vnet",
+   "to": "fw",
+   "label": "subnet_id"
+  },
+  {
+   "id": "pip-fw",
+   "from": "pip",
+   "to": "fw",
+   "label": "public_ip_address_id"
+  },
+  {
+   "id": "fw-out",
+   "from": "fw",
+   "to": "out",
+   "label": "private IP assigned"
+  }
+ ]
+}

@@ -1,0 +1,61 @@
+{
+ "episode": "93-registry-module",
+ "scenes": [
+  {
+   "id": "S001",
+   "narration": "Every module so far lived in this repository's modules folder. Lab ninety-three goes outside: one module block pulls a whole virtual network from the public Terraform Registry \u2014 pin a version, run init, and someone else's maintained module becomes your infrastructure."
+  },
+  {
+   "id": "S002",
+   "narration": "Here's what you'll learn in this lesson. One: A registry source is an address, not a path. Two: version pins the exact release. Three: init downloads the module. Four: The module's docs are the contract."
+  },
+  {
+   "id": "S003",
+   "narration": "Labs seventy-three through seventy-eight pointed source at modules-slash-vnet, modules-slash-vm-stack \u2014 folders you could open and read. The Registry is the same call with a source you trust instead of a path you own: the author maintains the code, Terraform downloads it at init, and your only commitment is the version you pin. The composable-primitives principle doesn't change \u2014 you just stopped writing the primitive yourself."
+  },
+  {
+   "id": "S004",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 93-registry-module under Section four, Modules and networking, and the files you'll see on screen are exactly the ones you'll open if you follow along."
+  },
+  {
+   "id": "S005",
+   "narration": "The root config holds one module block \u2014 the same shape as every local module call this section. But source is a registry address \u2014 namespace slash name slash provider \u2014 with version 5.2.0 pinned, and init downloads the code from registry.terraform.io. Apply builds what the module declares: a virtual network inside the resource group you named \u2014 and note the name, acctvnet, is the module's own default, because this lab doesn't pass vnet_name. And two subnets \u2014 the use_for_each input tells the module to build them with for_each, one per name and prefix, with the ids flowing back through its outputs."
+  },
+  {
+   "id": "S006",
+   "narration": "The module block looks exactly like a local call \u2014 only source is different: no path, no https URL, just namespace slash name slash provider. Version pins the exact release \u2014 five dot two dot zero. Without it, the next init grabs whatever the author published last, and a major upgrade can break your plan overnight. The inputs are the module's documented variables: the resource group it builds inside, the address space, two paired lists for the subnets \u2014 and use_for_each, this module's switch for building subnets with for_each instead of count. Tags pass straight through, like any module input."
+  },
+  {
+   "id": "S007",
+   "narration": "Back in the root, the outputs read the module's results \u2014 and the comment is the lesson: the module's subnet output is named vnet_subnets, not subnet_ids. Registry modules name their outputs whatever the author chose. So the root wraps them in its own outputs \u2014 vnet_id straight through, and subnet_ids aliasing the module's vnet_subnets list."
+  },
+  {
+   "id": "S008",
+   "narration": "The root still pins its own provider \u2014 azurerm tilde three seventy \u2014 because a registry module needs the provider declared and configured in the calling config too. And the provider block lives here as always \u2014 the module inherits this configuration when it builds your resources."
+  },
+  {
+   "id": "S009",
+   "narration": "Here's the illustrative terraform init output \u2014 the shape you'll see when you run it yourself. The line to notice is Downloading registry.terraform.io/Azure/network/azurerm."
+  },
+  {
+   "id": "S010",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 3 to add."
+  },
+  {
+   "id": "S011",
+   "narration": "Here are the pitfalls in this lab. One: Pointing source at a path or URL a ./ or ../ path stays local, and an https URL is a different source kind entirely \u2014 the registry shorthand is namespace slash name slash provider, nothing else. Two: Leaving version off without a pin the next init may pull a new major release whose inputs changed \u2014 your plan breaks with no change of yours. Three: Guessing input and output names use_for_each, vnet_subnets, resource_group_location \u2014 the author's names, not yours. The Registry page's inputs and outputs tabs are the contract."
+  },
+  {
+   "id": "S012",
+   "narration": "Quick recap \u2014 One: source = namespace/name/provider addresses a registry module. Two: version pins the release; init downloads the code. Three: Inputs and outputs are the module's documented names. Four: module.network.vnet_subnets came back as the root's subnet_ids. Five: Registry modules are composable primitives someone else maintains."
+  },
+  {
+   "id": "S013",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure."
+  },
+  {
+   "id": "S014",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below"
+  }
+ ]
+}

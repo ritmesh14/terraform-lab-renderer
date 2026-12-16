@@ -1,0 +1,9 @@
+{
+ "mode": "illustrative",
+ "command": "terraform plan",
+ "output_file": "89-firewall-deploy-plan.txt",
+ "highlight": [
+  "azurerm_firewall",
+  "Plan: 5 to add"
+ ]
+}

@@ -1,0 +1,19 @@
+Terraform used the selected providers to generate the following execution
+plan.
+
+  # azurerm_traffic_manager_profile.this will be created
+  + resource "azurerm_traffic_manager_profile" "this" {
+      + traffic_routing_method = "Priority"
+    }
+
+  # azurerm_traffic_manager_azure_endpoint.eastus will be created
+  + resource "azurerm_traffic_manager_azure_endpoint" "eastus" {
+      + priority = 1
+    }
+
+  # azurerm_traffic_manager_azure_endpoint.westus2 will be created
+  + resource "azurerm_traffic_manager_azure_endpoint" "westus2" {
+      + priority = 2
+    }
+
+Plan: 9 to add, 0 to change, 0 to destroy.

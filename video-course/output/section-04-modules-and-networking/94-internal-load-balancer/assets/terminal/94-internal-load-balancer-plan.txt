@@ -1,0 +1,16 @@
+Terraform used the selected providers to generate the following execution
+plan.
+
+  # azurerm_lb.this will be created
+  + resource "azurerm_lb" "this" {
+      + name = "lb-internal"
+      + sku  = "Standard"
+    }
+
+  # azurerm_lb_probe.http will be created
+  # azurerm_lb_rule.http will be created
+  # azurerm_lb_backend_address_pool.web will be created
+  # azurerm_linux_virtual_machine.backend[0] will be created
+  # azurerm_linux_virtual_machine.backend[1] will be created
+
+Plan: 15 to add, 0 to change, 0 to destroy.

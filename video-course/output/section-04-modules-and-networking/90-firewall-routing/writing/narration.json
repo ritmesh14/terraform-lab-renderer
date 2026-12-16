@@ -1,0 +1,57 @@
+{
+ "episode": "90-firewall-routing",
+ "scenes": [
+  {
+   "id": "S001",
+   "narration": "A firewall nobody routes to inspects nothing. Lab ninety is the smallest lab in the series \u2014 two resources \u2014 and the keystone: a user-defined route that sends every destination, 0.0.0.0/0, to the firewall's private IP as its next hop."
+  },
+  {
+   "id": "S002",
+   "narration": "Here's what you'll learn in this lesson. One: Route tables override Azure's defaults. Two: 0.0.0.0/0 means every destination. Three: VirtualAppliance is the next hop type. Four: Association is what activates it."
+  },
+  {
+   "id": "S003",
+   "narration": "The last episode ended with a deployed firewall and one valuable output: its private IP. This lab receives that IP as a variable \u2014 the handoff working exactly as designed \u2014 and writes the route that makes outbound traffic pass through the firewall at all. Deploy, then route, then rule: this is step two."
+  },
+  {
+   "id": "S004",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 90-firewall-routing under Section four, Modules and networking, and the files you'll see on screen are exactly the ones you'll open if you follow along."
+  },
+  {
+   "id": "S005",
+   "narration": "The workload subnet's outbound traffic \u2014 before this lab it flows straight to the internet on Azure's default system routes. The route table: rt-fw. Associate it with a subnet by its id, and it takes over routing for everything leaving that subnet. Inside, one route: to-firewall, address prefix 0.0.0.0/0 \u2014 every destination there is. And the next hop is VirtualAppliance at the firewall's private IP \u2014 passed in as the variable. Once associated, outbound traffic goes through the firewall."
+  },
+  {
+   "id": "S006",
+   "narration": "The variable: firewall_private_ip, a plain string. The last episode's output becomes this episode's input \u2014 the handoff of the series, working exactly as designed. And one resource group, rg-fw-routing. That's the entire setup \u2014 the route table is the lab."
+  },
+  {
+   "id": "S007",
+   "narration": "The route table itself: rt-fw. A UDR \u2014 a user-defined route \u2014 is custom routing that overrides Azure's default system routes for every subnet it's associated with. Inside, one route: to-firewall. Address prefix 0.0.0.0/0 \u2014 every destination \u2014 next hop type VirtualAppliance, and the next hop IP is the variable from the last episode. Azure Firewall is the appliance. The output hands back the route table's id. Associate it with the workload subnet \u2014 through an azurerm_subnet_route_table_association resource or in the portal \u2014 and every packet leaving that subnet follows the route."
+  },
+  {
+   "id": "S008",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 2 to add."
+  },
+  {
+   "id": "S009",
+   "narration": "Here's the illustrative terraform output route_table_id output \u2014 the shape you'll see when you run it yourself. The line to notice is routeTables/rt-fw."
+  },
+  {
+   "id": "S010",
+   "narration": "Here are the pitfalls in this lab. One: The route table that guards nothing a route table with no subnet association changes zero traffic \u2014 creating it is only half the job. Two: A next hop IP that isn't the firewall VirtualAppliance means forward to this address \u2014 a typo in the variable value silently ships traffic to a dead address. Three: VirtualAppliance without an IP the VirtualAppliance hop type requires next_hop_in_ip_address \u2014 omit it and the plan fails validation. Four: Overriding more than you meant 0.0.0.0/0 catches every destination \u2014 scope your routes as wide as you need, and no wider."
+  },
+  {
+   "id": "S011",
+   "narration": "Quick recap \u2014 One: A route table is user-defined routing \u2014 it overrides Azure's system routes. Two: The default route 0.0.0.0/0 sends every destination to the firewall. Three: next_hop_type VirtualAppliance plus next_hop_in_ip_address aim it. Four: The firewall's private IP arrives as a variable. Five: Association to a subnet is what turns the table on."
+  },
+  {
+   "id": "S012",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure."
+  },
+  {
+   "id": "S013",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below"
+  }
+ ]
+}

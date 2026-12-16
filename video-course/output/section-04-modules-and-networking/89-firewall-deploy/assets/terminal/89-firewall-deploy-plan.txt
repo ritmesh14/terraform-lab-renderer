@@ -1,0 +1,15 @@
+Terraform used the selected providers to generate the following execution
+plan.
+
+  # azurerm_resource_group.this will be created
+  # azurerm_virtual_network.hub will be created
+  # azurerm_subnet.firewall will be created
+  # azurerm_public_ip.fw will be created
+  # azurerm_firewall.this will be created
+  + resource "azurerm_firewall" "this" {
+      + name      = "fw-app1-hub"
+      + sku_name  = "AZFW_VNet"
+      + sku_tier  = "Standard"
+    }
+
+Plan: 5 to add, 0 to change, 0 to destroy.

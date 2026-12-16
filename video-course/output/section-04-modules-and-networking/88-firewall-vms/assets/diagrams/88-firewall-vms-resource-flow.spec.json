@@ -1,0 +1,52 @@
+{
+ "layers": [
+  [
+   "hub"
+  ],
+  [
+   "fsub",
+   "wsub"
+  ],
+  [
+   "vm"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "hub",
+   "label": "rg-fw + vnet-hub-fw (10.28.0.0/16)"
+  },
+  {
+   "id": "fsub",
+   "label": "AzureFirewallSubnet (10.28.0.0/26 \u2014 reserved)"
+  },
+  {
+   "id": "wsub",
+   "label": "snet-workload (10.28.1.0/24)"
+  },
+  {
+   "id": "vm",
+   "label": "vm-fw-workload (private IP only)"
+  }
+ ],
+ "edges": [
+  {
+   "id": "hub-fsub",
+   "from": "hub",
+   "to": "fsub",
+   "label": "contains (reserved)"
+  },
+  {
+   "id": "hub-wsub",
+   "from": "hub",
+   "to": "wsub",
+   "label": "contains"
+  },
+  {
+   "id": "wsub-vm",
+   "from": "wsub",
+   "to": "vm",
+   "label": "nic-fw-vm"
+  }
+ ]
+}

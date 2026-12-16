@@ -1,0 +1,9 @@
+{
+ "mode": "illustrative",
+ "command": "terraform plan",
+ "output_file": "93-registry-module-plan.txt",
+ "highlight": [
+  "module.network.azurerm_subnet",
+  "Plan: 3 to add"
+ ]
+}

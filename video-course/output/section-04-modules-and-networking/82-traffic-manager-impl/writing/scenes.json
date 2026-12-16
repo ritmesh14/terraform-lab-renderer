@@ -1,0 +1,230 @@
+{
+ "episode": "82-traffic-manager-impl",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "Same two-app shape as the last lab \u2014 but now ALL traffic goes to one region, and the other waits. Lab eighty-two is failover with the Priority routing method.",
+   "audio": "audio/S001.mp3",
+   "title": "Priority Routing: Active-Passive",
+   "lesson_label": "Section 4 \u00b7 Modules and networking"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: Priority routing sends everything to number one. Two: Failover is automatic. Three: Priority is order, not weight. Four: The shape repeats deliberately.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "endpoints carry priority values; the lowest healthy one wins",
+    "the monitor decides health \u2014 the moment priority one fails, two takes over",
+    "these numbers choose a sequence, not a traffic split",
+    "same resources as Performance routing \u2014 only the method and priorities differ"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "Lab eighty-one used Performance routing to spread users across regions. Priority routing answers a different question: what happens when a region DIES? One endpoint takes everything; the other is a standing spare. This is the active-passive pattern \u2014 and the beauty is that the Terraform diff from the last lab is about three lines.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 82-traffic-manager-impl under Section four, Modules and networking, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-04-modules-and-networking\n          \u2514\u2500\u2500 82-traffic-manager-impl\n              \u251c\u2500\u2500 main.tf\n              \u251c\u2500\u2500 terraform.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-04-modules-and-networking/82-traffic-manager-impl"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "One DNS name again \u2014 the user never knows which region answers. The profile routes by Priority now \u2014 and watches every endpoint's health. Priority one in eastus takes all traffic while it's healthy. Priority two in westus2 gets nothing \u2014 until the monitor catches the primary failing. Then it owns everything, with no code change.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/82-traffic-manager-impl-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "One DNS name again \u2014 the user never knows which region answers.",
+     "nodes": [
+      "dns"
+     ],
+     "edges": []
+    },
+    {
+     "narration": "The profile routes by Priority now \u2014 and watches every endpoint's health.",
+     "nodes": [
+      "tm"
+     ],
+     "edges": [
+      "dns-tm"
+     ]
+    },
+    {
+     "narration": "Priority one in eastus takes all traffic while it's healthy.",
+     "nodes": [
+      "pri"
+     ],
+     "edges": [
+      "tm-pri"
+     ]
+    },
+    {
+     "narration": "Priority two in westus2 gets nothing \u2014 until the monitor catches the primary failing. Then it owns everything, with no code change.",
+     "nodes": [
+      "sec"
+     ],
+     "edges": [
+      "tm-sec"
+     ]
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3",
+    "audio/S005.step4.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "The one-line difference from the last lab: traffic_routing_method Priority \u2014 plus the same DNS and monitor shape.",
+   "audio": "audio/S006.mp3",
+   "source_file": "main.tf",
+   "start_line": 48,
+   "end_line": 64,
+   "highlight_lines": [
+    49,
+    52,
+    54,
+    55,
+    58
+   ],
+   "asset": "assets/code/82-traffic-manager-impl-profile.png",
+   "steps": [
+    {
+     "narration": "The one-line difference from the last lab: traffic_routing_method Priority \u2014 plus the same DNS and monitor shape.",
+     "active_lines": [
+      49,
+      52,
+      54,
+      55,
+      58
+     ],
+     "active_tokens": [
+      "azurerm_traffic_manager_profile",
+      "Priority",
+      "dns_config",
+      "relative_name",
+      "monitor_config"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "The primary: priority one. Every request lands here while the monitor says it's healthy. The standby: priority two. Same resource, same profile \u2014 different number, different fate. The DNS name always resolves to whoever currently owns traffic.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 66,
+   "end_line": 83,
+   "highlight_lines": [
+    68,
+    70,
+    71,
+    72
+   ],
+   "asset": "assets/code/82-traffic-manager-impl-endpoints.png",
+   "steps": [
+    {
+     "narration": "The primary: priority one. Every request lands here while the monitor says it's healthy.",
+     "active_lines": [
+      68,
+      70,
+      71,
+      72
+     ],
+     "active_tokens": [
+      "azurerm_traffic_manager_azure_endpoint",
+      "profile_id",
+      "priority"
+     ]
+    },
+    {
+     "narration": "The standby: priority two. Same resource, same profile \u2014 different number, different fate.",
+     "active_lines": [
+      75,
+      78,
+      79
+     ],
+     "active_tokens": [
+      "priority",
+      "target_resource_id"
+     ]
+    },
+    {
+     "narration": "The DNS name always resolves to whoever currently owns traffic.",
+     "active_lines": [
+      83
+     ],
+     "active_tokens": [
+      "fqdn"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 9 to add.",
+   "audio": "audio/S008.mp3",
+   "asset": "assets/terminal/82-traffic-manager-impl-plan.svg"
+  },
+  {
+   "id": "S009",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: Duplicate priorities two endpoints with the same priority is an undefined winner \u2014 Azure picks arbitrarily and your failover is luck. Two: Confusing priority with weight priority chooses a failover ORDER; weighted routing splits traffic by numbers. Different methods, different meanings. Three: A health check that lies the monitor hits GET slash \u2014 an app that's up but erroring on the root path still looks healthy until it stops answering.",
+   "audio": "audio/S009.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "Priorities must be unique across the profile",
+    "Priority = sequence. Weight = share.",
+    "The monitor only sees what the probe path shows"
+   ]
+  },
+  {
+   "id": "S010",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: Priority routing sends all traffic to priority one. Two: The standby takes over automatically on health failure. Three: Only the routing method and endpoint priorities differ from Performance routing. Four: The monitor's GET decides who's healthy. Five: The same DNS name serves whoever currently owns traffic.",
+   "audio": "audio/S010.mp3",
+   "numbered": true,
+   "points": [
+    "Priority routing sends all traffic to priority one",
+    "The standby takes over automatically on health failure",
+    "Only the routing method and endpoint priorities differ from Performance routing",
+    "The monitor's GET decides who's healthy",
+    "The same DNS name serves whoever currently owns traffic"
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S011.mp3"
+  },
+  {
+   "id": "S012",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S012.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-04-modules-and-networking/82-traffic-manager-impl"
+  }
+ ]
+}

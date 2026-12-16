@@ -1,0 +1,9 @@
+{
+ "mode": "illustrative",
+ "command": "terraform plan",
+ "output_file": "85-vnet-peering-impl-plan.txt",
+ "highlight": [
+  "azurerm_virtual_network_peering",
+  "Plan: 5 to add"
+ ]
+}

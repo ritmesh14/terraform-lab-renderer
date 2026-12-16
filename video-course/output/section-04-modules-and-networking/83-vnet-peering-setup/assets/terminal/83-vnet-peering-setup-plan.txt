@@ -1,0 +1,28 @@
+Terraform used the selected providers to generate the following execution
+plan.
+
+  # azurerm_resource_group.hub will be created
+  # azurerm_resource_group.spoke will be created
+
+  # azurerm_virtual_network.hub will be created
+  + resource "azurerm_virtual_network" "hub" {
+      + address_space = [
+          "10.20.0.0/16",
+        ]
+      + location      = "eastus"
+      + name          = "vnet-hub"
+    }
+
+  # azurerm_virtual_network.spoke will be created
+  + resource "azurerm_virtual_network" "spoke" {
+      + address_space = [
+          "10.21.0.0/16",
+        ]
+      + location      = "westus2"
+      + name          = "vnet-spoke"
+    }
+
+  # azurerm_subnet.hub will be created
+  # azurerm_subnet.spoke will be created
+
+Plan: 6 to add, 0 to change, 0 to destroy.

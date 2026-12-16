@@ -1,0 +1,334 @@
+{
+ "episode": "86-app-gateway-vms",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "Before a Layer 7 gateway can balance traffic, it needs backends to balance to. Lab eighty-six builds the pool side: two nginx VMs with hostname-stamped pages, plus one deliberately empty subnet reserved for the gateway itself.",
+   "audio": "audio/S001.mp3",
+   "title": "The Backends Behind the Gateway",
+   "lesson_label": "Section 4 \u00b7 Modules and networking"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: The gateway owns an empty subnet. Two: Two subnets, two jobs. Three: Backends are private-only. Four: Outputs are the contract.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "snet-appgw exists for lab 87's gateway \u2014 nothing else may share it",
+    "10.26.1.0/24 for the gateway, 10.26.2.0/24 for the backends",
+    "no public IPs \u2014 the gateway is their only front door",
+    "backend_ips, backend_ids and appgw_subnet_id are exactly what lab 87 consumes"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "That closes the peering arc. The last topic of the section is Layer 7 \u2014 the Application Gateway, a load balancer that speaks HTTP. Lab seventy-nine's Standard Load Balancer saw ports; an Application Gateway sees paths, cookies and hosts. But first it needs something to balance. This lab builds the food: one VNet with a reserved empty subnet for the gateway, and two counted nginx backends whose pages stamp their own hostname \u2014 so when lab eighty-seven balances requests, you can SEE which backend answered.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 86-app-gateway-vms under Section four, Modules and networking, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-04-modules-and-networking\n          \u2514\u2500\u2500 86-app-gateway-vms\n              \u251c\u2500\u2500 main.tf\n              \u251c\u2500\u2500 terraform.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-04-modules-and-networking/86-app-gateway-vms"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "One resource group in eastus, and one VNet that holds the whole lab. vnet-appgw on 10.26.0.0/16 \u2014 a single address space for the gateway and its backends. Two subnets with two different jobs: snet-appgw sits empty \u2014 reserved, because a gateway must own its subnet alone \u2014 and snet-backends is where the workloads live. Two counted NICs and two nginx VMs in the backends subnet, private IPs only \u2014 each serving a page stamped with its own hostname, and their addresses flow out as outputs for lab eighty-seven.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/86-app-gateway-vms-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "One resource group in eastus, and one VNet that holds the whole lab.",
+     "nodes": [
+      "root"
+     ],
+     "edges": []
+    },
+    {
+     "narration": "vnet-appgw on 10.26.0.0/16 \u2014 a single address space for the gateway and its backends.",
+     "nodes": [
+      "vnet"
+     ],
+     "edges": [
+      "root-vnet"
+     ]
+    },
+    {
+     "narration": "Two subnets with two different jobs: snet-appgw sits empty \u2014 reserved, because a gateway must own its subnet alone \u2014 and snet-backends is where the workloads live.",
+     "nodes": [
+      "agw",
+      "be"
+     ],
+     "edges": [
+      "vnet-agw",
+      "vnet-be"
+     ]
+    },
+    {
+     "narration": "Two counted NICs and two nginx VMs in the backends subnet, private IPs only \u2014 each serving a page stamped with its own hostname, and their addresses flow out as outputs for lab eighty-seven.",
+     "nodes": [
+      "vms"
+     ],
+     "edges": [
+      "be-vms"
+     ]
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3",
+    "audio/S005.step4.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "The SSH key variable, sensitive as always \u2014 kept out of CLI output. A locals block holds the cloud-init: install nginx, enable it, and overwrite the index page with the VM's own hostname \u2014 the banner that makes each backend identifiable. The resource group everything lands in: rg-appgw, eastus.",
+   "audio": "audio/S006.mp3",
+   "source_file": "main.tf",
+   "start_line": 6,
+   "end_line": 27,
+   "highlight_lines": [
+    7,
+    8,
+    9
+   ],
+   "asset": "assets/code/86-app-gateway-vms-cloud-init-rg.png",
+   "steps": [
+    {
+     "narration": "The SSH key variable, sensitive as always \u2014 kept out of CLI output.",
+     "active_lines": [
+      7,
+      8,
+      9
+     ],
+     "active_tokens": [
+      "variable \"admin_ssh_key\"",
+      "sensitive"
+     ]
+    },
+    {
+     "narration": "A locals block holds the cloud-init: install nginx, enable it, and overwrite the index page with the VM's own hostname \u2014 the banner that makes each backend identifiable.",
+     "active_lines": [
+      13,
+      14,
+      17,
+      18,
+      20,
+      21
+     ],
+     "active_tokens": [
+      "cloud_init",
+      "nginx",
+      "runcmd",
+      "hostname"
+     ]
+    },
+    {
+     "narration": "The resource group everything lands in: rg-appgw, eastus.",
+     "active_lines": [
+      24,
+      25,
+      26
+     ],
+     "active_tokens": [
+      "rg-appgw"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "The VNet \u2014 10.26.0.0/16, one space for gateway and backends alike. The first subnet is the special one: snet-appgw, dedicated to the Application Gateway \u2014 nothing else can share it, and lab eighty-seven deploys the gateway right here. The second subnet, snet-backends \u2014 the lane the gateway will proxy requests into.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 29,
+   "end_line": 52,
+   "highlight_lines": [
+    30,
+    31,
+    34
+   ],
+   "asset": "assets/code/86-app-gateway-vms-vnet-subnets.png",
+   "steps": [
+    {
+     "narration": "The VNet \u2014 10.26.0.0/16, one space for gateway and backends alike.",
+     "active_lines": [
+      30,
+      31,
+      34
+     ],
+     "active_tokens": [
+      "vnet-appgw",
+      "10.26.0.0/16"
+     ]
+    },
+    {
+     "narration": "The first subnet is the special one: snet-appgw, dedicated to the Application Gateway \u2014 nothing else can share it, and lab eighty-seven deploys the gateway right here.",
+     "active_lines": [
+      37,
+      38,
+      40,
+      43
+     ],
+     "active_tokens": [
+      "snet-appgw",
+      "lab 87",
+      "10.26.1.0/24"
+     ]
+    },
+    {
+     "narration": "The second subnet, snet-backends \u2014 the lane the gateway will proxy requests into.",
+     "active_lines": [
+      46,
+      47,
+      48,
+      51
+     ],
+     "active_tokens": [
+      "snet-backends",
+      "proxies",
+      "10.26.2.0/24"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "Two counted NICs \u2014 nic-appgw-be-zero and -one \u2014 private IPs only, Dynamic allocation, wired into the backends subnet. Two counted VMs on those NICs \u2014 and custom_data base64-encodes the cloud-init at the call site, exactly the contract you met in lab seventy-eight. Ubuntu 22.04 LTS, SSH key from the root variable \u2014 the standard machine shape. And the outputs ARE the contract with lab eighty-seven: the NIC ids, the backend private IPs for the pool, the reserved appgw subnet id, and the VNet id.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 54,
+   "end_line": 98,
+   "highlight_lines": [
+    55,
+    56,
+    57,
+    62,
+    63
+   ],
+   "asset": "assets/code/86-app-gateway-vms-backends-outputs.png",
+   "steps": [
+    {
+     "narration": "Two counted NICs \u2014 nic-appgw-be-zero and -one \u2014 private IPs only, Dynamic allocation, wired into the backends subnet.",
+     "active_lines": [
+      55,
+      56,
+      57,
+      62,
+      63
+     ],
+     "active_tokens": [
+      "azurerm_network_interface",
+      "count",
+      "nic-appgw-be-${count.index}",
+      "private_ip_address_allocation"
+     ]
+    },
+    {
+     "narration": "Two counted VMs on those NICs \u2014 and custom_data base64-encodes the cloud-init at the call site, exactly the contract you met in lab seventy-eight.",
+     "active_lines": [
+      68,
+      69,
+      70,
+      75,
+      76
+     ],
+     "active_tokens": [
+      "vm-appgw-be-${count.index}",
+      "base64encode(local.cloud_init)"
+     ]
+    },
+    {
+     "narration": "Ubuntu 22.04 LTS, SSH key from the root variable \u2014 the standard machine shape.",
+     "active_lines": [
+      77,
+      79,
+      88
+     ],
+     "active_tokens": [
+      "admin_ssh_key",
+      "22_04-lts-gen2"
+     ]
+    },
+    {
+     "narration": "And the outputs ARE the contract with lab eighty-seven: the NIC ids, the backend private IPs for the pool, the reserved appgw subnet id, and the VNet id.",
+     "active_lines": [
+      93,
+      95,
+      96,
+      97,
+      98
+     ],
+     "active_tokens": [
+      "backend_ids",
+      "backend_ips",
+      "appgw_subnet_id",
+      "vnet_id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 8 to add.",
+   "audio": "audio/S009.mp3",
+   "asset": "assets/terminal/86-app-gateway-vms-plan.svg"
+  },
+  {
+   "id": "S010",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: Putting anything in the gateway's subnet the appgw subnet must stay empty \u2014 a NIC or VM sharing it makes gateway creation fail in lab eighty-seven. It sits unused here on purpose. Two: Reserving a subnet that's too small Application Gateway v2 wants a /26 or larger \u2014 a /28 looks fine until the gateway lands and creation fails. Three: Forgetting base64encode custom_data expects base64 \u2014 the call wraps local.cloud_init in base64encode, and raw YAML would be silently undecodable.",
+   "audio": "audio/S010.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "The gateway's subnet is reserved \u2014 keep it empty",
+    "Reserve at least a /26 for App Gateway v2",
+    "custom_data goes through base64encode, always"
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: One VNet, two subnets \u2014 one reserved for the gateway. Two: snet-appgw stays deliberately empty until lab eighty-seven. Three: Two counted NICs and VMs, private IPs only. Four: cloud-init installs nginx and stamps each page with its hostname. Five: Outputs backend_ids, backend_ips and appgw_subnet_id feed lab eighty-seven.",
+   "audio": "audio/S011.mp3",
+   "numbered": true,
+   "points": [
+    "One VNet, two subnets \u2014 one reserved for the gateway",
+    "snet-appgw stays deliberately empty until lab eighty-seven",
+    "Two counted NICs and VMs, private IPs only",
+    "cloud-init installs nginx and stamps each page with its hostname",
+    "Outputs backend_ids, backend_ips and appgw_subnet_id feed lab eighty-seven"
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S012.mp3"
+  },
+  {
+   "id": "S013",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S013.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-04-modules-and-networking/86-app-gateway-vms"
+  }
+ ]
+}

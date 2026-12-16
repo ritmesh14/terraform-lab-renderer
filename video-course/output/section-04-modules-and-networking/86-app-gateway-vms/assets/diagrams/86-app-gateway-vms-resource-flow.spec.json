@@ -1,0 +1,65 @@
+{
+ "layers": [
+  [
+   "root"
+  ],
+  [
+   "vnet"
+  ],
+  [
+   "agw",
+   "be"
+  ],
+  [
+   "vms"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "root",
+   "label": "root main.tf (rg-appgw, eastus)"
+  },
+  {
+   "id": "vnet",
+   "label": "vnet-appgw 10.26.0.0/16"
+  },
+  {
+   "id": "agw",
+   "label": "snet-appgw 10.26.1.0/24 \u2014 reserved, empty"
+  },
+  {
+   "id": "be",
+   "label": "snet-backends 10.26.2.0/24"
+  },
+  {
+   "id": "vms",
+   "label": "vm-appgw-be-0 + be-1 (nginx)"
+  }
+ ],
+ "edges": [
+  {
+   "id": "root-vnet",
+   "from": "root",
+   "to": "vnet",
+   "label": "creates"
+  },
+  {
+   "id": "vnet-agw",
+   "from": "vnet",
+   "to": "agw",
+   "label": "gateway's future home"
+  },
+  {
+   "id": "vnet-be",
+   "from": "vnet",
+   "to": "be",
+   "label": "backend lane"
+  },
+  {
+   "id": "be-vms",
+   "from": "be",
+   "to": "vms",
+   "label": "2 counted NICs + VMs"
+  }
+ ]
+}

@@ -1,0 +1,67 @@
+{
+ "layers": [
+  [
+   "client"
+  ],
+  [
+   "pip"
+  ],
+  [
+   "fw"
+  ],
+  [
+   "rule"
+  ],
+  [
+   "vm"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "client",
+   "label": "SSH client (port 22)"
+  },
+  {
+   "id": "pip",
+   "label": "pip-fw-nat (the address you SSH to)"
+  },
+  {
+   "id": "fw",
+   "label": "fw-app1-nat"
+  },
+  {
+   "id": "rule",
+   "label": "nat-ssh collection (Dnat, priority 100)"
+  },
+  {
+   "id": "vm",
+   "label": "workload VM (private IP, via variable)"
+  }
+ ],
+ "edges": [
+  {
+   "id": "client-pip",
+   "from": "client",
+   "to": "pip",
+   "label": "port 22"
+  },
+  {
+   "id": "pip-fw",
+   "from": "pip",
+   "to": "fw",
+   "label": "fronts"
+  },
+  {
+   "id": "fw-rule",
+   "from": "fw",
+   "to": "rule",
+   "label": "nat_rule_collection"
+  },
+  {
+   "id": "rule-vm",
+   "from": "rule",
+   "to": "vm",
+   "label": "translated_address \u2192 22"
+  }
+ ]
+}

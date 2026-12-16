@@ -1,0 +1,84 @@
+{
+ "layers": [
+  [
+   "pip"
+  ],
+  [
+   "lst"
+  ],
+  [
+   "rule"
+  ],
+  [
+   "pool",
+   "set"
+  ],
+  [
+   "be"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "pip",
+   "label": "pip-appgw (Standard, Static)"
+  },
+  {
+   "id": "lst",
+   "label": "http_listener (port 80)"
+  },
+  {
+   "id": "rule",
+   "label": "request_routing_rule (Basic, priority 1)"
+  },
+  {
+   "id": "pool",
+   "label": "be-pool (var.backend_ips)"
+  },
+  {
+   "id": "set",
+   "label": "http-settings (Http, port 80)"
+  },
+  {
+   "id": "be",
+   "label": "lab 86 backends (nginx)"
+  }
+ ],
+ "edges": [
+  {
+   "id": "pip-lst",
+   "from": "pip",
+   "to": "lst",
+   "label": "frontend fe"
+  },
+  {
+   "id": "lst-rule",
+   "from": "lst",
+   "to": "rule",
+   "label": "by name: listener"
+  },
+  {
+   "id": "rule-pool",
+   "from": "rule",
+   "to": "pool",
+   "label": "by name: be-pool"
+  },
+  {
+   "id": "rule-set",
+   "from": "rule",
+   "to": "set",
+   "label": "by name: http-settings"
+  },
+  {
+   "id": "pool-be",
+   "from": "pool",
+   "to": "be",
+   "label": "ip_addresses"
+  },
+  {
+   "id": "set-be",
+   "from": "set",
+   "to": "be",
+   "label": "proxies"
+  }
+ ]
+}

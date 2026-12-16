@@ -1,0 +1,9 @@
+{
+ "mode": "illustrative",
+ "command": "terraform plan",
+ "output_file": "88-firewall-vms-plan.txt",
+ "highlight": [
+  "AzureFirewallSubnet",
+  "Plan: 6 to add"
+ ]
+}

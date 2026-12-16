@@ -1,0 +1,241 @@
+{
+ "episode": "90-firewall-routing",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "A firewall nobody routes to inspects nothing. Lab ninety is the smallest lab in the series \u2014 two resources \u2014 and the keystone: a user-defined route that sends every destination, 0.0.0.0/0, to the firewall's private IP as its next hop.",
+   "audio": "audio/S001.mp3",
+   "title": "User-Defined Routes: Aiming at the Firewall",
+   "lesson_label": "Section 4 \u00b7 Modules and networking"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: Route tables override Azure's defaults. Two: 0.0.0.0/0 means every destination. Three: VirtualAppliance is the next hop type. Four: Association is what activates it.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "a UDR replaces the system routes for every subnet it's associated with",
+    "the default route, rewritten to lead to the firewall",
+    "paired with next_hop_in_ip_address \u2014 the firewall's private IP, received as a variable",
+    "the route table changes no traffic until a subnet is associated with it"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "The last episode ended with a deployed firewall and one valuable output: its private IP. This lab receives that IP as a variable \u2014 the handoff working exactly as designed \u2014 and writes the route that makes outbound traffic pass through the firewall at all. Deploy, then route, then rule: this is step two.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 90-firewall-routing under Section four, Modules and networking, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-04-modules-and-networking\n          \u2514\u2500\u2500 90-firewall-routing\n              \u251c\u2500\u2500 main.tf\n              \u251c\u2500\u2500 variables.tf\n              \u251c\u2500\u2500 terraform.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-04-modules-and-networking/90-firewall-routing"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "The workload subnet's outbound traffic \u2014 before this lab it flows straight to the internet on Azure's default system routes. The route table: rt-fw. Associate it with a subnet by its id, and it takes over routing for everything leaving that subnet. Inside, one route: to-firewall, address prefix 0.0.0.0/0 \u2014 every destination there is. And the next hop is VirtualAppliance at the firewall's private IP \u2014 passed in as the variable. Once associated, outbound traffic goes through the firewall.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/90-firewall-routing-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "The workload subnet's outbound traffic \u2014 before this lab it flows straight to the internet on Azure's default system routes.",
+     "nodes": [
+      "sub"
+     ],
+     "edges": []
+    },
+    {
+     "narration": "The route table: rt-fw. Associate it with a subnet by its id, and it takes over routing for everything leaving that subnet.",
+     "nodes": [
+      "rt"
+     ],
+     "edges": [
+      "sub-rt"
+     ]
+    },
+    {
+     "narration": "Inside, one route: to-firewall, address prefix 0.0.0.0/0 \u2014 every destination there is.",
+     "nodes": [
+      "route"
+     ],
+     "edges": [
+      "rt-route"
+     ]
+    },
+    {
+     "narration": "And the next hop is VirtualAppliance at the firewall's private IP \u2014 passed in as the variable. Once associated, outbound traffic goes through the firewall.",
+     "nodes": [
+      "hop"
+     ],
+     "edges": [
+      "route-hop"
+     ]
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3",
+    "audio/S005.step4.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "The variable: firewall_private_ip, a plain string. The last episode's output becomes this episode's input \u2014 the handoff of the series, working exactly as designed. And one resource group, rg-fw-routing. That's the entire setup \u2014 the route table is the lab.",
+   "audio": "audio/S006.mp3",
+   "source_file": "main.tf",
+   "start_line": 7,
+   "end_line": 13,
+   "highlight_lines": [
+    7
+   ],
+   "asset": "assets/code/90-firewall-routing-handoff.png",
+   "steps": [
+    {
+     "narration": "The variable: firewall_private_ip, a plain string. The last episode's output becomes this episode's input \u2014 the handoff of the series, working exactly as designed.",
+     "active_lines": [
+      7
+     ],
+     "active_tokens": [
+      "variable \"firewall_private_ip\"",
+      "string"
+     ]
+    },
+    {
+     "narration": "And one resource group, rg-fw-routing. That's the entire setup \u2014 the route table is the lab.",
+     "active_lines": [
+      10,
+      11
+     ],
+     "active_tokens": [
+      "azurerm_resource_group",
+      "rg-fw-routing"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "The route table itself: rt-fw. A UDR \u2014 a user-defined route \u2014 is custom routing that overrides Azure's default system routes for every subnet it's associated with. Inside, one route: to-firewall. Address prefix 0.0.0.0/0 \u2014 every destination \u2014 next hop type VirtualAppliance, and the next hop IP is the variable from the last episode. Azure Firewall is the appliance. The output hands back the route table's id. Associate it with the workload subnet \u2014 through an azurerm_subnet_route_table_association resource or in the portal \u2014 and every packet leaving that subnet follows the route.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 15,
+   "end_line": 34,
+   "highlight_lines": [
+    17,
+    18
+   ],
+   "asset": "assets/code/90-firewall-routing-route-table.png",
+   "steps": [
+    {
+     "narration": "The route table itself: rt-fw. A UDR \u2014 a user-defined route \u2014 is custom routing that overrides Azure's default system routes for every subnet it's associated with.",
+     "active_lines": [
+      17,
+      18
+     ],
+     "active_tokens": [
+      "azurerm_route_table",
+      "rt-fw"
+     ]
+    },
+    {
+     "narration": "Inside, one route: to-firewall. Address prefix 0.0.0.0/0 \u2014 every destination \u2014 next hop type VirtualAppliance, and the next hop IP is the variable from the last episode. Azure Firewall is the appliance.",
+     "active_lines": [
+      24,
+      25,
+      26,
+      27,
+      28
+     ],
+     "active_tokens": [
+      "to-firewall",
+      "0.0.0.0/0",
+      "VirtualAppliance",
+      "next_hop_in_ip_address",
+      "var.firewall_private_ip"
+     ]
+    },
+    {
+     "narration": "The output hands back the route table's id. Associate it with the workload subnet \u2014 through an azurerm_subnet_route_table_association resource or in the portal \u2014 and every packet leaving that subnet follows the route.",
+     "active_lines": [
+      32,
+      33,
+      34
+     ],
+     "active_tokens": [
+      "azurerm_subnet_route_table_association",
+      "route_table_id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 2 to add.",
+   "audio": "audio/S008.mp3",
+   "asset": "assets/terminal/90-firewall-routing-plan.svg"
+  },
+  {
+   "id": "S009",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform output route_table_id output \u2014 the shape you'll see when you run it yourself. The line to notice is routeTables/rt-fw.",
+   "audio": "audio/S009.mp3",
+   "asset": "assets/terminal/90-firewall-routing-output.svg"
+  },
+  {
+   "id": "S010",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: The route table that guards nothing a route table with no subnet association changes zero traffic \u2014 creating it is only half the job. Two: A next hop IP that isn't the firewall VirtualAppliance means forward to this address \u2014 a typo in the variable value silently ships traffic to a dead address. Three: VirtualAppliance without an IP the VirtualAppliance hop type requires next_hop_in_ip_address \u2014 omit it and the plan fails validation. Four: Overriding more than you meant 0.0.0.0/0 catches every destination \u2014 scope your routes as wide as you need, and no wider.",
+   "audio": "audio/S010.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "Association is what activates the table",
+    "The next hop must be the firewall's private IP",
+    "VirtualAppliance always needs an IP",
+    "0.0.0.0/0 is every destination \u2014 associate deliberately"
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: A route table is user-defined routing \u2014 it overrides Azure's system routes. Two: The default route 0.0.0.0/0 sends every destination to the firewall. Three: next_hop_type VirtualAppliance plus next_hop_in_ip_address aim it. Four: The firewall's private IP arrives as a variable. Five: Association to a subnet is what turns the table on.",
+   "audio": "audio/S011.mp3",
+   "numbered": true,
+   "points": [
+    "A route table is user-defined routing \u2014 it overrides Azure's system routes",
+    "The default route 0.0.0.0/0 sends every destination to the firewall",
+    "next_hop_type VirtualAppliance plus next_hop_in_ip_address aim it",
+    "The firewall's private IP arrives as a variable",
+    "Association to a subnet is what turns the table on"
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S012.mp3"
+  },
+  {
+   "id": "S013",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S013.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-04-modules-and-networking/90-firewall-routing"
+  }
+ ]
+}

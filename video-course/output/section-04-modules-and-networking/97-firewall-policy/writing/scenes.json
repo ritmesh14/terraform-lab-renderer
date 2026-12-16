@@ -1,0 +1,429 @@
+{
+ "episode": "97-firewall-policy",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "Labs eighty-eight through ninety-two attached rules straight to the firewall resource. Lab ninety-seven moves every rule into a policy \u2014 a separate, versioned, reusable resource \u2014 and the firewall just points at it.",
+   "audio": "audio/S001.mp3",
+   "title": "Firewall Rules Move into a Policy",
+   "lesson_label": "Section 4 \u00b7 Modules and networking"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: Rules move into a policy resource. Two: A rule collection group holds them. Three: DNAT still translates inbound SSH. Four: Policies are reusable.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "azurerm_firewall_policy decouples rules from the firewall",
+    "one group carries NAT, network, and application collections",
+    "destination is the firewall's public IP; translated_address is the workload",
+    "many firewalls can reference one policy"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "The firewall arc of this section built the hub, the routes, the DNAT rule, the application rules \u2014 every rule written onto the firewall resource itself. The modern pattern flips ownership: the firewall holds no rules, a policy does, and the firewall references it with firewall_policy_id. That indirection is what makes policies shareable across firewalls and safe to evolve.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 97-firewall-policy under Section four, Modules and networking, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-04-modules-and-networking\n          \u2514\u2500\u2500 97-firewall-policy\n              \u251c\u2500\u2500 main.tf\n              \u251c\u2500\u2500 variables.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-04-modules-and-networking/97-firewall-policy"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "A client on the internet SSHes to the firewall's public IP on port twenty-two. The firewall holds no rules of its own \u2014 it references the policy and processes whatever the policy says. The policy's rule collection group, priority one hundred, carries three collections: NAT, network, and application \u2014 the DNAT rule turns that public twenty-two into a private address. The translated address lands in the workload subnet \u2014 the same DNAT pattern from the earlier firewall labs, now declared one resource away.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/97-firewall-policy-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "A client on the internet SSHes to the firewall's public IP on port twenty-two.",
+     "nodes": [
+      "ext"
+     ],
+     "edges": []
+    },
+    {
+     "narration": "The firewall holds no rules of its own \u2014 it references the policy and processes whatever the policy says.",
+     "nodes": [
+      "fw"
+     ],
+     "edges": [
+      "ext-fw"
+     ]
+    },
+    {
+     "narration": "The policy's rule collection group, priority one hundred, carries three collections: NAT, network, and application \u2014 the DNAT rule turns that public twenty-two into a private address.",
+     "nodes": [
+      "pol"
+     ],
+     "edges": [
+      "fw-pol"
+     ]
+    },
+    {
+     "narration": "The translated address lands in the workload subnet \u2014 the same DNAT pattern from the earlier firewall labs, now declared one resource away.",
+     "nodes": [
+      "wl"
+     ],
+     "edges": [
+      "pol-wl"
+     ]
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3",
+    "audio/S005.step4.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "The firewall's subnet must be named exactly AzureFirewallSubnet \u2014 Azure enforces the name, and it needs at least a slash twenty-six. The workload subnet is whose traffic the rules target \u2014 DNAT destination, egress source. And the public IP the NAT rule listens on.",
+   "audio": "audio/S006.mp3",
+   "source_file": "main.tf",
+   "start_line": 43,
+   "end_line": 66,
+   "highlight_lines": [
+    43,
+    45,
+    48
+   ],
+   "asset": "assets/code/97-firewall-policy-subnets.png",
+   "steps": [
+    {
+     "narration": "The firewall's subnet must be named exactly AzureFirewallSubnet \u2014 Azure enforces the name, and it needs at least a slash twenty-six.",
+     "active_lines": [
+      43,
+      45,
+      48
+     ],
+     "active_tokens": [
+      "AzureFirewallSubnet",
+      "172.26.0.0/26"
+     ]
+    },
+    {
+     "narration": "The workload subnet is whose traffic the rules target \u2014 DNAT destination, egress source.",
+     "active_lines": [
+      51,
+      53,
+      56
+     ],
+     "active_tokens": [
+      "snet-workload",
+      "172.26.0.64/26"
+     ]
+    },
+    {
+     "narration": "And the public IP the NAT rule listens on.",
+     "active_lines": [
+      60,
+      61,
+      65
+     ],
+     "active_tokens": [
+      "azurerm_public_ip",
+      "pip-fw-policy",
+      "Standard"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "The policy: a small standalone resource, Standard SKU, sitting in the resource group like any other. The rule collection group hangs off it \u2014 priority one hundred orders groups when a policy grows several.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 68,
+   "end_line": 79,
+   "highlight_lines": [
+    69,
+    70,
+    73,
+    74
+   ],
+   "asset": "assets/code/97-firewall-policy-policy.png",
+   "steps": [
+    {
+     "narration": "The policy: a small standalone resource, Standard SKU, sitting in the resource group like any other.",
+     "active_lines": [
+      69,
+      70,
+      73,
+      74
+     ],
+     "active_tokens": [
+      "azurerm_firewall_policy",
+      "fw-policy-app1",
+      "Standard"
+     ]
+    },
+    {
+     "narration": "The rule collection group hangs off it \u2014 priority one hundred orders groups when a policy grows several.",
+     "active_lines": [
+      76,
+      77,
+      78,
+      79
+     ],
+     "active_tokens": [
+      "azurerm_firewall_policy_rule_collection_group",
+      "rcg-app1",
+      "firewall_policy_id",
+      "priority"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "First collection: NAT. Action Dnat \u2014 inbound translation, not filtering. The rule listens on the firewall's public IP, any source, port twenty-two, and translates it to the workload's private IP \u2014 var.workload_private_ip, default 172.26.0.70 \u2014 same port.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 81,
+   "end_line": 94,
+   "highlight_lines": [
+    81,
+    82,
+    84
+   ],
+   "asset": "assets/code/97-firewall-policy-nat-rules.png",
+   "steps": [
+    {
+     "narration": "First collection: NAT. Action Dnat \u2014 inbound translation, not filtering.",
+     "active_lines": [
+      81,
+      82,
+      84
+     ],
+     "active_tokens": [
+      "nat_rule_collection",
+      "nat-ssh",
+      "Dnat"
+     ]
+    },
+    {
+     "narration": "The rule listens on the firewall's public IP, any source, port twenty-two,",
+     "active_lines": [
+      86,
+      89,
+      91,
+      92
+     ],
+     "active_tokens": [
+      "ssh-to-workload",
+      "azurerm_public_ip.fw.ip_address",
+      "translated_port",
+      "TCP"
+     ]
+    },
+    {
+     "narration": "and translates it to the workload's private IP \u2014 var.workload_private_ip, default 172.26.0.70 \u2014 same port.",
+     "active_lines": [
+      90
+     ],
+     "active_tokens": [
+      "translated_address",
+      "var.workload_private_ip"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "CODE",
+   "narration": "The network collection is layer-four filtering: the workload subnet may reach anything on UDP one twenty-three \u2014 NTP. The application collection works on FQDNs, with protocols as nested blocks this time \u2014 \u2014 and the destination FQDNs: ubuntu dot com for updates, github dot com. The workload can reach exactly these names and no others.",
+   "audio": "audio/S009.mp3",
+   "source_file": "main.tf",
+   "start_line": 96,
+   "end_line": 128,
+   "highlight_lines": [
+    97,
+    102,
+    104,
+    105
+   ],
+   "asset": "assets/code/97-firewall-policy-net-app-rules.png",
+   "steps": [
+    {
+     "narration": "The network collection is layer-four filtering: the workload subnet may reach anything on UDP one twenty-three \u2014 NTP.",
+     "active_lines": [
+      97,
+      102,
+      104,
+      105
+     ],
+     "active_tokens": [
+      "net-allow",
+      "172.26.0.64/26",
+      "\"123\"",
+      "UDP"
+     ]
+    },
+    {
+     "narration": "The application collection works on FQDNs, with protocols as nested blocks this time \u2014",
+     "active_lines": [
+      110,
+      116,
+      118,
+      119
+     ],
+     "active_tokens": [
+      "app-allow",
+      "allow-updates",
+      "protocols",
+      "Http"
+     ]
+    },
+    {
+     "narration": "\u2014 and the destination FQDNs: ubuntu dot com for updates, github dot com. The workload can reach exactly these names and no others.",
+     "active_lines": [
+      126
+     ],
+     "active_tokens": [
+      "destination_fqdns",
+      "*.ubuntu.com",
+      "github.com"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S010",
+   "type": "CODE",
+   "narration": "The firewall itself: AZFW_VNet SKU, Standard tier \u2014 and the line that makes this lab: firewall_policy_id. Every rule lives in the policy; the firewall resource has no rule blocks at all. Its IP configuration binds the required subnet and the public IP.",
+   "audio": "audio/S010.mp3",
+   "source_file": "main.tf",
+   "start_line": 131,
+   "end_line": 145,
+   "highlight_lines": [
+    132,
+    136,
+    137,
+    138
+   ],
+   "asset": "assets/code/97-firewall-policy-firewall.png",
+   "steps": [
+    {
+     "narration": "The firewall itself: AZFW_VNet SKU, Standard tier \u2014 and the line that makes this lab: firewall_policy_id. Every rule lives in the policy; the firewall resource has no rule blocks at all.",
+     "active_lines": [
+      132,
+      136,
+      137,
+      138
+     ],
+     "active_tokens": [
+      "azurerm_firewall",
+      "AZFW_VNet",
+      "sku_tier",
+      "firewall_policy_id"
+     ]
+    },
+    {
+     "narration": "Its IP configuration binds the required subnet and the public IP.",
+     "active_lines": [
+      140,
+      142,
+      143
+     ],
+     "active_tokens": [
+      "ip_configuration",
+      "subnet_id",
+      "public_ip_address_id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "CODE",
+   "narration": "The DNAT target is a variable with a default \u2014 the workload's private address, overridable without touching the policy.",
+   "audio": "audio/S011.mp3",
+   "source_file": "variables.tf",
+   "start_line": 1,
+   "end_line": 4,
+   "highlight_lines": [
+    1,
+    3
+   ],
+   "asset": "assets/code/97-firewall-policy-dnat-target.png",
+   "steps": [
+    {
+     "narration": "The DNAT target is a variable with a default \u2014 the workload's private address, overridable without touching the policy.",
+     "active_lines": [
+      1,
+      3
+     ],
+     "active_tokens": [
+      "variable \"workload_private_ip\"",
+      "default"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 8 to add.",
+   "audio": "audio/S012.mp3",
+   "asset": "assets/terminal/97-firewall-policy-plan.svg"
+  },
+  {
+   "id": "S013",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: Renaming the firewall subnet anything but AzureFirewallSubnet and the firewall refuses to deploy \u2014 the name is part of Azure's contract, not a convention. Two: Expecting rules on the firewall once a policy is attached, the rules live only in the policy \u2014 the firewall block here has no rule collections of its own. Three: Clashing collection priorities the group and every collection carry priorities \u2014 duplicated numbers make rule evaluation order ambiguous.",
+   "audio": "audio/S013.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "The subnet is always named AzureFirewallSubnet",
+    "Policy attached means rules live in the policy",
+    "Distinct priorities for the group and each collection"
+   ]
+  },
+  {
+   "id": "S014",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: Rules live in a firewall policy, not on the firewall. Two: A rule collection group holds NAT, network, and application collections. Three: DNAT translates public twenty-two to the workload's private address. Four: firewall_policy_id is the only link between firewall and policy. Five: One policy can serve many firewalls \u2014 rules are reusable.",
+   "audio": "audio/S014.mp3",
+   "numbered": true,
+   "points": [
+    "Rules live in a firewall policy, not on the firewall",
+    "A rule collection group holds NAT, network, and application collections",
+    "DNAT translates public twenty-two to the workload's private address",
+    "firewall_policy_id is the only link between firewall and policy",
+    "One policy can serve many firewalls \u2014 rules are reusable"
+   ]
+  },
+  {
+   "id": "S015",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S015.mp3"
+  },
+  {
+   "id": "S016",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S016.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-04-modules-and-networking/97-firewall-policy"
+  }
+ ]
+}

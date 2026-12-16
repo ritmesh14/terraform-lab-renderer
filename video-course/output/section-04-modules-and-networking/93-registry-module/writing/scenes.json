@@ -1,0 +1,291 @@
+{
+ "episode": "93-registry-module",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "Every module so far lived in this repository's modules folder. Lab ninety-three goes outside: one module block pulls a whole virtual network from the public Terraform Registry \u2014 pin a version, run init, and someone else's maintained module becomes your infrastructure.",
+   "audio": "audio/S001.mp3",
+   "title": "Calling a Module from the Registry",
+   "lesson_label": "Section 4 \u00b7 Modules and networking"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: A registry source is an address, not a path. Two: version pins the exact release. Three: init downloads the module. Four: The module's docs are the contract.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "namespace slash name slash provider \u2014 no dot-dot, no URL",
+    "5.2.0 every time, and the lock file records it",
+    "the registry copy lands in .terraform, just like local modules",
+    "input and output names are the author's choice \u2014 read them"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "Labs seventy-three through seventy-eight pointed source at modules-slash-vnet, modules-slash-vm-stack \u2014 folders you could open and read. The Registry is the same call with a source you trust instead of a path you own: the author maintains the code, Terraform downloads it at init, and your only commitment is the version you pin. The composable-primitives principle doesn't change \u2014 you just stopped writing the primitive yourself.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 93-registry-module under Section four, Modules and networking, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-04-modules-and-networking\n          \u2514\u2500\u2500 93-registry-module\n              \u251c\u2500\u2500 main.tf\n              \u251c\u2500\u2500 terraform.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-04-modules-and-networking/93-registry-module"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "The root config holds one module block \u2014 the same shape as every local module call this section. But source is a registry address \u2014 namespace slash name slash provider \u2014 with version 5.2.0 pinned, and init downloads the code from registry.terraform.io. Apply builds what the module declares: a virtual network inside the resource group you named \u2014 and note the name, acctvnet, is the module's own default, because this lab doesn't pass vnet_name. And two subnets \u2014 the use_for_each input tells the module to build them with for_each, one per name and prefix, with the ids flowing back through its outputs.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/93-registry-module-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "The root config holds one module block \u2014 the same shape as every local module call this section.",
+     "nodes": [
+      "root"
+     ],
+     "edges": []
+    },
+    {
+     "narration": "But source is a registry address \u2014 namespace slash name slash provider \u2014 with version 5.2.0 pinned, and init downloads the code from registry.terraform.io.",
+     "nodes": [
+      "reg"
+     ],
+     "edges": [
+      "root-reg"
+     ]
+    },
+    {
+     "narration": "Apply builds what the module declares: a virtual network inside the resource group you named \u2014 and note the name, acctvnet, is the module's own default, because this lab doesn't pass vnet_name.",
+     "nodes": [
+      "vnet"
+     ],
+     "edges": [
+      "reg-vnet"
+     ]
+    },
+    {
+     "narration": "And two subnets \u2014 the use_for_each input tells the module to build them with for_each, one per name and prefix, with the ids flowing back through its outputs.",
+     "nodes": [
+      "subs"
+     ],
+     "edges": [
+      "vnet-subs"
+     ]
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3",
+    "audio/S005.step4.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "The module block looks exactly like a local call \u2014 only source is different: no path, no https URL, just namespace slash name slash provider. Version pins the exact release \u2014 five dot two dot zero. Without it, the next init grabs whatever the author published last, and a major upgrade can break your plan overnight. The inputs are the module's documented variables: the resource group it builds inside, the address space, two paired lists for the subnets \u2014 and use_for_each, this module's switch for building subnets with for_each instead of count. Tags pass straight through, like any module input.",
+   "audio": "audio/S006.mp3",
+   "source_file": "main.tf",
+   "start_line": 13,
+   "end_line": 27,
+   "highlight_lines": [
+    13,
+    14
+   ],
+   "asset": "assets/code/93-registry-module-module-block.png",
+   "steps": [
+    {
+     "narration": "The module block looks exactly like a local call \u2014 only source is different: no path, no https URL, just namespace slash name slash provider.",
+     "active_lines": [
+      13,
+      14
+     ],
+     "active_tokens": [
+      "module \"network\"",
+      "Azure/network/azurerm"
+     ]
+    },
+    {
+     "narration": "Version pins the exact release \u2014 five dot two dot zero. Without it, the next init grabs whatever the author published last, and a major upgrade can break your plan overnight.",
+     "active_lines": [
+      15
+     ],
+     "active_tokens": [
+      "version"
+     ]
+    },
+    {
+     "narration": "The inputs are the module's documented variables: the resource group it builds inside, the address space, two paired lists for the subnets \u2014 and use_for_each, this module's switch for building subnets with for_each instead of count.",
+     "active_lines": [
+      17,
+      18,
+      19,
+      20,
+      21,
+      22
+     ],
+     "active_tokens": [
+      "use_for_each",
+      "resource_group_name",
+      "address_space",
+      "subnet_prefixes",
+      "subnet_names"
+     ]
+    },
+    {
+     "narration": "Tags pass straight through, like any module input.",
+     "active_lines": [
+      23,
+      24
+     ],
+     "active_tokens": [
+      "tags",
+      "managedby"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "Back in the root, the outputs read the module's results \u2014 and the comment is the lesson: the module's subnet output is named vnet_subnets, not subnet_ids. Registry modules name their outputs whatever the author chose. So the root wraps them in its own outputs \u2014 vnet_id straight through, and subnet_ids aliasing the module's vnet_subnets list.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 29,
+   "end_line": 32,
+   "highlight_lines": [
+    29,
+    30
+   ],
+   "asset": "assets/code/93-registry-module-outputs.png",
+   "steps": [
+    {
+     "narration": "Back in the root, the outputs read the module's results \u2014 and the comment is the lesson: the module's subnet output is named vnet_subnets, not subnet_ids. Registry modules name their outputs whatever the author chose.",
+     "active_lines": [
+      29,
+      30
+     ],
+     "active_tokens": [
+      "vnet_subnets"
+     ]
+    },
+    {
+     "narration": "So the root wraps them in its own outputs \u2014 vnet_id straight through, and subnet_ids aliasing the module's vnet_subnets list.",
+     "active_lines": [
+      31,
+      32
+     ],
+     "active_tokens": [
+      "module.network.vnet_id",
+      "module.network.vnet_subnets"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "The root still pins its own provider \u2014 azurerm tilde three seventy \u2014 because a registry module needs the provider declared and configured in the calling config too. And the provider block lives here as always \u2014 the module inherits this configuration when it builds your resources.",
+   "audio": "audio/S008.mp3",
+   "source_file": "terraform.tf",
+   "start_line": 1,
+   "end_line": 19,
+   "highlight_lines": [
+    5,
+    8,
+    9
+   ],
+   "asset": "assets/code/93-registry-module-provider.png",
+   "steps": [
+    {
+     "narration": "The root still pins its own provider \u2014 azurerm tilde three seventy \u2014 because a registry module needs the provider declared and configured in the calling config too.",
+     "active_lines": [
+      5,
+      8,
+      9
+     ],
+     "active_tokens": [
+      "required_version",
+      "hashicorp/azurerm",
+      "~> 3.70"
+     ]
+    },
+    {
+     "narration": "And the provider block lives here as always \u2014 the module inherits this configuration when it builds your resources.",
+     "active_lines": [
+      17,
+      18
+     ],
+     "active_tokens": [
+      "provider \"azurerm\"",
+      "features"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform init output \u2014 the shape you'll see when you run it yourself. The line to notice is Downloading registry.terraform.io/Azure/network/azurerm.",
+   "audio": "audio/S009.mp3",
+   "asset": "assets/terminal/93-registry-module-init.svg"
+  },
+  {
+   "id": "S010",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 3 to add.",
+   "audio": "audio/S010.mp3",
+   "asset": "assets/terminal/93-registry-module-plan.svg"
+  },
+  {
+   "id": "S011",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: Pointing source at a path or URL a ./ or ../ path stays local, and an https URL is a different source kind entirely \u2014 the registry shorthand is namespace slash name slash provider, nothing else. Two: Leaving version off without a pin the next init may pull a new major release whose inputs changed \u2014 your plan breaks with no change of yours. Three: Guessing input and output names use_for_each, vnet_subnets, resource_group_location \u2014 the author's names, not yours. The Registry page's inputs and outputs tabs are the contract.",
+   "audio": "audio/S011.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "Registry source: namespace/name/provider \u2014 no path, no URL",
+    "Pin the version; the lock file records it",
+    "Read the module's docs before calling it"
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: source = namespace/name/provider addresses a registry module. Two: version pins the release; init downloads the code. Three: Inputs and outputs are the module's documented names. Four: module.network.vnet_subnets came back as the root's subnet_ids. Five: Registry modules are composable primitives someone else maintains.",
+   "audio": "audio/S012.mp3",
+   "numbered": true,
+   "points": [
+    "source = namespace/name/provider addresses a registry module",
+    "version pins the release; init downloads the code",
+    "Inputs and outputs are the module's documented names",
+    "module.network.vnet_subnets came back as the root's subnet_ids",
+    "Registry modules are composable primitives someone else maintains"
+   ]
+  },
+  {
+   "id": "S013",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S013.mp3"
+  },
+  {
+   "id": "S014",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S014.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-04-modules-and-networking/93-registry-module"
+  }
+ ]
+}

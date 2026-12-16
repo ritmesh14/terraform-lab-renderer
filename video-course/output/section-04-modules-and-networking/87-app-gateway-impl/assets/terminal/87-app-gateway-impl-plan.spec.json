@@ -1,0 +1,9 @@
+{
+ "mode": "illustrative",
+ "command": "terraform plan",
+ "output_file": "87-app-gateway-impl-plan.txt",
+ "highlight": [
+  "azurerm_application_gateway",
+  "Plan: 5 to add"
+ ]
+}

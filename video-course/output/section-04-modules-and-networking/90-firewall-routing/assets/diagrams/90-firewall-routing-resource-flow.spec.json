@@ -1,0 +1,54 @@
+{
+ "layers": [
+  [
+   "sub"
+  ],
+  [
+   "rt"
+  ],
+  [
+   "route"
+  ],
+  [
+   "hop"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "sub",
+   "label": "workload subnet (outbound traffic)"
+  },
+  {
+   "id": "rt",
+   "label": "route table rt-fw (UDR)"
+  },
+  {
+   "id": "route",
+   "label": "route to-firewall: 0.0.0.0/0"
+  },
+  {
+   "id": "hop",
+   "label": "next hop: firewall private IP (VirtualAppliance)"
+  }
+ ],
+ "edges": [
+  {
+   "id": "sub-rt",
+   "from": "sub",
+   "to": "rt",
+   "label": "association (route_table_id)"
+  },
+  {
+   "id": "rt-route",
+   "from": "rt",
+   "to": "route",
+   "label": "route block"
+  },
+  {
+   "id": "route-hop",
+   "from": "route",
+   "to": "hop",
+   "label": "next_hop_in_ip_address"
+  }
+ ]
+}

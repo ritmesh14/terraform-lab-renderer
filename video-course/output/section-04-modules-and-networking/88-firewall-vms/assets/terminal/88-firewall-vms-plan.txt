@@ -1,0 +1,22 @@
+Terraform used the selected providers to generate the following execution
+plan.
+
+  # azurerm_resource_group.this will be created
+  # azurerm_virtual_network.hub will be created
+  # azurerm_subnet.firewall will be created
+  + resource "azurerm_subnet" "firewall" {
+      + name           = "AzureFirewallSubnet"
+      + address_prefixes = [
+          "10.28.0.0/26",
+        ]
+    }
+
+  # azurerm_subnet.workload will be created
+  # azurerm_network_interface.vm will be created
+  # azurerm_linux_virtual_machine.vm will be created
+  + resource "azurerm_linux_virtual_machine" "vm" {
+      + name          = "vm-fw-workload"
+      + size          = "Standard_B1s"
+    }
+
+Plan: 6 to add, 0 to change, 0 to destroy.

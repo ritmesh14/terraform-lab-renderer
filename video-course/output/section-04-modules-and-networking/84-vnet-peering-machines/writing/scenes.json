@@ -1,0 +1,355 @@
+{
+ "episode": "84-vnet-peering-machines",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "A network with nothing in it can't prove anything. Lab eighty-four puts one Linux VM on each end of the hub-and-spoke shape \u2014 private IPs only \u2014 so the peering in lab eighty-five has something to carry and something to ping.",
+   "audio": "audio/S001.mp3",
+   "title": "A Test Machine on Each End",
+   "lesson_label": "Section 4 \u00b7 Modules and networking"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: One full stack per side. Two: Private IPs only. Three: Dynamic means Azure assigns. Four: Outputs become test targets.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "resource group, VNet, subnet, NIC and VM \u2014 built twice, once per region",
+    "no public IP on either NIC \u2014 these machines are unreachable from the internet",
+    "the NIC's private_ip_address becomes an output \u2014 the address you'll ping",
+    "hub_private_ip and spoke_private_ip are the numbers peering makes reachable"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "Lab eighty-three built two isolated VNets in two regions. Peering is invisible until something lives inside the networks \u2014 'connected' only means something if there's a machine to ping. So this lab pushes the same two-sided shape one step further: a complete stack per side, resource group through Linux VM, with private addresses only. When lab eighty-five peers two VNets, machines like these are what prove it worked.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 84-vnet-peering-machines under Section four, Modules and networking, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-04-modules-and-networking\n          \u2514\u2500\u2500 84-vnet-peering-machines\n              \u251c\u2500\u2500 main.tf\n              \u251c\u2500\u2500 terraform.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-04-modules-and-networking/84-vnet-peering-machines"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "The root declares one sensitive variable \u2014 the SSH key \u2014 then builds two complete, separate stacks. The hub stack in eastus: resource group, a VNet on 10.22, one subnet, and a NIC with a dynamic private IP. The spoke stack in westus2: the identical shape on 10.23 \u2014 nothing shared between the two sides. One Ubuntu VM on each end, wired through their NICs, no public IPs anywhere \u2014 and those two private addresses are exactly what lab eighty-five's peering will make reachable to each other.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/84-vnet-peering-machines-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "The root declares one sensitive variable \u2014 the SSH key \u2014 then builds two complete, separate stacks.",
+     "nodes": [
+      "root"
+     ],
+     "edges": []
+    },
+    {
+     "narration": "The hub stack in eastus: resource group, a VNet on 10.22, one subnet, and a NIC with a dynamic private IP.",
+     "nodes": [
+      "hub"
+     ],
+     "edges": [
+      "root-hub"
+     ]
+    },
+    {
+     "narration": "The spoke stack in westus2: the identical shape on 10.23 \u2014 nothing shared between the two sides.",
+     "nodes": [
+      "spoke"
+     ],
+     "edges": [
+      "root-spoke"
+     ]
+    },
+    {
+     "narration": "One Ubuntu VM on each end, wired through their NICs, no public IPs anywhere \u2014 and those two private addresses are exactly what lab eighty-five's peering will make reachable to each other.",
+     "nodes": [
+      "vms"
+     ],
+     "edges": [
+      "hub-vms",
+      "spoke-vms"
+     ]
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3",
+    "audio/S005.step4.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "The SSH key variable \u2014 sensitive, so it never prints \u2014 and the header's promise: after peering, the hub VM pings the spoke VM's private IP. The hub's resource group and VNet \u2014 10.22.0.0/16, eastus. Subnet snet-hub, then the NIC \u2014 its ip_configuration takes a Dynamic private address, and no public IP is attached anywhere.",
+   "audio": "audio/S006.mp3",
+   "source_file": "main.tf",
+   "start_line": 1,
+   "end_line": 39,
+   "highlight_lines": [
+    1,
+    4,
+    7,
+    9
+   ],
+   "asset": "assets/code/84-vnet-peering-machines-hub-stack.png",
+   "steps": [
+    {
+     "narration": "The SSH key variable \u2014 sensitive, so it never prints \u2014 and the header's promise: after peering, the hub VM pings the spoke VM's private IP.",
+     "active_lines": [
+      1,
+      4,
+      7,
+      9
+     ],
+     "active_tokens": [
+      "one VM per VNet",
+      "ping",
+      "variable \"admin_ssh_key\"",
+      "sensitive"
+     ]
+    },
+    {
+     "narration": "The hub's resource group and VNet \u2014 10.22.0.0/16, eastus.",
+     "active_lines": [
+      13,
+      14,
+      17,
+      18,
+      21
+     ],
+     "active_tokens": [
+      "resource \"azurerm_resource_group\" \"hub\"",
+      "rg-peer-hub",
+      "vnet-peer-hub",
+      "10.22.0.0/16"
+     ]
+    },
+    {
+     "narration": "Subnet snet-hub, then the NIC \u2014 its ip_configuration takes a Dynamic private address, and no public IP is attached anywhere.",
+     "active_lines": [
+      23,
+      24,
+      27,
+      30,
+      36,
+      37
+     ],
+     "active_tokens": [
+      "snet-hub",
+      "10.22.1.0/24",
+      "azurerm_network_interface",
+      "private_ip_address_allocation"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "The hub VM: a B1s Ubuntu machine wired to its NIC through network_interface_ids \u2014 no public IP, so you'd reach it via Bastion. Admin access by SSH key from the root variable, a standard SSD OS disk, and the Canonical 22.04 LTS image.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 40,
+   "end_line": 62,
+   "highlight_lines": [
+    41,
+    42,
+    45,
+    47
+   ],
+   "asset": "assets/code/84-vnet-peering-machines-hub-vm.png",
+   "steps": [
+    {
+     "narration": "The hub VM: a B1s Ubuntu machine wired to its NIC through network_interface_ids \u2014 no public IP, so you'd reach it via Bastion.",
+     "active_lines": [
+      41,
+      42,
+      45,
+      47
+     ],
+     "active_tokens": [
+      "vm-hub",
+      "Standard_B1s",
+      "network_interface_ids"
+     ]
+    },
+    {
+     "narration": "Admin access by SSH key from the root variable, a standard SSD OS disk, and the Canonical 22.04 LTS image.",
+     "active_lines": [
+      48,
+      50,
+      54,
+      56,
+      59
+     ],
+     "active_tokens": [
+      "admin_ssh_key",
+      "public_key",
+      "storage_account_type",
+      "source_image_reference",
+      "22_04-lts-gen2"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "The spoke side repeats the shape from scratch \u2014 its own resource group, its own VNet on 10.23.0.0/16, in westus2. Snet-spoke, and the spoke NIC \u2014 Dynamic private IP again, the future ping target.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 64,
+   "end_line": 91,
+   "highlight_lines": [
+    65,
+    66,
+    69,
+    70,
+    73
+   ],
+   "asset": "assets/code/84-vnet-peering-machines-spoke-stack.png",
+   "steps": [
+    {
+     "narration": "The spoke side repeats the shape from scratch \u2014 its own resource group, its own VNet on 10.23.0.0/16, in westus2.",
+     "active_lines": [
+      65,
+      66,
+      69,
+      70,
+      73
+     ],
+     "active_tokens": [
+      "rg-peer-spoke",
+      "vnet-peer-spoke",
+      "10.23.0.0/16"
+     ]
+    },
+    {
+     "narration": "Snet-spoke, and the spoke NIC \u2014 Dynamic private IP again, the future ping target.",
+     "active_lines": [
+      75,
+      76,
+      79,
+      83,
+      84,
+      89
+     ],
+     "active_tokens": [
+      "snet-spoke",
+      "10.23.1.0/24",
+      "nic-spoke",
+      "Dynamic"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "CODE",
+   "narration": "The spoke VM \u2014 the same Ubuntu shape, referencing its OWN stack's NIC and the same root SSH key. And the two private IPs as outputs \u2014 hub_private_ip and spoke_private_ip, the numbers you ping across once lab eighty-five peers the VNets.",
+   "audio": "audio/S009.mp3",
+   "source_file": "main.tf",
+   "start_line": 92,
+   "end_line": 118,
+   "highlight_lines": [
+    93,
+    94,
+    99,
+    100,
+    102
+   ],
+   "asset": "assets/code/84-vnet-peering-machines-spoke-vm-outputs.png",
+   "steps": [
+    {
+     "narration": "The spoke VM \u2014 the same Ubuntu shape, referencing its OWN stack's NIC and the same root SSH key.",
+     "active_lines": [
+      93,
+      94,
+      99,
+      100,
+      102
+     ],
+     "active_tokens": [
+      "vm-spoke",
+      "azurerm_network_interface.spoke.id",
+      "var.admin_ssh_key"
+     ]
+    },
+    {
+     "narration": "And the two private IPs as outputs \u2014 hub_private_ip and spoke_private_ip, the numbers you ping across once lab eighty-five peers the VNets.",
+     "active_lines": [
+      116,
+      117,
+      118
+     ],
+     "active_tokens": [
+      "hub_private_ip",
+      "spoke_private_ip",
+      "private_ip_address"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S010",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 10 to add.",
+   "audio": "audio/S010.mp3",
+   "asset": "assets/terminal/84-vnet-peering-machines-plan.svg"
+  },
+  {
+   "id": "S011",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: No public IP, no SSH from your laptop both VMs are private-only \u2014 you can't reach them from outside Azure. In a real deployment you enter through Azure Bastion or another jump box, never by adding a public IP. Two: Pinging before the peering exists these two machines sit in different VNets with no wire between them \u2014 private IPs don't route across VNets yet. Lab eighty-five is what connects them. Three: Copying the hub block without renaming the spoke stack must reference spoke resources \u2014 a copied block still pointing at azurerm_subnet.hub quietly puts the spoke VM in the HUB's subnet.",
+   "audio": "audio/S011.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "Private VMs need Bastion or a jump box",
+    "Two VNets, no wire \u2014 the ping only works after peering",
+    "Copy, then re-point every reference to the spoke side"
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: One full stack per side \u2014 RG, VNet, subnet, NIC, VM, twice. Two: Both NICs are private-only with Dynamic allocation. Three: Each VM wires in through network_interface_ids. Four: Outputs expose both private IPs as the ping targets. Five: Still two separate VNets \u2014 the wire comes in lab eighty-five.",
+   "audio": "audio/S012.mp3",
+   "numbered": true,
+   "points": [
+    "One full stack per side \u2014 RG, VNet, subnet, NIC, VM, twice",
+    "Both NICs are private-only with Dynamic allocation",
+    "Each VM wires in through network_interface_ids",
+    "Outputs expose both private IPs as the ping targets",
+    "Still two separate VNets \u2014 the wire comes in lab eighty-five"
+   ]
+  },
+  {
+   "id": "S013",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S013.mp3"
+  },
+  {
+   "id": "S014",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S014.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-04-modules-and-networking/84-vnet-peering-machines"
+  }
+ ]
+}

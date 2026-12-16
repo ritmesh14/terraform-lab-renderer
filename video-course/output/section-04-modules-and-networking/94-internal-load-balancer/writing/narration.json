@@ -1,0 +1,65 @@
+{
+ "episode": "94-internal-load-balancer",
+ "scenes": [
+  {
+   "id": "S001",
+   "narration": "Same four pieces as lab seventy-nine \u2014 frontend, pool, probe, rule \u2014 but the frontend is a private address inside a subnet, so only callers inside the VNet can ever reach it."
+  },
+  {
+   "id": "S002",
+   "narration": "Here's what you'll learn in this lesson. One: An internal frontend is a private IP. Two: The frontend gets its own subnet. Three: The anatomy is unchanged. Four: No public front door."
+  },
+  {
+   "id": "S003",
+   "narration": "Lab seventy-nine put a load balancer in front of the internet. The internal flavor is the classic internal-API pattern: a private address that exists only inside the VNet, ready to sit behind a firewall or gateway later. Every resource you'll see maps one-to-one onto the lab seventy-nine anatomy \u2014 the whole difference is one block."
+  },
+  {
+   "id": "S004",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 94-internal-load-balancer under Section four, Modules and networking, and the files you'll see on screen are exactly the ones you'll open if you follow along."
+  },
+  {
+   "id": "S005",
+   "narration": "A caller inside the VNet curls one private address \u2014 172.23.0.68 \u2014 an address the internet can never reach. The load balancer holds that address as its frontend \u2014 a static private IP allocated from the frontend subnet. The probe health-checks the backends over HTTP, exactly like the public flavor. And the rule sends port eighty traffic to healthy backends \u2014 the nginx VMs in the backend subnet, which have no public IPs at all."
+  },
+  {
+   "id": "S006",
+   "narration": "The backends run nginx, stamped with their hostname so you can see which one answered."
+  },
+  {
+   "id": "S007",
+   "narration": "The backend subnet holds the two nginx VMs. The frontend subnet is separate \u2014 the load balancer's private IP lives here, not with the backends. That separation is Azure's recommendation for internal balancers. One NSG rule lets HTTP flow \u2014 and nothing here has a public front door, so the rule set stays minimal."
+  },
+  {
+   "id": "S008",
+   "narration": "Two counted NICs \u2014 private IPs only, dynamic allocation, in the backend subnet. Two counted VMs on those NICs \u2014 nginx from the cloud-init, SSH key from the root variable."
+  },
+  {
+   "id": "S009",
+   "narration": "Here is the whole difference from lab seventy-nine: no public IP resource, no public IP id \u2014 the frontend configuration takes a subnet_id instead. A static private address \u2014 172.23.0.68, picked from the frontend subnet. This one block makes the balancer internal. The backend pool is the same resource as always, and the associations put each backend NIC into it \u2014 the piece people forget in both flavors."
+  },
+  {
+   "id": "S010",
+   "narration": "The probe \u2014 HTTP on the root path. Identical to the public lab. And the rule \u2014 frontend eighty to backend eighty, through the fe-internal configuration, checked by the probe. The anatomy you already know, unchanged."
+  },
+  {
+   "id": "S011",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 15 to add."
+  },
+  {
+   "id": "S012",
+   "narration": "Here are the pitfalls in this lab. One: Putting the frontend IP in the backend subnet it would work, but it collapses the separation Azure recommends \u2014 the frontend subnet exists precisely so the balancer's address lives apart from the backends. Two: Expecting to test from your laptop the frontend is private \u2014 a curl from outside the VNet times out no matter how correct the rule is. Test from a VM inside, over SSH. Three: A dynamic private frontend Azure requires the balancer's private frontend to be Static \u2014 Dynamic allocation is rejected, and a static address keeps the output stable anyway."
+  },
+  {
+   "id": "S013",
+   "narration": "Quick recap \u2014 One: The frontend is a private IP in a subnet \u2014 no public IP resource at all. Two: The frontend lives in its own subnet, separate from the backends. Three: Pool, probe, and rule are identical to the public load balancer. Four: Backends join the pool through the association resource. Five: Test an internal balancer from inside the VNet \u2014 never from outside."
+  },
+  {
+   "id": "S014",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure."
+  },
+  {
+   "id": "S015",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below"
+  }
+ ]
+}

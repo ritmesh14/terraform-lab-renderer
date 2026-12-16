@@ -1,0 +1,12 @@
+Terraform used the selected providers to generate the following execution
+plan.
+
+  # azurerm_firewall_policy.this will be created
+  # azurerm_firewall_policy_rule_collection_group.this will be created
+  # azurerm_firewall.this will be created
+  + resource "azurerm_firewall" "this" {
+      + name      = "fw-app1-hub"
+      + sku_tier  = "Standard"
+    }
+
+Plan: 8 to add, 0 to change, 0 to destroy.

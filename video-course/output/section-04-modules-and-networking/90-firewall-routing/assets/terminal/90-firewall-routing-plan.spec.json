@@ -1,0 +1,9 @@
+{
+ "mode": "illustrative",
+ "command": "terraform plan",
+ "output_file": "90-firewall-routing-plan.txt",
+ "highlight": [
+  "to-firewall",
+  "Plan: 2 to add"
+ ]
+}

@@ -1,0 +1,54 @@
+{
+ "layers": [
+  [
+   "ext"
+  ],
+  [
+   "fw"
+  ],
+  [
+   "pol"
+  ],
+  [
+   "wl"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "ext",
+   "label": "internet client (SSH to pip-fw-policy)"
+  },
+  {
+   "id": "fw",
+   "label": "fw-app1-hub (AZFW_VNet, Standard)"
+  },
+  {
+   "id": "pol",
+   "label": "fw-policy-app1 \u2192 rcg-app1 (priority 100)"
+  },
+  {
+   "id": "wl",
+   "label": "snet-workload 172.26.0.64/26"
+  }
+ ],
+ "edges": [
+  {
+   "id": "ext-fw",
+   "from": "ext",
+   "to": "fw",
+   "label": "destination port 22"
+  },
+  {
+   "id": "fw-pol",
+   "from": "fw",
+   "to": "pol",
+   "label": "firewall_policy_id"
+  },
+  {
+   "id": "pol-wl",
+   "from": "pol",
+   "to": "wl",
+   "label": "DNAT to 172.26.0.70"
+  }
+ ]
+}

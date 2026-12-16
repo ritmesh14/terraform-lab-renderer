@@ -1,0 +1,12 @@
+Terraform used the selected providers to generate the following execution
+plan.
+
+  # azurerm_key_vault.this will be created
+  # azurerm_key_vault_certificate.this will be created
+  # azurerm_user_assigned_identity.appgw will be created
+  # azurerm_application_gateway.this will be created
+  + resource "azurerm_application_gateway" "this" {
+      + name = "appgw-ssl"
+    }
+
+Plan: 14 to add, 0 to change, 0 to destroy.

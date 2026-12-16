@@ -1,0 +1,52 @@
+{
+ "layers": [
+  [
+   "browser"
+  ],
+  [
+   "agw"
+  ],
+  [
+   "kv",
+   "vm"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "browser",
+   "label": "browser https://<ip> (TLS)"
+  },
+  {
+   "id": "agw",
+   "label": "appgw-ssl v2 (identity attached)"
+  },
+  {
+   "id": "kv",
+   "label": "Key Vault (self-signed PFX)"
+  },
+  {
+   "id": "vm",
+   "label": "nginx backend (HTTP 80)"
+  }
+ ],
+ "edges": [
+  {
+   "id": "browser-agw",
+   "from": "browser",
+   "to": "agw",
+   "label": "TLS on port 443"
+  },
+  {
+   "id": "agw-kv",
+   "from": "agw",
+   "to": "kv",
+   "label": "identity: Get secret"
+  },
+  {
+   "id": "agw-vm",
+   "from": "agw",
+   "to": "vm",
+   "label": "plain HTTP"
+  }
+ ]
+}

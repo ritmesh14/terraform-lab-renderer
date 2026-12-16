@@ -1,0 +1,27 @@
+Terraform used the selected providers to generate the following execution
+plan.
+
+  # azurerm_resource_group.this will be created
+  # azurerm_virtual_network.this will be created
+  # azurerm_subnet.appgw will be created
+ # azurerm_public_ip.appgw will be created
+
+  # azurerm_application_gateway.this will be created
+  + resource "azurerm_application_gateway" "this" {
+      + name = "appgw"
+
+      + sku {
+          + capacity = 1
+          + name     = "Standard_v2"
+            + tier     = "Standard_v2"
+        }
+
+      + backend_address_pool {
+          + name            = "be-pool"
+          + ip_addresses    = [
+              (known after apply),
+            ]
+        }
+    }
+
+Plan: 5 to add, 0 to change, 0 to destroy.

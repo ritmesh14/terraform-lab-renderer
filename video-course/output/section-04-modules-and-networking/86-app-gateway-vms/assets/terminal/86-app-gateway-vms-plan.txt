@@ -1,0 +1,20 @@
+Terraform used the selected providers to generate the following execution
+plan.
+
+  # azurerm_resource_group.this will be created
+  # azurerm_virtual_network.this will be created
+  # azurerm_subnet.appgw will be created
+  # azurerm_subnet.backends will be created
+
+  # azurerm_network_interface.backend[0] will be created
+  # azurerm_network_interface.backend[1] will be created
+
+  # azurerm_linux_virtual_machine.backend[0] will be created
+  # azurerm_linux_virtual_machine.backend[1] will be created
+  + resource "azurerm_linux_virtual_machine" "backend" {
+      + custom_data = (sensitive value)
+      + name        = "vm-appgw-be-0"
+      + size        = "Standard_B1s"
+    }
+
+Plan: 8 to add, 0 to change, 0 to destroy.

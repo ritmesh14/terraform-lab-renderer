@@ -1,0 +1,413 @@
+{
+ "episode": "95-app-gateway-path-routing",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "One domain, three services: slash images goes to one VM, slash video to another, everything else to a third. Lab ninety-five teaches the Application Gateway's url_path_map \u2014 routing by URL path.",
+   "audio": "audio/S001.mp3",
+   "title": "Routing by URL Path",
+   "lesson_label": "Section 4 \u00b7 Modules and networking"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: Path routing lives in the url_path_map. Two: One listener, three pools. Three: Pools here hold private IPs. Four: The gateway keeps its own subnet.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "path_rule blocks match paths and name their backend pool",
+    "PathBasedRouting sends unmatched paths to the map's default",
+    "each pool is built from a NIC's private IP address, by index",
+    "an Application Gateway must be alone in its subnet"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "Labs eighty-six and eighty-seven built an Application Gateway with a Basic rule \u2014 one listener, one pool, everything to the same backends. Real gateways route by URL: the same hostname serves several services, each on its own pool. Same gateway resource, one new block \u2014 that's the whole lab.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 95-app-gateway-path-routing under Section four, Modules and networking, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-04-modules-and-networking\n          \u2514\u2500\u2500 95-app-gateway-path-routing\n              \u251c\u2500\u2500 main.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-04-modules-and-networking/95-app-gateway-path-routing"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "The browser asks for one public address \u2014 but the path after the domain decides the destination. Inside the gateway, one listener feeds a url_path_map \u2014 the piece that reads the path. The map matches slash images star to be-images, slash video star to be-video, and sends everything unmatched to the default pool. Each pool holds exactly one backend's private IP, pulled by index \u2014 so the page you get back tells you which rule fired.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/95-app-gateway-path-routing-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "The browser asks for one public address \u2014 but the path after the domain decides the destination.",
+     "nodes": [
+      "user"
+     ],
+     "edges": []
+    },
+    {
+     "narration": "Inside the gateway, one listener feeds a url_path_map \u2014 the piece that reads the path.",
+     "nodes": [
+      "agw"
+     ],
+     "edges": [
+      "user-agw"
+     ]
+    },
+    {
+     "narration": "The map matches slash images star to be-images, slash video star to be-video, and sends everything unmatched to the default pool.",
+     "nodes": [
+      "pools"
+     ],
+     "edges": [
+      "agw-pools"
+     ]
+    },
+    {
+     "narration": "Each pool holds exactly one backend's private IP, pulled by index \u2014 so the page you get back tells you which rule fired.",
+     "nodes": [
+      "vms"
+     ],
+     "edges": [
+      "pools-vms"
+     ]
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3",
+    "audio/S005.step4.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "The gateway's subnet is dedicated and empty \u2014 an Application Gateway must be alone in its subnet. The backends live next door in their own subnet.",
+   "audio": "audio/S006.mp3",
+   "source_file": "main.tf",
+   "start_line": 47,
+   "end_line": 69,
+   "highlight_lines": [
+    55,
+    57,
+    60
+   ],
+   "asset": "assets/code/95-app-gateway-path-routing-subnets.png",
+   "steps": [
+    {
+     "narration": "The gateway's subnet is dedicated and empty \u2014 an Application Gateway must be alone in its subnet.",
+     "active_lines": [
+      55,
+      57,
+      60
+     ],
+     "active_tokens": [
+      "snet-appgw",
+      "172.24.0.0/26"
+     ]
+    },
+    {
+     "narration": "The backends live next door in their own subnet.",
+     "active_lines": [
+      65,
+      68
+     ],
+     "active_tokens": [
+      "snet-backend",
+      "172.24.0.64/26"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "Three counted NICs \u2014 and the mapping is deliberate: index zero serves images, index one video, index two the default. Three nginx VMs \u2014 identical pages; the gateway, not the app, decides who answers.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 71,
+   "end_line": 108,
+   "highlight_lines": [
+    71,
+    73,
+    74
+   ],
+   "asset": "assets/code/95-app-gateway-path-routing-backends.png",
+   "steps": [
+    {
+     "narration": "Three counted NICs \u2014 and the mapping is deliberate: index zero serves images, index one video, index two the default.",
+     "active_lines": [
+      71,
+      73,
+      74
+     ],
+     "active_tokens": [
+      "one VM per pool",
+      "nic-appgw-path-be-${count.index}"
+     ]
+    },
+    {
+     "narration": "Three nginx VMs \u2014 identical pages; the gateway, not the app, decides who answers.",
+     "active_lines": [
+      85,
+      87,
+      93
+     ],
+     "active_tokens": [
+      "vm-appgw-path-be-${count.index}",
+      "base64encode"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "One public IP, Standard SKU \u2014 clients browse here. The gateway itself: v2 SKU, capacity one. It sits in the appgw subnet, and the frontend binds the public IP on port eighty.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 110,
+   "end_line": 144,
+   "highlight_lines": [
+    111,
+    112,
+    116
+   ],
+   "asset": "assets/code/95-app-gateway-path-routing-gateway-core.png",
+   "steps": [
+    {
+     "narration": "One public IP, Standard SKU \u2014 clients browse here.",
+     "active_lines": [
+      111,
+      112,
+      116
+     ],
+     "active_tokens": [
+      "azurerm_public_ip",
+      "pip-appgw-path",
+      "Standard"
+     ]
+    },
+    {
+     "narration": "The gateway itself: v2 SKU, capacity one.",
+     "active_lines": [
+      120,
+      121,
+      126,
+      128
+     ],
+     "active_tokens": [
+      "azurerm_application_gateway",
+      "appgw-path",
+      "Standard_v2",
+      "capacity"
+     ]
+    },
+    {
+     "narration": "It sits in the appgw subnet, and the frontend binds the public IP on port eighty.",
+     "active_lines": [
+      131,
+      133,
+      136,
+      138,
+      141,
+      143
+     ],
+     "active_tokens": [
+      "gateway_ip_configuration",
+      "subnet_id",
+      "frontend_port",
+      "public_ip_address_id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "CODE",
+   "narration": "Three backend pools \u2014 and note how each is filled: ip_addresses is a list holding one NIC's private IP, pulled by index. The pools are wired by reference, not by hand. One shared http-settings block \u2014 the gateway talks plain HTTP to every pool.",
+   "audio": "audio/S009.mp3",
+   "source_file": "main.tf",
+   "start_line": 146,
+   "end_line": 168,
+   "highlight_lines": [
+    146,
+    148,
+    149,
+    150,
+    152,
+    157
+   ],
+   "asset": "assets/code/95-app-gateway-path-routing-pools.png",
+   "steps": [
+    {
+     "narration": "Three backend pools \u2014 and note how each is filled: ip_addresses is a list holding one NIC's private IP, pulled by index. The pools are wired by reference, not by hand.",
+     "active_lines": [
+      146,
+      148,
+      149,
+      150,
+      152,
+      157
+     ],
+     "active_tokens": [
+      "backend_address_pool",
+      "be-images",
+      "private_ip_address",
+      "be-default"
+     ]
+    },
+    {
+     "narration": "One shared http-settings block \u2014 the gateway talks plain HTTP to every pool.",
+     "active_lines": [
+      162,
+      163,
+      165,
+      166
+     ],
+     "active_tokens": [
+      "backend_http_settings",
+      "http-settings",
+      "port",
+      "\"Http\""
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S010",
+   "type": "CODE",
+   "narration": "One listener on the frontend \u2014 exactly like the gateway from lab eighty-seven. The routing rule changes type: PathBasedRouting, pointing at a url_path_map named urlpaths \u2014 the name must match the map below. The map: anything unmatched goes to be-default through the shared settings. And the path rules: slash images star to be-images, slash video star to be-video. Three services, one hostname.",
+   "audio": "audio/S010.mp3",
+   "source_file": "main.tf",
+   "start_line": 170,
+   "end_line": 205,
+   "highlight_lines": [
+    170,
+    171,
+    174
+   ],
+   "asset": "assets/code/95-app-gateway-path-routing-routing.png",
+   "steps": [
+    {
+     "narration": "One listener on the frontend \u2014 exactly like the gateway from lab eighty-seven.",
+     "active_lines": [
+      170,
+      171,
+      174
+     ],
+     "active_tokens": [
+      "same as lab 87",
+      "http_listener",
+      "frontend_port_name"
+     ]
+    },
+    {
+     "narration": "The routing rule changes type: PathBasedRouting, pointing at a url_path_map named urlpaths \u2014 the name must match the map below.",
+     "active_lines": [
+      179,
+      181,
+      182,
+      183
+     ],
+     "active_tokens": [
+      "request_routing_rule",
+      "PathBasedRouting",
+      "url_path_map_name",
+      "urlpaths"
+     ]
+    },
+    {
+     "narration": "The map: anything unmatched goes to be-default through the shared settings.",
+     "active_lines": [
+      188,
+      189,
+      190,
+      191
+     ],
+     "active_tokens": [
+      "url_path_map",
+      "default_backend_address_pool_name",
+      "be-default"
+     ]
+    },
+    {
+     "narration": "And the path rules: slash images star to be-images, slash video star to be-video. Three services, one hostname.",
+     "active_lines": [
+      193,
+      195,
+      196,
+      199,
+      201,
+      202
+     ],
+     "active_tokens": [
+      "path_rule",
+      "/images/*",
+      "be-images",
+      "/video/*",
+      "be-video"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 12 to add.",
+   "audio": "audio/S011.mp3",
+   "asset": "assets/terminal/95-app-gateway-path-routing-plan.svg"
+  },
+  {
+   "id": "S012",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: Putting anything else in the gateway subnet the App Gateway requires a subnet it owns completely \u2014 a NIC or VM in snet-appgw makes gateway creation fail. Two: Name mismatches between rule and map url_path_map_name in the routing rule must equal the url_path_map's name exactly \u2014 urlpaths here. One typo and the gateway never starts. Three: Forgetting the default pool a request whose path matches no rule doesn't get dropped \u2014 it goes to the map's default. No default, no routing.",
+   "audio": "audio/S012.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "The gateway subnet is the gateway's alone",
+    "The rule points at the map by name \u2014 match it exactly",
+    "Every url_path_map needs a default backend pool"
+   ]
+  },
+  {
+   "id": "S013",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: url_path_map plus path_rule blocks route by URL path. Two: PathBasedRouting on the rule turns on the map. Three: Unmatched paths fall through to the default pool. Four: Each pool holds a backend NIC's private IP by index. Five: The gateway keeps a dedicated, empty subnet.",
+   "audio": "audio/S013.mp3",
+   "numbered": true,
+   "points": [
+    "url_path_map plus path_rule blocks route by URL path",
+    "PathBasedRouting on the rule turns on the map",
+    "Unmatched paths fall through to the default pool",
+    "Each pool holds a backend NIC's private IP by index",
+    "The gateway keeps a dedicated, empty subnet"
+   ]
+  },
+  {
+   "id": "S014",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S014.mp3"
+  },
+  {
+   "id": "S015",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S015.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-04-modules-and-networking/95-app-gateway-path-routing"
+  }
+ ]
+}

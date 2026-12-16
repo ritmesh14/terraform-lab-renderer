@@ -1,0 +1,9 @@
+{
+ "mode": "illustrative",
+ "command": "terraform plan",
+ "output_file": "95-app-gateway-path-routing-plan.txt",
+ "highlight": [
+  "azurerm_application_gateway",
+  "Plan: 12 to add"
+ ]
+}

@@ -1,0 +1,69 @@
+{
+ "episode": "97-firewall-policy",
+ "scenes": [
+  {
+   "id": "S001",
+   "narration": "Labs eighty-eight through ninety-two attached rules straight to the firewall resource. Lab ninety-seven moves every rule into a policy \u2014 a separate, versioned, reusable resource \u2014 and the firewall just points at it."
+  },
+  {
+   "id": "S002",
+   "narration": "Here's what you'll learn in this lesson. One: Rules move into a policy resource. Two: A rule collection group holds them. Three: DNAT still translates inbound SSH. Four: Policies are reusable."
+  },
+  {
+   "id": "S003",
+   "narration": "The firewall arc of this section built the hub, the routes, the DNAT rule, the application rules \u2014 every rule written onto the firewall resource itself. The modern pattern flips ownership: the firewall holds no rules, a policy does, and the firewall references it with firewall_policy_id. That indirection is what makes policies shareable across firewalls and safe to evolve."
+  },
+  {
+   "id": "S004",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 97-firewall-policy under Section four, Modules and networking, and the files you'll see on screen are exactly the ones you'll open if you follow along."
+  },
+  {
+   "id": "S005",
+   "narration": "A client on the internet SSHes to the firewall's public IP on port twenty-two. The firewall holds no rules of its own \u2014 it references the policy and processes whatever the policy says. The policy's rule collection group, priority one hundred, carries three collections: NAT, network, and application \u2014 the DNAT rule turns that public twenty-two into a private address. The translated address lands in the workload subnet \u2014 the same DNAT pattern from the earlier firewall labs, now declared one resource away."
+  },
+  {
+   "id": "S006",
+   "narration": "The firewall's subnet must be named exactly AzureFirewallSubnet \u2014 Azure enforces the name, and it needs at least a slash twenty-six. The workload subnet is whose traffic the rules target \u2014 DNAT destination, egress source. And the public IP the NAT rule listens on."
+  },
+  {
+   "id": "S007",
+   "narration": "The policy: a small standalone resource, Standard SKU, sitting in the resource group like any other. The rule collection group hangs off it \u2014 priority one hundred orders groups when a policy grows several."
+  },
+  {
+   "id": "S008",
+   "narration": "First collection: NAT. Action Dnat \u2014 inbound translation, not filtering. The rule listens on the firewall's public IP, any source, port twenty-two, and translates it to the workload's private IP \u2014 var.workload_private_ip, default 172.26.0.70 \u2014 same port."
+  },
+  {
+   "id": "S009",
+   "narration": "The network collection is layer-four filtering: the workload subnet may reach anything on UDP one twenty-three \u2014 NTP. The application collection works on FQDNs, with protocols as nested blocks this time \u2014 \u2014 and the destination FQDNs: ubuntu dot com for updates, github dot com. The workload can reach exactly these names and no others."
+  },
+  {
+   "id": "S010",
+   "narration": "The firewall itself: AZFW_VNet SKU, Standard tier \u2014 and the line that makes this lab: firewall_policy_id. Every rule lives in the policy; the firewall resource has no rule blocks at all. Its IP configuration binds the required subnet and the public IP."
+  },
+  {
+   "id": "S011",
+   "narration": "The DNAT target is a variable with a default \u2014 the workload's private address, overridable without touching the policy."
+  },
+  {
+   "id": "S012",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 8 to add."
+  },
+  {
+   "id": "S013",
+   "narration": "Here are the pitfalls in this lab. One: Renaming the firewall subnet anything but AzureFirewallSubnet and the firewall refuses to deploy \u2014 the name is part of Azure's contract, not a convention. Two: Expecting rules on the firewall once a policy is attached, the rules live only in the policy \u2014 the firewall block here has no rule collections of its own. Three: Clashing collection priorities the group and every collection carry priorities \u2014 duplicated numbers make rule evaluation order ambiguous."
+  },
+  {
+   "id": "S014",
+   "narration": "Quick recap \u2014 One: Rules live in a firewall policy, not on the firewall. Two: A rule collection group holds NAT, network, and application collections. Three: DNAT translates public twenty-two to the workload's private address. Four: firewall_policy_id is the only link between firewall and policy. Five: One policy can serve many firewalls \u2014 rules are reusable."
+  },
+  {
+   "id": "S015",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure."
+  },
+  {
+   "id": "S016",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below"
+  }
+ ]
+}

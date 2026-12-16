@@ -1,0 +1,410 @@
+{
+ "episode": "96-app-gateway-ssl",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "The certificate in this lab is never in the repository \u2014 Key Vault generates it, stores it, and the gateway's own identity fetches it at creation. Lab ninety-six is HTTPS on the Application Gateway, done the secure way.",
+   "audio": "audio/S001.mp3",
+   "title": "HTTPS the Secure Way: Key Vault + Identity",
+   "lesson_label": "Section 4 \u00b7 Modules and networking"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: Key Vault generates the cert. Two: A user-assigned identity reads it. Three: ssl_certificate is a reference. Four: TLS ends at the gateway.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "issuer Self mints a self-signed PFX inside the vault",
+    "the gateway authenticates to Key Vault \u2014 no cert material in Terraform",
+    "key_vault_secret_id points at the vault \u2014 nothing more",
+    "the listener speaks HTTPS on 443; the backend stays plain HTTP"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "Labs eighty-six, eighty-seven, and ninety-five all listened on plain HTTP. Production needs HTTPS \u2014 and the safest pattern keeps the certificate out of your code entirely: Key Vault holds it, an identity grants the gateway access, and the gateway terminates TLS on behalf of the backend. The cert here is self-signed, so browsers will warn \u2014 the mechanics are what matter.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 96-app-gateway-ssl under Section four, Modules and networking, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-04-modules-and-networking\n          \u2514\u2500\u2500 96-app-gateway-ssl\n              \u251c\u2500\u2500 main.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-04-modules-and-networking/96-app-gateway-ssl"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "The browser connects over HTTPS \u2014 TLS on port four forty-three. The gateway presents a certificate it doesn't hold as a file \u2014 its user-assigned identity is how it proves itself to the vault. Key Vault generated that cert itself \u2014 issuer Self, stored as PFX. The repository and the Terraform code never contain the certificate material. TLS terminates at the gateway \u2014 the nginx backend still speaks plain HTTP on eighty.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/96-app-gateway-ssl-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "The browser connects over HTTPS \u2014 TLS on port four forty-three.",
+     "nodes": [
+      "browser"
+     ],
+     "edges": []
+    },
+    {
+     "narration": "The gateway presents a certificate it doesn't hold as a file \u2014 its user-assigned identity is how it proves itself to the vault.",
+     "nodes": [
+      "agw"
+     ],
+     "edges": [
+      "browser-agw"
+     ]
+    },
+    {
+     "narration": "Key Vault generated that cert itself \u2014 issuer Self, stored as PFX. The repository and the Terraform code never contain the certificate material.",
+     "nodes": [
+      "kv"
+     ],
+     "edges": [
+      "agw-kv"
+     ]
+    },
+    {
+     "narration": "TLS terminates at the gateway \u2014 the nginx backend still speaks plain HTTP on eighty.",
+     "nodes": [
+      "vm"
+     ],
+     "edges": [
+      "agw-vm"
+     ]
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3",
+    "audio/S005.step4.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "A stateful random string suffixes the vault name \u2014 Key Vault names are globally unique, and a state-saved value keeps every plan stable instead of replacing the vault each run. The vault: standard SKU, soft delete for seven days, tenant from the client-config data source \u2014 and a name built from the random suffix.",
+   "audio": "audio/S006.mp3",
+   "source_file": "main.tf",
+   "start_line": 52,
+   "end_line": 77,
+   "highlight_lines": [
+    52,
+    55,
+    56
+   ],
+   "asset": "assets/code/96-app-gateway-ssl-vault.png",
+   "steps": [
+    {
+     "narration": "A stateful random string suffixes the vault name \u2014 Key Vault names are globally unique, and a state-saved value keeps every plan stable instead of replacing the vault each run.",
+     "active_lines": [
+      52,
+      55,
+      56
+     ],
+     "active_tokens": [
+      "random_string",
+      "length"
+     ]
+    },
+    {
+     "narration": "The vault: standard SKU, soft delete for seven days, tenant from the client-config data source \u2014 and a name built from the random suffix.",
+     "active_lines": [
+      69,
+      70,
+      73,
+      75
+     ],
+     "active_tokens": [
+      "azurerm_key_vault",
+      "kv-appgwssl-${random_string.suffix.result}",
+      "tenant_id",
+      "soft_delete_retention_days"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "Two access policies. First, you \u2014 the current user, looked up by the client-config data source \u2014 with full manage permissions, because Terraform needs them to create the certificate. Second, a user-assigned identity for the gateway itself, granted Get \u2014 and only Get \u2014 on secrets and certificates. Least privilege: the gateway can read the cert and nothing else.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 79,
+   "end_line": 103,
+   "highlight_lines": [
+    81,
+    84,
+    85,
+    86
+   ],
+   "asset": "assets/code/96-app-gateway-ssl-policies.png",
+   "steps": [
+    {
+     "narration": "Two access policies. First, you \u2014 the current user, looked up by the client-config data source \u2014 with full manage permissions, because Terraform needs them to create the certificate.",
+     "active_lines": [
+      81,
+      84,
+      85,
+      86
+     ],
+     "active_tokens": [
+      "azurerm_key_vault_access_policy",
+      "object_id",
+      "secret_permissions",
+      "certificate_permissions"
+     ]
+    },
+    {
+     "narration": "Second, a user-assigned identity for the gateway itself,",
+     "active_lines": [
+      90,
+      91
+     ],
+     "active_tokens": [
+      "azurerm_user_assigned_identity",
+      "id-appgw-ssl"
+     ]
+    },
+    {
+     "narration": "granted Get \u2014 and only Get \u2014 on secrets and certificates. Least privilege: the gateway can read the cert and nothing else.",
+     "active_lines": [
+      97,
+      101,
+      102
+     ],
+     "active_tokens": [
+      "Get",
+      "secret_permissions"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "The certificate resource contains no certificate \u2014 it holds a policy. Key Vault itself is the issuer: name Self. Two-thousand-forty-eight-bit RSA, exportable, wrapped as PFX \u2014 the format the gateway expects, with a subject and a year of validity. And the depends_on matters: the vault's access policy for the current user must exist before Terraform asks the vault to mint a certificate, or creation fails with a permissions error.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 105,
+   "end_line": 134,
+   "highlight_lines": [
+    109,
+    113,
+    114,
+    115
+   ],
+   "asset": "assets/code/96-app-gateway-ssl-certificate.png",
+   "steps": [
+    {
+     "narration": "The certificate resource contains no certificate \u2014 it holds a policy. Key Vault itself is the issuer: name Self.",
+     "active_lines": [
+      109,
+      113,
+      114,
+      115
+     ],
+     "active_tokens": [
+      "azurerm_key_vault_certificate",
+      "certificate_policy",
+      "issuer_parameters",
+      "Self"
+     ]
+    },
+    {
+     "narration": "Two-thousand-forty-eight-bit RSA, exportable, wrapped as PFX \u2014 the format the gateway expects,",
+     "active_lines": [
+      118,
+      119,
+      124
+     ],
+     "active_tokens": [
+      "exportable",
+      "2048",
+      "application/x-pkcs12"
+     ]
+    },
+    {
+     "narration": "with a subject and a year of validity.",
+     "active_lines": [
+      126,
+      127,
+      128
+     ],
+     "active_tokens": [
+      "x509_certificate_properties",
+      "CN=appgw-ssl.local",
+      "validity_in_months"
+     ]
+    },
+    {
+     "narration": "And the depends_on matters: the vault's access policy for the current user must exist before Terraform asks the vault to mint a certificate, or creation fails with a permissions error.",
+     "active_lines": [
+      133
+     ],
+     "active_tokens": [
+      "depends_on",
+      "azurerm_key_vault_access_policy.user"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "CODE",
+   "narration": "The gateway is v2 again \u2014 and now it carries an identity: UserAssigned, pointing at the identity we granted Get. The listener port is four forty-three this time, and the ssl_certificate block is the whole trick: no cert data, just key_vault_secret_id \u2014 the reference to the vault secret. Terraform passes a pointer; the gateway's identity does the reading.",
+   "audio": "audio/S009.mp3",
+   "source_file": "main.tf",
+   "start_line": 202,
+   "end_line": 241,
+   "highlight_lines": [
+    209,
+    216,
+    217,
+    218
+   ],
+   "asset": "assets/code/96-app-gateway-ssl-gateway-ssl.png",
+   "steps": [
+    {
+     "narration": "The gateway is v2 again \u2014 and now it carries an identity: UserAssigned, pointing at the identity we granted Get.",
+     "active_lines": [
+      209,
+      216,
+      217,
+      218
+     ],
+     "active_tokens": [
+      "Standard_v2",
+      "UserAssigned",
+      "identity_ids"
+     ]
+    },
+    {
+     "narration": "The listener port is four forty-three this time,",
+     "active_lines": [
+      227,
+      228,
+      229
+     ],
+     "active_tokens": [
+      "frontend_port",
+      "https",
+      "443"
+     ]
+    },
+    {
+     "narration": "and the ssl_certificate block is the whole trick: no cert data, just key_vault_secret_id \u2014 the reference to the vault secret. Terraform passes a pointer; the gateway's identity does the reading.",
+     "active_lines": [
+      238,
+      240
+     ],
+     "active_tokens": [
+      "ssl_certificate",
+      "key_vault_secret_id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S010",
+   "type": "CODE",
+   "narration": "The listener flips to protocol Https and names the certificate to present \u2014 cert, matching the ssl_certificate block's name. The routing rule is Basic \u2014 one listener, one pool, no path map this time. TLS ends here; the pool is the nginx backend over plain HTTP.",
+   "audio": "audio/S010.mp3",
+   "source_file": "main.tf",
+   "start_line": 256,
+   "end_line": 272,
+   "highlight_lines": [
+    257,
+    261,
+    262
+   ],
+   "asset": "assets/code/96-app-gateway-ssl-listener-rule.png",
+   "steps": [
+    {
+     "narration": "The listener flips to protocol Https and names the certificate to present \u2014 cert, matching the ssl_certificate block's name.",
+     "active_lines": [
+      257,
+      261,
+      262
+     ],
+     "active_tokens": [
+      "http_listener",
+      "Https",
+      "ssl_certificate_name"
+     ]
+    },
+    {
+     "narration": "The routing rule is Basic \u2014 one listener, one pool, no path map this time. TLS ends here; the pool is the nginx backend over plain HTTP.",
+     "active_lines": [
+      265,
+      267,
+      268,
+      269
+     ],
+     "active_tokens": [
+      "request_routing_rule",
+      "Basic",
+      "be-default"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 14 to add.",
+   "audio": "audio/S011.mp3",
+   "asset": "assets/terminal/96-app-gateway-ssl-plan.svg"
+  },
+  {
+   "id": "S012",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: Skipping the depends_on on the cert Terraform may reach certificate creation before your access policy exists \u2014 the vault answers forbidden and the apply fails. Two: Expecting a green padlock issuer Self means self-signed \u2014 every browser warns. The pattern is production-right; only the issuer changes for a real CA cert. Three: Forgetting the identity ssl_certificate with key_vault_secret_id fails at gateway creation if the identity can't read the vault \u2014 the Get policy is not optional.",
+   "audio": "audio/S012.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "Ordering via depends_on: policy first, cert second",
+    "Self-signed is for teaching; browsers will warn",
+    "No identity, no cert: the gateway must be granted Get"
+   ]
+  },
+  {
+   "id": "S013",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: Key Vault generates and stores the self-signed PFX. Two: A user-assigned identity gives the gateway Get on the cert secret. Three: ssl_certificate passes a key_vault_secret_id \u2014 never cert material. Four: The HTTPS listener presents the cert on port 443. Five: TLS terminates at the gateway; the backend stays HTTP.",
+   "audio": "audio/S013.mp3",
+   "numbered": true,
+   "points": [
+    "Key Vault generates and stores the self-signed PFX",
+    "A user-assigned identity gives the gateway Get on the cert secret",
+    "ssl_certificate passes a key_vault_secret_id \u2014 never cert material",
+    "The HTTPS listener presents the cert on port 443",
+    "TLS terminates at the gateway; the backend stays HTTP"
+   ]
+  },
+  {
+   "id": "S014",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S014.mp3"
+  },
+  {
+   "id": "S015",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S015.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-04-modules-and-networking/96-app-gateway-ssl"
+  }
+ ]
+}

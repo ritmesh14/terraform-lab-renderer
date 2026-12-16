@@ -1,0 +1,65 @@
+{
+ "layers": [
+  [
+   "vm"
+  ],
+  [
+   "fw"
+  ],
+  [
+   "rule"
+  ],
+  [
+   "ok",
+   "no"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "vm",
+   "label": "workload subnet (10.32.1.0/24 egress)"
+  },
+  {
+   "id": "fw",
+   "label": "fw-app1-app"
+  },
+  {
+   "id": "rule",
+   "label": "app-allow collection (Allow, priority 100)"
+  },
+  {
+   "id": "ok",
+   "label": "*.ubuntu.com, github.com, *.githubusercontent.com"
+  },
+  {
+   "id": "no",
+   "label": "every other FQDN"
+  }
+ ],
+ "edges": [
+  {
+   "id": "vm-fw",
+   "from": "vm",
+   "to": "fw",
+   "label": "outbound"
+  },
+  {
+   "id": "fw-rule",
+   "from": "fw",
+   "to": "rule",
+   "label": "application_rule_collection"
+  },
+  {
+   "id": "rule-ok",
+   "from": "rule",
+   "to": "ok",
+   "label": "Http/Https Allow"
+  },
+  {
+   "id": "rule-no",
+   "from": "rule",
+   "to": "no",
+   "label": "implicit deny"
+  }
+ ]
+}

@@ -1,0 +1,61 @@
+{
+ "episode": "84-vnet-peering-machines",
+ "scenes": [
+  {
+   "id": "S001",
+   "narration": "A network with nothing in it can't prove anything. Lab eighty-four puts one Linux VM on each end of the hub-and-spoke shape \u2014 private IPs only \u2014 so the peering in lab eighty-five has something to carry and something to ping."
+  },
+  {
+   "id": "S002",
+   "narration": "Here's what you'll learn in this lesson. One: One full stack per side. Two: Private IPs only. Three: Dynamic means Azure assigns. Four: Outputs become test targets."
+  },
+  {
+   "id": "S003",
+   "narration": "Lab eighty-three built two isolated VNets in two regions. Peering is invisible until something lives inside the networks \u2014 'connected' only means something if there's a machine to ping. So this lab pushes the same two-sided shape one step further: a complete stack per side, resource group through Linux VM, with private addresses only. When lab eighty-five peers two VNets, machines like these are what prove it worked."
+  },
+  {
+   "id": "S004",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 84-vnet-peering-machines under Section four, Modules and networking, and the files you'll see on screen are exactly the ones you'll open if you follow along."
+  },
+  {
+   "id": "S005",
+   "narration": "The root declares one sensitive variable \u2014 the SSH key \u2014 then builds two complete, separate stacks. The hub stack in eastus: resource group, a VNet on 10.22, one subnet, and a NIC with a dynamic private IP. The spoke stack in westus2: the identical shape on 10.23 \u2014 nothing shared between the two sides. One Ubuntu VM on each end, wired through their NICs, no public IPs anywhere \u2014 and those two private addresses are exactly what lab eighty-five's peering will make reachable to each other."
+  },
+  {
+   "id": "S006",
+   "narration": "The SSH key variable \u2014 sensitive, so it never prints \u2014 and the header's promise: after peering, the hub VM pings the spoke VM's private IP. The hub's resource group and VNet \u2014 10.22.0.0/16, eastus. Subnet snet-hub, then the NIC \u2014 its ip_configuration takes a Dynamic private address, and no public IP is attached anywhere."
+  },
+  {
+   "id": "S007",
+   "narration": "The hub VM: a B1s Ubuntu machine wired to its NIC through network_interface_ids \u2014 no public IP, so you'd reach it via Bastion. Admin access by SSH key from the root variable, a standard SSD OS disk, and the Canonical 22.04 LTS image."
+  },
+  {
+   "id": "S008",
+   "narration": "The spoke side repeats the shape from scratch \u2014 its own resource group, its own VNet on 10.23.0.0/16, in westus2. Snet-spoke, and the spoke NIC \u2014 Dynamic private IP again, the future ping target."
+  },
+  {
+   "id": "S009",
+   "narration": "The spoke VM \u2014 the same Ubuntu shape, referencing its OWN stack's NIC and the same root SSH key. And the two private IPs as outputs \u2014 hub_private_ip and spoke_private_ip, the numbers you ping across once lab eighty-five peers the VNets."
+  },
+  {
+   "id": "S010",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 10 to add."
+  },
+  {
+   "id": "S011",
+   "narration": "Here are the pitfalls in this lab. One: No public IP, no SSH from your laptop both VMs are private-only \u2014 you can't reach them from outside Azure. In a real deployment you enter through Azure Bastion or another jump box, never by adding a public IP. Two: Pinging before the peering exists these two machines sit in different VNets with no wire between them \u2014 private IPs don't route across VNets yet. Lab eighty-five is what connects them. Three: Copying the hub block without renaming the spoke stack must reference spoke resources \u2014 a copied block still pointing at azurerm_subnet.hub quietly puts the spoke VM in the HUB's subnet."
+  },
+  {
+   "id": "S012",
+   "narration": "Quick recap \u2014 One: One full stack per side \u2014 RG, VNet, subnet, NIC, VM, twice. Two: Both NICs are private-only with Dynamic allocation. Three: Each VM wires in through network_interface_ids. Four: Outputs expose both private IPs as the ping targets. Five: Still two separate VNets \u2014 the wire comes in lab eighty-five."
+  },
+  {
+   "id": "S013",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure."
+  },
+  {
+   "id": "S014",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below"
+  }
+ ]
+}

@@ -1,0 +1,65 @@
+{
+ "episode": "95-app-gateway-path-routing",
+ "scenes": [
+  {
+   "id": "S001",
+   "narration": "One domain, three services: slash images goes to one VM, slash video to another, everything else to a third. Lab ninety-five teaches the Application Gateway's url_path_map \u2014 routing by URL path."
+  },
+  {
+   "id": "S002",
+   "narration": "Here's what you'll learn in this lesson. One: Path routing lives in the url_path_map. Two: One listener, three pools. Three: Pools here hold private IPs. Four: The gateway keeps its own subnet."
+  },
+  {
+   "id": "S003",
+   "narration": "Labs eighty-six and eighty-seven built an Application Gateway with a Basic rule \u2014 one listener, one pool, everything to the same backends. Real gateways route by URL: the same hostname serves several services, each on its own pool. Same gateway resource, one new block \u2014 that's the whole lab."
+  },
+  {
+   "id": "S004",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 95-app-gateway-path-routing under Section four, Modules and networking, and the files you'll see on screen are exactly the ones you'll open if you follow along."
+  },
+  {
+   "id": "S005",
+   "narration": "The browser asks for one public address \u2014 but the path after the domain decides the destination. Inside the gateway, one listener feeds a url_path_map \u2014 the piece that reads the path. The map matches slash images star to be-images, slash video star to be-video, and sends everything unmatched to the default pool. Each pool holds exactly one backend's private IP, pulled by index \u2014 so the page you get back tells you which rule fired."
+  },
+  {
+   "id": "S006",
+   "narration": "The gateway's subnet is dedicated and empty \u2014 an Application Gateway must be alone in its subnet. The backends live next door in their own subnet."
+  },
+  {
+   "id": "S007",
+   "narration": "Three counted NICs \u2014 and the mapping is deliberate: index zero serves images, index one video, index two the default. Three nginx VMs \u2014 identical pages; the gateway, not the app, decides who answers."
+  },
+  {
+   "id": "S008",
+   "narration": "One public IP, Standard SKU \u2014 clients browse here. The gateway itself: v2 SKU, capacity one. It sits in the appgw subnet, and the frontend binds the public IP on port eighty."
+  },
+  {
+   "id": "S009",
+   "narration": "Three backend pools \u2014 and note how each is filled: ip_addresses is a list holding one NIC's private IP, pulled by index. The pools are wired by reference, not by hand. One shared http-settings block \u2014 the gateway talks plain HTTP to every pool."
+  },
+  {
+   "id": "S010",
+   "narration": "One listener on the frontend \u2014 exactly like the gateway from lab eighty-seven. The routing rule changes type: PathBasedRouting, pointing at a url_path_map named urlpaths \u2014 the name must match the map below. The map: anything unmatched goes to be-default through the shared settings. And the path rules: slash images star to be-images, slash video star to be-video. Three services, one hostname."
+  },
+  {
+   "id": "S011",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 12 to add."
+  },
+  {
+   "id": "S012",
+   "narration": "Here are the pitfalls in this lab. One: Putting anything else in the gateway subnet the App Gateway requires a subnet it owns completely \u2014 a NIC or VM in snet-appgw makes gateway creation fail. Two: Name mismatches between rule and map url_path_map_name in the routing rule must equal the url_path_map's name exactly \u2014 urlpaths here. One typo and the gateway never starts. Three: Forgetting the default pool a request whose path matches no rule doesn't get dropped \u2014 it goes to the map's default. No default, no routing."
+  },
+  {
+   "id": "S013",
+   "narration": "Quick recap \u2014 One: url_path_map plus path_rule blocks route by URL path. Two: PathBasedRouting on the rule turns on the map. Three: Unmatched paths fall through to the default pool. Four: Each pool holds a backend NIC's private IP by index. Five: The gateway keeps a dedicated, empty subnet."
+  },
+  {
+   "id": "S014",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure."
+  },
+  {
+   "id": "S015",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below"
+  }
+ ]
+}

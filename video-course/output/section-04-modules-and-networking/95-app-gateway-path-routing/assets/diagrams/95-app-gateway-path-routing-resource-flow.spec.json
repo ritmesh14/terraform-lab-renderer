@@ -1,0 +1,54 @@
+{
+ "layers": [
+  [
+   "user"
+  ],
+  [
+   "agw"
+  ],
+  [
+   "pools"
+  ],
+  [
+   "vms"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "user",
+   "label": "browser: http://<ip>/images/ or /video/ or anything"
+  },
+  {
+   "id": "agw",
+   "label": "appgw-path (listener + url_path_map)"
+  },
+  {
+   "id": "pools",
+   "label": "be-images | be-video | be-default"
+  },
+  {
+   "id": "vms",
+   "label": "vm-be-0 | vm-be-1 | vm-be-2 (nginx)"
+  }
+ ],
+ "edges": [
+  {
+   "id": "user-agw",
+   "from": "user",
+   "to": "agw",
+   "label": "one public IP, port 80"
+  },
+  {
+   "id": "agw-pools",
+   "from": "agw",
+   "to": "pools",
+   "label": "path_rule match"
+  },
+  {
+   "id": "pools-vms",
+   "from": "pools",
+   "to": "vms",
+   "label": "one private IP each"
+  }
+ ]
+}

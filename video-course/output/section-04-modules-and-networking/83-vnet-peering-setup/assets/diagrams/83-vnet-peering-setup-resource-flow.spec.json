@@ -1,0 +1,58 @@
+{
+ "layers": [
+  [
+   "root"
+  ],
+  [
+   "hub",
+   "spoke"
+  ],
+  [
+   "out"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "root",
+   "label": "root main.tf (one config, two regions)"
+  },
+  {
+   "id": "hub",
+   "label": "hub: rg-hub + vnet-hub 10.20.0.0/16 + snet-hub"
+  },
+  {
+   "id": "spoke",
+   "label": "spoke: rg-spoke + vnet-spoke 10.21.0.0/16 + snet-spoke"
+  },
+  {
+   "id": "out",
+   "label": "outputs: hub_id + spoke_id"
+  }
+ ],
+ "edges": [
+  {
+   "id": "root-hub",
+   "from": "root",
+   "to": "hub",
+   "label": "creates"
+  },
+  {
+   "id": "root-spoke",
+   "from": "root",
+   "to": "spoke",
+   "label": "creates"
+  },
+  {
+   "id": "hub-out",
+   "from": "hub",
+   "to": "out",
+   "label": "hub_id"
+  },
+  {
+   "id": "spoke-out",
+   "from": "spoke",
+   "to": "out",
+   "label": "spoke_id"
+  }
+ ]
+}

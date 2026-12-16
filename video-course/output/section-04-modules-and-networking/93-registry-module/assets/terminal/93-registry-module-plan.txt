@@ -1,0 +1,14 @@
+Terraform used the selected providers to generate the following execution
+plan.
+
+  # module.network.azurerm_virtual_network.vnet will be created
+  # module.network.azurerm_subnet.subnet_for_each["app"] will be created
+  # module.network.azurerm_subnet.subnet_for_each["web"] will be created
+  + resource "azurerm_virtual_network" "vnet" {
+      + address_space = [
+          "10.33.0.0/16",
+        ]
+      + name          = "acctvnet"
+    }
+
+Plan: 3 to add, 0 to change, 0 to destroy.

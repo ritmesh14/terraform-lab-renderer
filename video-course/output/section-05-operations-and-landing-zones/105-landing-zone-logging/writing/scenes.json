@@ -1,0 +1,273 @@
+{
+ "episode": "105-landing-zone-logging",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "Lab one hundred five gives the landing zone a memory: a Log Analytics workspace to query, a storage account to archive \u2014 the two destinations every later layer reports to.",
+   "audio": "audio/S001.mp3",
+   "title": "Central Logging: The Zone's Memory",
+   "lesson_label": "Section 5 \u00b7 Operations and landing zones"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: The workspace is the query store. Two: The storage account is the archive. Three: random_string is stateful. Four: Logging lives in the security group.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "KQL runs against it; thirty-day retention holds the hot window",
+    "cheap long-term retention for logs that age out",
+    "saved in state, so globally unique names stay stable across plans",
+    "the zone's designated home for who-knows-what-happened"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "Groups exist and packets can move \u2014 but nothing records what happens inside the zone yet. This layer adds central observability: one workspace everything will query, one archive for what ages out. Note where it lands: the security group. In a landing zone, logging is a security concern. The next layer adds the first real workload storage, and later the arc's database will stream its telemetry straight into the workspace built here.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 105-landing-zone-logging under Section five, Operations and landing zones, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-05-operations-and-landing-zones\n          \u2514\u2500\u2500 105-landing-zone-logging\n              \u251c\u2500\u2500 main.tf\n              \u251c\u2500\u2500 terraform.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-05-operations-and-landing-zones/105-landing-zone-logging"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "Logging lands in the security group \u2014 the zone's home for audit and telemetry. The Log Analytics workspace is the query-everything store: KQL runs here, retention is thirty days, and every diagnostic setting in the zone will point at this one id. The storage account beside it is the long-term archive \u2014 cheap retention for logs that age out of the workspace window, TLS one point two minimum.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/105-landing-zone-logging-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "Logging lands in the security group \u2014 the zone's home for audit and telemetry.",
+     "nodes": [
+      "rg"
+     ],
+     "edges": []
+    },
+    {
+     "narration": "The Log Analytics workspace is the query-everything store: KQL runs here, retention is thirty days, and every diagnostic setting in the zone will point at this one id.",
+     "nodes": [
+      "la"
+     ],
+     "edges": [
+      "rg-la"
+     ]
+    },
+    {
+     "narration": "The storage account beside it is the long-term archive \u2014 cheap retention for logs that age out of the workspace window, TLS one point two minimum.",
+     "nodes": [
+      "st"
+     ],
+     "edges": [
+      "rg-st"
+     ]
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "A stateful random string \u2014 saved in state, so it only changes on destroy. Globally unique names that stay stable across every plan. The security resource group \u2014 the natural home for logging in a landing zone.",
+   "audio": "audio/S006.mp3",
+   "source_file": "main.tf",
+   "start_line": 5,
+   "end_line": 18,
+   "highlight_lines": [
+    5,
+    6,
+    8,
+    9
+   ],
+   "asset": "assets/code/105-landing-zone-logging-suffix-rg.png",
+   "steps": [
+    {
+     "narration": "A stateful random string \u2014 saved in state, so it only changes on destroy. Globally unique names that stay stable across every plan.",
+     "active_lines": [
+      5,
+      6,
+      8,
+      9
+     ],
+     "active_tokens": [
+      "random_string",
+      "length"
+     ]
+    },
+    {
+     "narration": "The security resource group \u2014 the natural home for logging in a landing zone.",
+     "active_lines": [
+      14,
+      15,
+      16,
+      17
+     ],
+     "active_tokens": [
+      "azurerm_resource_group",
+      "rg-lz-sec"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "The Log Analytics workspace \u2014 the landing zone's query-everything store. Diagnostic settings from later layers point at it; KQL queries run here. PerGB2018 pricing, thirty-day retention \u2014 the workspace holds the hot window you actually query.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 20,
+   "end_line": 29,
+   "highlight_lines": [
+    20,
+    21,
+    22,
+    24
+   ],
+   "asset": "assets/code/105-landing-zone-logging-workspace.png",
+   "steps": [
+    {
+     "narration": "The Log Analytics workspace \u2014 the landing zone's query-everything store. Diagnostic settings from later layers point at it; KQL queries run here.",
+     "active_lines": [
+      20,
+      21,
+      22,
+      24
+     ],
+     "active_tokens": [
+      "azurerm_log_analytics_workspace",
+      "log-lz-"
+     ]
+    },
+    {
+     "narration": "PerGB2018 pricing, thirty-day retention \u2014 the workspace holds the hot window you actually query.",
+     "active_lines": [
+      27,
+      28
+     ],
+     "active_tokens": [
+      "PerGB2018",
+      "retention_in_days"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "The archive storage account: cheap long-term retention for logs that exceed the workspace's thirty-day window. Standard tier, LRS replication, and minimum TLS version one point two \u2014 a landing zone doesn't ship with downgrade attacks enabled. Two outputs: the workspace resource id \u2014 the destination diagnostic settings need \u2014 and the storage account name for the archive path.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 31,
+   "end_line": 46,
+   "highlight_lines": [
+    31,
+    32,
+    33,
+    35
+   ],
+   "asset": "assets/code/105-landing-zone-logging-archive.png",
+   "steps": [
+    {
+     "narration": "The archive storage account: cheap long-term retention for logs that exceed the workspace's thirty-day window.",
+     "active_lines": [
+      31,
+      32,
+      33,
+      35
+     ],
+     "active_tokens": [
+      "azurerm_storage_account",
+      "lower("
+     ]
+    },
+    {
+     "narration": "Standard tier, LRS replication, and minimum TLS version one point two \u2014 a landing zone doesn't ship with downgrade attacks enabled.",
+     "active_lines": [
+      38,
+      39,
+      40
+     ],
+     "active_tokens": [
+      "account_replication_type",
+      "min_tls_version"
+     ]
+    },
+    {
+     "narration": "Two outputs: the workspace resource id \u2014 the destination diagnostic settings need \u2014 and the storage account name for the archive path.",
+     "active_lines": [
+      43,
+      44,
+      45,
+      46
+     ],
+     "active_tokens": [
+      "workspace_id",
+      "logs_sa"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 4 to add.",
+   "audio": "audio/S009.mp3",
+   "asset": "assets/terminal/105-landing-zone-logging-plan.svg"
+  },
+  {
+   "id": "S010",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: Expecting logs to appear by themselves a workspace collects NOTHING on its own \u2014 resources only land in it once a diagnostic setting wires them in, a later layer of this arc. Two: Globally unique names without a stateful suffix workspace and storage names are global in Azure \u2014 the stateful random_string keeps them collision-free AND stable; a timestamp-based suffix would replace them every plan. Three: Storage account name rules lowercase, three to twenty-four characters \u2014 that's why the name is lower()ed and suffix-trimmed before it ships.",
+   "audio": "audio/S010.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "Workspace = destination; diagnostic settings = the wire",
+    "Stateful suffix, not a timestamp",
+    "lower() + short suffix = a valid storage name"
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: The workspace is the zone's query store \u2014 KQL runs there. Two: Thirty-day retention covers the hot window. Three: The storage account archives what ages out. Four: random_string is stateful \u2014 stable unique names. Five: Logging lives in the security resource group.",
+   "audio": "audio/S011.mp3",
+   "numbered": true,
+   "points": [
+    "The workspace is the zone's query store \u2014 KQL runs there",
+    "Thirty-day retention covers the hot window",
+    "The storage account archives what ages out",
+    "random_string is stateful \u2014 stable unique names",
+    "Logging lives in the security resource group"
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S012.mp3"
+  },
+  {
+   "id": "S013",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S013.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-05-operations-and-landing-zones/105-landing-zone-logging"
+  }
+ ]
+}

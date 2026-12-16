@@ -1,0 +1,9 @@
+{
+ "mode": "illustrative",
+ "command": "terraform plan",
+ "output_file": "100-log-analytics-plan.txt",
+ "highlight": [
+  "azurerm_log_analytics_workspace",
+  "Plan: 3 to add"
+ ]
+}

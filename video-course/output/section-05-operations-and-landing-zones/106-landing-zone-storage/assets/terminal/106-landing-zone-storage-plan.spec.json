@@ -1,0 +1,9 @@
+{
+ "mode": "illustrative",
+ "command": "terraform plan",
+ "output_file": "106-landing-zone-storage-plan.txt",
+ "highlight": [
+  "allow_nested_items_to_be_public",
+  "Plan: 5 to add"
+ ]
+}

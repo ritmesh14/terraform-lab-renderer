@@ -1,0 +1,19 @@
+Terraform used the selected providers to generate the following execution
+plan.
+
+Terraform will perform the following actions:
+
+  # azurerm_resource_group.network will be created
+  + resource "azurerm_resource_group" "network" {
+      + location = "eastus"
+      + name     = "rg-app1-net"
+      + tags     = {
+          + landing_zone = "app1"
+          + managedby    = "terraform"
+        }
+    }
+
+  # azurerm_resource_group.data will be created
+  # azurerm_resource_group.security will be created
+
+Plan: 3 to add, 0 to change, 0 to destroy.

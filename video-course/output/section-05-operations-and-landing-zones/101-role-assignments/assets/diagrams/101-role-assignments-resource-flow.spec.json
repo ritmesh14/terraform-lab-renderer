@@ -1,0 +1,41 @@
+{
+ "layers": [
+  [
+   "who"
+  ],
+  [
+   "ra"
+  ],
+  [
+   "scope"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "who",
+   "label": "data azurerm_client_config \u2192 object_id"
+  },
+  {
+   "id": "ra",
+   "label": "azurerm_role_assignment: Reader"
+  },
+  {
+   "id": "scope",
+   "label": "rg-rbac (the scope)"
+  }
+ ],
+ "edges": [
+  {
+   "id": "who-ra",
+   "from": "who",
+   "to": "ra",
+   "label": "principal_id"
+  },
+  {
+   "id": "ra-scope",
+   "from": "ra",
+   "to": "scope",
+   "label": "scope"
+  }
+ ]
+}

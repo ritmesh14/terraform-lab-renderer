@@ -1,0 +1,52 @@
+{
+ "layers": [
+  [
+   "cc",
+   "rg"
+  ],
+  [
+   "kv"
+  ],
+  [
+   "sec"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "cc",
+   "label": "data.azurerm_client_config (tenant + object id)"
+  },
+  {
+   "id": "rg",
+   "label": "rg-lz-kv"
+  },
+  {
+   "id": "kv",
+   "label": "kv-lz-<suffix> (soft delete 7d, no purge)"
+  },
+  {
+   "id": "sec",
+   "label": "secret sql-admin-password"
+  }
+ ],
+ "edges": [
+  {
+   "id": "rg-kv",
+   "from": "rg",
+   "to": "kv",
+   "label": "security home"
+  },
+  {
+   "id": "cc-kv",
+   "from": "cc",
+   "to": "kv",
+   "label": "tenant + access policy"
+  },
+  {
+   "id": "kv-sec",
+   "from": "kv",
+   "to": "sec",
+   "label": "stores"
+  }
+ ]
+}

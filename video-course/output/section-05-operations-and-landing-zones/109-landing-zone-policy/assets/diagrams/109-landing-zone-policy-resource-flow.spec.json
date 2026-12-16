@@ -1,0 +1,52 @@
+{
+ "layers": [
+  [
+   "rg",
+   "def"
+  ],
+  [
+   "asg"
+  ],
+  [
+   "deny"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "rg",
+   "label": "rg-lz-policy (the scope)"
+  },
+  {
+   "id": "def",
+   "label": "data: built-in Allowed storage account SKUs"
+  },
+  {
+   "id": "asg",
+   "label": "assignment: deny at RG scope (SKUs as JSON)"
+  },
+  {
+   "id": "deny",
+   "label": "Standard_ZRS deploy \u2192 refused"
+  }
+ ],
+ "edges": [
+  {
+   "id": "rg-asg",
+   "from": "rg",
+   "to": "asg",
+   "label": "resource_group_id"
+  },
+  {
+   "id": "def-asg",
+   "from": "def",
+   "to": "asg",
+   "label": "policy_definition_id"
+  },
+  {
+   "id": "asg-deny",
+   "from": "asg",
+   "to": "deny",
+   "label": "effect: deny"
+  }
+ ]
+}

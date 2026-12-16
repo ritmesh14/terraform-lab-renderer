@@ -1,0 +1,16 @@
+Terraform used the selected providers to generate the following execution
+plan.
+
+  # azurerm_resource_group.this will be created
+  # azurerm_monitor_action_group.this will be created
+  # azurerm_monitor_metric_alert.cpu will be created
+  + resource "azurerm_monitor_metric_alert" "cpu" {
+      + name        = "alert-cpu-high"
+      + scopes      = [
+          "/subscriptions/.../rg-monitor/providers/Microsoft.Compute/virtualMachines/vm-monitor",
+        ]
+      + severity    = 2
+      + window_size = "PT5M"
+    }
+
+Plan: 3 to add, 0 to change, 0 to destroy.

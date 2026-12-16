@@ -1,0 +1,54 @@
+{
+ "layers": [
+  [
+   "sub"
+  ],
+  [
+   "alert"
+  ],
+  [
+   "ag"
+  ],
+  [
+   "hook"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "sub",
+   "label": "subscription (data source) \u2014 control-plane events"
+  },
+  {
+   "id": "alert",
+   "label": "activity log alert alert-rg-delete"
+  },
+  {
+   "id": "ag",
+   "label": "action group ag-rg-delete"
+  },
+  {
+   "id": "hook",
+   "label": "webhook endpoint (var.webhook_url)"
+  }
+ ],
+ "edges": [
+  {
+   "id": "sub-alert",
+   "from": "sub",
+   "to": "alert",
+   "label": "scopes"
+  },
+  {
+   "id": "alert-ag",
+   "from": "alert",
+   "to": "ag",
+   "label": "action"
+  },
+  {
+   "id": "ag-hook",
+   "from": "ag",
+   "to": "hook",
+   "label": "service_uri POST"
+  }
+ ]
+}

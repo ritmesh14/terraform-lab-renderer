@@ -1,0 +1,9 @@
+{
+ "mode": "illustrative",
+ "command": "terraform plan",
+ "output_file": "98-monitor-infra-plan.txt",
+ "highlight": [
+  "azurerm_linux_virtual_machine",
+  "Plan: 5 to add"
+ ]
+}

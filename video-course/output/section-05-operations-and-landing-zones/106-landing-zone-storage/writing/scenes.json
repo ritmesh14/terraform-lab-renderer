@@ -1,0 +1,274 @@
+{
+ "episode": "106-landing-zone-storage",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "Lab one hundred six adds the first workload layer: one general-purpose v2 storage account, two private containers, and a switch that makes a public blob impossible \u2014 even if a container asks for one.",
+   "audio": "audio/S001.mp3",
+   "title": "Hardened Storage for App Data",
+   "lesson_label": "Section 5 \u00b7 Operations and landing zones"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: v2 accounts with private containers. Two: The account-level public switch. Three: TLS one point two minimum. Four: Storage names are global and lowercase.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "uploads and archive, both locked",
+    "allow_nested_items_to_be_public = false overrides every container",
+    "older clients are refused, not tolerated",
+    "lower() plus the stateful suffix keeps them valid and stable"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "The zone has its skeleton, a network, and a place to send logs. Now the first workload data lands \u2014 in the data group, naturally. This is a landing-zone storage layer, not just a bucket: the account refuses public blobs at the account level, enforces modern TLS, and names itself deterministically. The next layer adds the stateful core of the data tier: a SQL server and database.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 106-landing-zone-storage under Section five, Operations and landing zones, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-05-operations-and-landing-zones\n          \u2514\u2500\u2500 106-landing-zone-storage\n              \u251c\u2500\u2500 main.tf\n              \u251c\u2500\u2500 terraform.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-05-operations-and-landing-zones/106-landing-zone-storage"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "App data lands in the data group \u2014 the slot the foundation reserved for exactly this. One general-purpose v2 account, hardened: minimum TLS one point two, and the account-level switch that makes a public blob impossible. Two private containers \u2014 uploads for incoming data, archive for cold \u2014 both locked, both ready for the application.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/106-landing-zone-storage-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "App data lands in the data group \u2014 the slot the foundation reserved for exactly this.",
+     "nodes": [
+      "rg"
+     ],
+     "edges": []
+    },
+    {
+     "narration": "One general-purpose v2 account, hardened: minimum TLS one point two, and the account-level switch that makes a public blob impossible.",
+     "nodes": [
+      "sa"
+     ],
+     "edges": [
+      "rg-sa"
+     ]
+    },
+    {
+     "narration": "Two private containers \u2014 uploads for incoming data, archive for cold \u2014 both locked, both ready for the application.",
+     "nodes": [
+      "ups",
+      "arc"
+     ],
+     "edges": [
+      "sa-ups",
+      "sa-arc"
+     ]
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "The same stateful random string as the rest of the arc \u2014 stable names, no surprise replacements. The data resource group \u2014 the landing-zone home for application data.",
+   "audio": "audio/S006.mp3",
+   "source_file": "main.tf",
+   "start_line": 5,
+   "end_line": 17,
+   "highlight_lines": [
+    5,
+    6,
+    7,
+    8
+   ],
+   "asset": "assets/code/106-landing-zone-storage-suffix-rg.png",
+   "steps": [
+    {
+     "narration": "The same stateful random string as the rest of the arc \u2014 stable names, no surprise replacements.",
+     "active_lines": [
+      5,
+      6,
+      7,
+      8
+     ],
+     "active_tokens": [
+      "random_string",
+      "length"
+     ]
+    },
+    {
+     "narration": "The data resource group \u2014 the landing-zone home for application data.",
+     "active_lines": [
+      13,
+      14,
+      15,
+      16
+     ],
+     "active_tokens": [
+      "azurerm_resource_group",
+      "rg-lz-data"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "One general-purpose v2 storage account for the app's blobs \u2014 named lowercase with the stable suffix, because storage names are global, lowercase, three to twenty-four characters. The landing-zone hardening: minimum TLS one point two, and \u2014 the real lock \u2014 no blob inside this account may ever be made public, regardless of what a container's own setting says.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 19,
+   "end_line": 31,
+   "highlight_lines": [
+    19,
+    20,
+    22,
+    24
+   ],
+   "asset": "assets/code/106-landing-zone-storage-account.png",
+   "steps": [
+    {
+     "narration": "One general-purpose v2 storage account for the app's blobs \u2014 named lowercase with the stable suffix, because storage names are global, lowercase, three to twenty-four characters.",
+     "active_lines": [
+      19,
+      20,
+      22,
+      24
+     ],
+     "active_tokens": [
+      "azurerm_storage_account",
+      "lower("
+     ]
+    },
+    {
+     "narration": "The landing-zone hardening: minimum TLS one point two, and \u2014 the real lock \u2014 no blob inside this account may ever be made public, regardless of what a container's own setting says.",
+     "active_lines": [
+      28,
+      29,
+      30
+     ],
+     "active_tokens": [
+      "allow_nested_items_to_be_public",
+      "min_tls_version"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "Two containers \u2014 blob folders. Uploads is for incoming data. Archive holds the cold data. Both private \u2014 and with the account-level switch off, public is not even possible. The account name comes back out \u2014 it's what CLI commands and connection strings need.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 33,
+   "end_line": 47,
+   "highlight_lines": [
+    33,
+    34,
+    35,
+    37
+   ],
+   "asset": "assets/code/106-landing-zone-storage-containers.png",
+   "steps": [
+    {
+     "narration": "Two containers \u2014 blob folders. Uploads is for incoming data.",
+     "active_lines": [
+      33,
+      34,
+      35,
+      37
+     ],
+     "active_tokens": [
+      "azurerm_storage_container",
+      "uploads"
+     ]
+    },
+    {
+     "narration": "Archive holds the cold data. Both private \u2014 and with the account-level switch off, public is not even possible.",
+     "active_lines": [
+      40,
+      41,
+      43
+     ],
+     "active_tokens": [
+      "archive",
+      "private"
+     ]
+    },
+    {
+     "narration": "The account name comes back out \u2014 it's what CLI commands and connection strings need.",
+     "active_lines": [
+      46,
+      47
+     ],
+     "active_tokens": [
+      "storage_name",
+      "azurerm_storage_account.app.name"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 5 to add.",
+   "audio": "audio/S009.mp3",
+   "asset": "assets/terminal/106-landing-zone-storage-plan.svg"
+  },
+  {
+   "id": "S010",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: Trusting container_access_type alone private containers are necessary but NOT sufficient \u2014 a nested blob can still flip public unless allow_nested_items_to_be_public is false. That account-level switch is the real lock. Two: Renaming the account by hand the random suffix lives in state \u2014 leave it alone and the name survives every plan; force a new suffix and every reference to the account follows it. Three: Old clients versus TLS 1.2 minimum TLS one point two refuses legacy clients outright \u2014 that's the point of a landing-zone default, but expect old tooling to fail loudly.",
+   "audio": "audio/S010.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "The account-level switch is the real lock",
+    "The suffix changes only when the resource is replaced",
+    "Hardened defaults break old clients, on purpose"
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: A v2 account with two private containers: uploads, archive. Two: allow_nested_items_to_be_public = false is the real lock. Three: Minimum TLS one point two is enforced at the account level. Four: Storage names: lowercase, global, suffix-stabilized. Five: App data lives in the data group of the zone.",
+   "audio": "audio/S011.mp3",
+   "numbered": true,
+   "points": [
+    "A v2 account with two private containers: uploads, archive",
+    "allow_nested_items_to_be_public = false is the real lock",
+    "Minimum TLS one point two is enforced at the account level",
+    "Storage names: lowercase, global, suffix-stabilized",
+    "App data lives in the data group of the zone"
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S012.mp3"
+  },
+  {
+   "id": "S013",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S013.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-05-operations-and-landing-zones/106-landing-zone-storage"
+  }
+ ]
+}

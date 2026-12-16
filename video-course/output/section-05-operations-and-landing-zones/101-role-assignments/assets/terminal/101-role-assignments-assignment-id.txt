@@ -1,0 +1,1 @@
+"/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-rbac/providers/Microsoft.Authorization/roleAssignments/1a2b3c4d-5e6f-7a8b-9c0d-1e2f3a4b5c6d"

@@ -1,0 +1,18 @@
+Terraform used the selected providers to generate the following execution
+plan.
+
+  # random_string.suffix will be created
+
+  # azurerm_resource_group.data will be created
+
+  # azurerm_storage_account.app will be created
+  + resource "azurerm_storage_account" "app" {
+      + allow_nested_items_to_be_public = false
+      + min_tls_version                 = "TLS1_2"
+      + name                              = "stlzappa1b2c3"
+    }
+
+  # azurerm_storage_container.uploads will be created
+  # azurerm_storage_container.archive will be created
+
+Plan: 5 to add, 0 to change, 0 to destroy.

@@ -1,0 +1,9 @@
+azurerm_storage_account.noncompliant: creating Storage Account "stbadsku":
+storage.AccountsClient#Create: Failure responding to request:
+StatusCode=403 -- Original Error: Code="RequestDisallowedByPolicy"
+Message="Resource 'stbadsku' was disallowed by policy.
+Policy assignment: allowed-storage-skus.
+Policy definition: Allowed storage account SKUs."
+
+Error: creating Storage Account: the resource was disallowed by policy
+assignment "allowed-storage-skus"

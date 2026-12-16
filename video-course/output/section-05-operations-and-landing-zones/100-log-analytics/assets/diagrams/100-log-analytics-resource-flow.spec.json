@@ -1,0 +1,41 @@
+{
+ "layers": [
+  [
+   "res"
+  ],
+  [
+   "ws"
+  ],
+  [
+   "kql"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "res",
+   "label": "your resources (VMs, storage, apps)"
+  },
+  {
+   "id": "ws",
+   "label": "workspace log-<suffix>: PerGB2018, 30-day retention"
+  },
+  {
+   "id": "kql",
+   "label": "KQL queries in the Logs blade"
+  }
+ ],
+ "edges": [
+  {
+   "id": "res-ws",
+   "from": "res",
+   "to": "ws",
+   "label": "diagnostic setting (lab 111)"
+  },
+  {
+   "id": "ws-kql",
+   "from": "ws",
+   "to": "kql",
+   "label": "query once data lands"
+  }
+ ]
+}

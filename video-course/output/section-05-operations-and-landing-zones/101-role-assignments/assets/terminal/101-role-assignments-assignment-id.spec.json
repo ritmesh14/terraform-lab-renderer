@@ -1,0 +1,8 @@
+{
+ "mode": "illustrative",
+ "command": "terraform output assignment_id",
+ "output_file": "101-role-assignments-assignment-id.txt",
+ "highlight": [
+  "Microsoft.Authorization/roleAssignments"
+ ]
+}

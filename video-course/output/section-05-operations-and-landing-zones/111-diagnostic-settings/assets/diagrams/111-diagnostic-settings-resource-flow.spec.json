@@ -1,0 +1,52 @@
+{
+ "layers": [
+  [
+   "app"
+  ],
+  [
+   "diag"
+  ],
+  [
+   "la",
+   "arch"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "app",
+   "label": "storage account stdiagapp (the watched resource)"
+  },
+  {
+   "id": "diag",
+   "label": "diagnostic setting diag-to-loganalytics"
+  },
+  {
+   "id": "la",
+   "label": "Log Analytics workspace log-diag (queryable)"
+  },
+  {
+   "id": "arch",
+   "label": "archive account stdiag (unwired here)"
+  }
+ ],
+ "edges": [
+  {
+   "id": "app-diag",
+   "from": "app",
+   "to": "diag",
+   "label": "target_resource_id"
+  },
+  {
+   "id": "diag-la",
+   "from": "diag",
+   "to": "la",
+   "label": "log_analytics_workspace_id"
+  },
+  {
+   "id": "diag-arch",
+   "from": "diag",
+   "to": "arch",
+   "label": "storage_account_id (optional)"
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+Terraform used the selected providers to generate the following execution
+plan.
+
+  # random_string.suffix will be created
+  # azurerm_resource_group.this will be created
+  # azurerm_log_analytics_workspace.this will be created
+  + resource "azurerm_log_analytics_workspace" "this" {
+      + name              = "log-9f3x2a"
+      + retention_in_days = 30
+      + sku               = "PerGB2018"
+    }
+
+Plan: 3 to add, 0 to change, 0 to destroy.

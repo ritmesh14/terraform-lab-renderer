@@ -1,0 +1,310 @@
+{
+ "episode": "104-landing-zone-vnet",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "Lab one hundred four gives the foundation a network: a hub VNet, two spoke VNets, and one-directional peerings that make the hub the router of the landing zone.",
+   "audio": "audio/S001.mp3",
+   "title": "Hub and Spoke: The Zone Network",
+   "lesson_label": "Section 5 \u00b7 Operations and landing zones"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: Hub and spoke is the landing-zone topology. Two: Peering is one resource per direction. Three: allow_forwarded_traffic makes the hub a router. Four: Address spaces must never overlap.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "a hub for shared services, one spoke per concern",
+    "the hub-to-data object lets the HUB see the spoke \u2014 nothing more",
+    "spokes accept traffic the hub forwards from elsewhere",
+    "10.40, 10.41, 10.42 \u2014 disjoint /16s by design"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "The foundation reserved a group for network, one for data, one for security. This episode fills the network slot with the classic landing-zone topology: a hub that would host firewalls and gateways, and two spokes that reach everything THROUGH it. The hub can route for the spokes because the peerings allow forwarded traffic. Once packets can move, the next question is who watches them \u2014 that's the logging layer, next episode.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 104-landing-zone-vnet under Section five, Operations and landing zones, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-05-operations-and-landing-zones\n          \u2514\u2500\u2500 104-landing-zone-vnet\n              \u251c\u2500\u2500 main.tf\n              \u251c\u2500\u2500 terraform.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-05-operations-and-landing-zones/104-landing-zone-vnet"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "The topology lands in the network group \u2014 the slot the foundation reserved for it. The hub VNet at ten forty \u2014 in a real landing zone this hosts the firewall, the VPN gateway, the DNS resolvers every spoke depends on. Two peering objects, one per spoke \u2014 each one-directional, each allowing forwarded traffic so the hub can route. The spokes: data at ten forty-one, security at ten forty-two \u2014 disjoint ranges so nothing ever collides.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/104-landing-zone-vnet-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "The topology lands in the network group \u2014 the slot the foundation reserved for it.",
+     "nodes": [
+      "rg"
+     ],
+     "edges": []
+    },
+    {
+     "narration": "The hub VNet at ten forty \u2014 in a real landing zone this hosts the firewall, the VPN gateway, the DNS resolvers every spoke depends on.",
+     "nodes": [
+      "hub"
+     ],
+     "edges": [
+      "rg-hub"
+     ]
+    },
+    {
+     "narration": "Two peering objects, one per spoke \u2014 each one-directional, each allowing forwarded traffic so the hub can route.",
+     "nodes": [
+      "pd",
+      "ps"
+     ],
+     "edges": [
+      "hub-pd",
+      "hub-ps"
+     ]
+    },
+    {
+     "narration": "The spokes: data at ten forty-one, security at ten forty-two \u2014 disjoint ranges so nothing ever collides.",
+     "nodes": [
+      "sd",
+      "ss"
+     ],
+     "edges": [
+      "pd-sd",
+      "ps-ss"
+     ]
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3",
+    "audio/S005.step4.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "The network resource group \u2014 the topology's home, named to match the landing-zone convention. The hub VNet \u2014 ten forty dot zero \u2014 where shared services like firewalls and gateways would live. Its range must not overlap the spokes.",
+   "audio": "audio/S006.mp3",
+   "source_file": "main.tf",
+   "start_line": 5,
+   "end_line": 18,
+   "highlight_lines": [
+    5,
+    6,
+    7,
+    8
+   ],
+   "asset": "assets/code/104-landing-zone-vnet-hub.png",
+   "steps": [
+    {
+     "narration": "The network resource group \u2014 the topology's home, named to match the landing-zone convention.",
+     "active_lines": [
+      5,
+      6,
+      7,
+      8
+     ],
+     "active_tokens": [
+      "azurerm_resource_group",
+      "rg-lz-net"
+     ]
+    },
+    {
+     "narration": "The hub VNet \u2014 ten forty dot zero \u2014 where shared services like firewalls and gateways would live. Its range must not overlap the spokes.",
+     "active_lines": [
+      11,
+      12,
+      13,
+      14,
+      17
+     ],
+     "active_tokens": [
+      "azurerm_virtual_network",
+      "vnet-lz-hub",
+      "10.40.0.0/16"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "First spoke: the data network, ten forty-one \u2014 where the data-tier resources attach later in this arc. Second spoke: the security network, ten forty-two \u2014 the home for security tooling the arc adds later.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 20,
+   "end_line": 34,
+   "highlight_lines": [
+    20,
+    21,
+    22,
+    25
+   ],
+   "asset": "assets/code/104-landing-zone-vnet-spokes.png",
+   "steps": [
+    {
+     "narration": "First spoke: the data network, ten forty-one \u2014 where the data-tier resources attach later in this arc.",
+     "active_lines": [
+      20,
+      21,
+      22,
+      25
+     ],
+     "active_tokens": [
+      "azurerm_virtual_network",
+      "vnet-lz-data",
+      "10.41.0.0/16"
+     ]
+    },
+    {
+     "narration": "Second spoke: the security network, ten forty-two \u2014 the home for security tooling the arc adds later.",
+     "active_lines": [
+      28,
+      29,
+      30,
+      33
+     ],
+     "active_tokens": [
+      "vnet-lz-sec",
+      "10.42.0.0/16"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "Peering is one-directional per resource: this object only lets the HUB see the data spoke. allow_virtual_network_access lets the two ranges talk; allow_forwarded_traffic accepts traffic the hub forwards from elsewhere \u2014 that's what makes a hub a router. The security spoke gets the same one-directional object, hub-to-sec. Full bidirectional peering would add spoke-to-hub objects too; this lab keeps it simple. Three ids come back out \u2014 hub and both spokes \u2014 so later layers attach services by ID.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 36,
+   "end_line": 61,
+   "highlight_lines": [
+    36,
+    37,
+    39,
+    40,
+    43
+   ],
+   "asset": "assets/code/104-landing-zone-vnet-peering.png",
+   "steps": [
+    {
+     "narration": "Peering is one-directional per resource: this object only lets the HUB see the data spoke.",
+     "active_lines": [
+      36,
+      37,
+      39,
+      40,
+      43
+     ],
+     "active_tokens": [
+      "azurerm_virtual_network_peering",
+      "hub-to-data",
+      "remote_virtual_network_id"
+     ]
+    },
+    {
+     "narration": "allow_virtual_network_access lets the two ranges talk; allow_forwarded_traffic accepts traffic the hub forwards from elsewhere \u2014 that's what makes a hub a router.",
+     "active_lines": [
+      44,
+      45
+     ],
+     "active_tokens": [
+      "allow_virtual_network_access",
+      "allow_forwarded_traffic"
+     ]
+    },
+    {
+     "narration": "The security spoke gets the same one-directional object, hub-to-sec. Full bidirectional peering would add spoke-to-hub objects too; this lab keeps it simple.",
+     "active_lines": [
+      48,
+      49,
+      50,
+      52,
+      55
+     ],
+     "active_tokens": [
+      "hub_sec",
+      "hub-to-sec",
+      "allow_forwarded_traffic"
+     ]
+    },
+    {
+     "narration": "Three ids come back out \u2014 hub and both spokes \u2014 so later layers attach services by ID.",
+     "active_lines": [
+      58,
+      59,
+      60,
+      61
+     ],
+     "active_tokens": [
+      "hub_id",
+      "spoke_data",
+      "spoke_sec"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 6 to add.",
+   "audio": "audio/S009.mp3",
+   "asset": "assets/terminal/104-landing-zone-vnet-plan.svg"
+  },
+  {
+   "id": "S010",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: Assuming peering is two-way each object is one direction \u2014 the spoke cannot see the hub until you add a second, reversed object. Full bidirectional peering is twice the resources. Two: Overlapping address spaces Azure validates peering ranges \u2014 a spoke whose range overlaps the hub cannot join the topology at all. Three: Renaming a VNet casually peerings reference the hub by name \u2014 a rename forces the peerings to follow, and any VNet name change is a replace.",
+   "audio": "audio/S010.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "One peering object = one direction",
+    "Disjoint CIDRs before you peer",
+    "VNet names are load-bearing"
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: Hub and spoke is the landing-zone network topology. Two: A peering resource is one-directional. Three: allow_forwarded_traffic lets the hub route for spokes. Four: Hub and spoke ranges must stay disjoint. Five: The hub would host shared services in a real zone.",
+   "audio": "audio/S011.mp3",
+   "numbered": true,
+   "points": [
+    "Hub and spoke is the landing-zone network topology",
+    "A peering resource is one-directional",
+    "allow_forwarded_traffic lets the hub route for spokes",
+    "Hub and spoke ranges must stay disjoint",
+    "The hub would host shared services in a real zone"
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S012.mp3"
+  },
+  {
+   "id": "S013",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S013.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-05-operations-and-landing-zones/104-landing-zone-vnet"
+  }
+ ]
+}

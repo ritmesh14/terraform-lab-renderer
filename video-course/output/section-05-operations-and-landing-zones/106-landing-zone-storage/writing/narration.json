@@ -1,0 +1,57 @@
+{
+ "episode": "106-landing-zone-storage",
+ "scenes": [
+  {
+   "id": "S001",
+   "narration": "Lab one hundred six adds the first workload layer: one general-purpose v2 storage account, two private containers, and a switch that makes a public blob impossible \u2014 even if a container asks for one."
+  },
+  {
+   "id": "S002",
+   "narration": "Here's what you'll learn in this lesson. One: v2 accounts with private containers. Two: The account-level public switch. Three: TLS one point two minimum. Four: Storage names are global and lowercase."
+  },
+  {
+   "id": "S003",
+   "narration": "The zone has its skeleton, a network, and a place to send logs. Now the first workload data lands \u2014 in the data group, naturally. This is a landing-zone storage layer, not just a bucket: the account refuses public blobs at the account level, enforces modern TLS, and names itself deterministically. The next layer adds the stateful core of the data tier: a SQL server and database."
+  },
+  {
+   "id": "S004",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 106-landing-zone-storage under Section five, Operations and landing zones, and the files you'll see on screen are exactly the ones you'll open if you follow along."
+  },
+  {
+   "id": "S005",
+   "narration": "App data lands in the data group \u2014 the slot the foundation reserved for exactly this. One general-purpose v2 account, hardened: minimum TLS one point two, and the account-level switch that makes a public blob impossible. Two private containers \u2014 uploads for incoming data, archive for cold \u2014 both locked, both ready for the application."
+  },
+  {
+   "id": "S006",
+   "narration": "The same stateful random string as the rest of the arc \u2014 stable names, no surprise replacements. The data resource group \u2014 the landing-zone home for application data."
+  },
+  {
+   "id": "S007",
+   "narration": "One general-purpose v2 storage account for the app's blobs \u2014 named lowercase with the stable suffix, because storage names are global, lowercase, three to twenty-four characters. The landing-zone hardening: minimum TLS one point two, and \u2014 the real lock \u2014 no blob inside this account may ever be made public, regardless of what a container's own setting says."
+  },
+  {
+   "id": "S008",
+   "narration": "Two containers \u2014 blob folders. Uploads is for incoming data. Archive holds the cold data. Both private \u2014 and with the account-level switch off, public is not even possible. The account name comes back out \u2014 it's what CLI commands and connection strings need."
+  },
+  {
+   "id": "S009",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 5 to add."
+  },
+  {
+   "id": "S010",
+   "narration": "Here are the pitfalls in this lab. One: Trusting container_access_type alone private containers are necessary but NOT sufficient \u2014 a nested blob can still flip public unless allow_nested_items_to_be_public is false. That account-level switch is the real lock. Two: Renaming the account by hand the random suffix lives in state \u2014 leave it alone and the name survives every plan; force a new suffix and every reference to the account follows it. Three: Old clients versus TLS 1.2 minimum TLS one point two refuses legacy clients outright \u2014 that's the point of a landing-zone default, but expect old tooling to fail loudly."
+  },
+  {
+   "id": "S011",
+   "narration": "Quick recap \u2014 One: A v2 account with two private containers: uploads, archive. Two: allow_nested_items_to_be_public = false is the real lock. Three: Minimum TLS one point two is enforced at the account level. Four: Storage names: lowercase, global, suffix-stabilized. Five: App data lives in the data group of the zone."
+  },
+  {
+   "id": "S012",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure."
+  },
+  {
+   "id": "S013",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below"
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+{
+ "mode": "illustrative",
+ "command": "az group delete -n rg-locks",
+ "output_file": "102-resource-locks-az-delete.txt",
+ "highlight": [
+  "ScopeLocked"
+ ]
+}

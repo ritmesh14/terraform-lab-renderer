@@ -1,0 +1,309 @@
+{
+ "episode": "112-activity-log-alert",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "When someone deletes a resource group in your subscription, you want to know. Lab one hundred twelve watches the activity log \u2014 the subscription's control-plane record \u2014 and pushes a webhook the moment a deletion happens.",
+   "audio": "audio/S001.mp3",
+   "title": "Activity Log Alerts: Catching Events",
+   "lesson_label": "Section 5 \u00b7 Operations and landing zones"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: Activity-log alerts fire on events. Two: The subscription is the scope. Three: criteria match the log entry. Four: An action group holds the receivers.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "control-plane operations, not numbers over time like a metric alert",
+    "a data source feeds the subscription id \u2014 that's where the events live",
+    "category, operation_name, and level must all line up exactly",
+    "here a webhook \u2014 Azure POSTs the JSON alert payload to your URL"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "The last lab streamed a resource's logs into a workspace \u2014 that's the record. Alerting reads the record from the other end. And where the metric alerts you saw earlier in the course watch NUMBERS over time, an activity log alert watches EVENTS: operations that happened on the control plane. Someone deleting a resource group is an event. This lab catches it.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 112-activity-log-alert under Section five, Operations and landing zones, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-05-operations-and-landing-zones\n          \u2514\u2500\u2500 112-activity-log-alert\n              \u251c\u2500\u2500 main.tf\n              \u251c\u2500\u2500 variables.tf\n              \u251c\u2500\u2500 terraform.tfvars.example\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-05-operations-and-landing-zones/112-activity-log-alert"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "Control-plane events live at the subscription scope \u2014 the data source reads the one Terraform is signed into. The alert rule watches the whole subscription, matching Administrative-category resource-group deletions at Critical level. On a match, the action group is the notification channel that gets pinged. And the webhook receiver POSTs the JSON alert payload to your endpoint \u2014 Slack, Teams, or any receiver you point it at.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/112-activity-log-alert-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "Control-plane events live at the subscription scope \u2014 the data source reads the one Terraform is signed into.",
+     "nodes": [
+      "sub"
+     ],
+     "edges": []
+    },
+    {
+     "narration": "The alert rule watches the whole subscription, matching Administrative-category resource-group deletions at Critical level.",
+     "nodes": [
+      "alert"
+     ],
+     "edges": [
+      "sub-alert"
+     ]
+    },
+    {
+     "narration": "On a match, the action group is the notification channel that gets pinged.",
+     "nodes": [
+      "ag"
+     ],
+     "edges": [
+      "alert-ag"
+     ]
+    },
+    {
+     "narration": "And the webhook receiver POSTs the JSON alert payload to your endpoint \u2014 Slack, Teams, or any receiver you point it at.",
+     "nodes": [
+      "hook"
+     ],
+     "edges": [
+      "ag-hook"
+     ]
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3",
+    "audio/S005.step4.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "The webhook endpoint, from terraform dot tfvars \u2014 marked sensitive, because webhook URLs usually carry a secret token. A data source for the subscription Terraform is signed into \u2014 activity-log alerts are subscription-scoped, because that's where the events live. And the resource group holding the alerting pieces.",
+   "audio": "audio/S006.mp3",
+   "source_file": "main.tf",
+   "start_line": 19,
+   "end_line": 34,
+   "highlight_lines": [
+    21,
+    22,
+    23
+   ],
+   "asset": "assets/code/112-activity-log-alert-input-scope.png",
+   "steps": [
+    {
+     "narration": "The webhook endpoint, from terraform dot tfvars \u2014 marked sensitive, because webhook URLs usually carry a secret token.",
+     "active_lines": [
+      21,
+      22,
+      23
+     ],
+     "active_tokens": [
+      "variable \"webhook_url\"",
+      "type",
+      "sensitive"
+     ]
+    },
+    {
+     "narration": "A data source for the subscription Terraform is signed into \u2014 activity-log alerts are subscription-scoped, because that's where the events live.",
+     "active_lines": [
+      28
+     ],
+     "active_tokens": [
+      "data \"azurerm_subscription\""
+     ]
+    },
+    {
+     "narration": "And the resource group holding the alerting pieces.",
+     "active_lines": [
+      31,
+      32
+     ],
+     "active_tokens": [
+      "azurerm_resource_group",
+      "\"rg-activity-alert\""
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "The action group \u2014 the notification channel. Where the earlier alerting lab sent email, this one posts to a webhook. short_name is capped at twelve characters; it shows up in texts and push notifications. The receiver: a webhook. When it fires, Azure POSTs the whole JSON alert payload to var dot webhook_url.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 36,
+   "end_line": 47,
+   "highlight_lines": [
+    38,
+    39,
+    40,
+    41
+   ],
+   "asset": "assets/code/112-activity-log-alert-action-group.png",
+   "steps": [
+    {
+     "narration": "The action group \u2014 the notification channel. Where the earlier alerting lab sent email, this one posts to a webhook. short_name is capped at twelve characters; it shows up in texts and push notifications.",
+     "active_lines": [
+      38,
+      39,
+      40,
+      41
+     ],
+     "active_tokens": [
+      "azurerm_monitor_action_group",
+      "\"ag-rg-delete\"",
+      "short_name"
+     ]
+    },
+    {
+     "narration": "The receiver: a webhook. When it fires, Azure POSTs the whole JSON alert payload to var dot webhook_url.",
+     "active_lines": [
+      43,
+      44,
+      45
+     ],
+     "active_tokens": [
+      "webhook_receiver",
+      "service_uri",
+      "var.webhook_url"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "The alert itself. Location is the literal string global \u2014 the activity log is a global service. And scopes: the whole subscription, via the data source. The criteria must match the log entry exactly: category Administrative \u2014 control-plane writes and deletes \u2014 operation_name set to the exact ARM operation for deleting a resource group, and level Critical, because deletions are logged as Critical. On a match, the action block notifies the action group. And the action group's id is an output \u2014 so future alerts can reuse the same webhook channel.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 49,
+   "end_line": 77,
+   "highlight_lines": [
+    51,
+    52,
+    54,
+    55
+   ],
+   "asset": "assets/code/112-activity-log-alert-alert-rule.png",
+   "steps": [
+    {
+     "narration": "The alert itself. Location is the literal string global \u2014 the activity log is a global service. And scopes: the whole subscription, via the data source.",
+     "active_lines": [
+      51,
+      52,
+      54,
+      55
+     ],
+     "active_tokens": [
+      "azurerm_monitor_activity_log_alert",
+      "\"alert-rg-delete\"",
+      "\"global\"",
+      "data.azurerm_subscription.current.id"
+     ]
+    },
+    {
+     "narration": "The criteria must match the log entry exactly: category Administrative \u2014 control-plane writes and deletes \u2014 operation_name set to the exact ARM operation for deleting a resource group, and level Critical, because deletions are logged as Critical.",
+     "active_lines": [
+      61,
+      62,
+      63,
+      64,
+      65
+     ],
+     "active_tokens": [
+      "criteria",
+      "\"Administrative\"",
+      "operation_name",
+      "\"Critical\""
+     ]
+    },
+    {
+     "narration": "On a match, the action block notifies the action group.",
+     "active_lines": [
+      68,
+      69,
+      70
+     ],
+     "active_tokens": [
+      "action {",
+      "action_group_id",
+      "azurerm_monitor_action_group.this.id"
+     ]
+    },
+    {
+     "narration": "And the action group's id is an output \u2014 so future alerts can reuse the same webhook channel.",
+     "active_lines": [
+      72,
+      76
+     ],
+     "active_tokens": [
+      "description",
+      "output \"action_group_id\""
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 3 to add.",
+   "audio": "audio/S009.mp3",
+   "asset": "assets/terminal/112-activity-log-alert-plan.svg"
+  },
+  {
+   "id": "S010",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: A fuzzy operation_name criteria match the activity log entry EXACTLY \u2014 the long Microsoft-dot-Resources string is an ARM operation id, not a friendly name. One wrong word and the alert never fires. Two: Putting a region in location the activity log is a global service \u2014 location is the literal string global. A region name here is wrong at best and rejected at worst. Three: Forgetting the URL is a secret webhook URLs carry tokens that let anyone POST as you \u2014 sensitive keeps the value out of logs and outputs, but like every variable it still lives in state.",
+   "audio": "audio/S010.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "operation_name is an exact ARM string \u2014 copy it from the log",
+    "location = \"global\" \u2014 always, for activity-log alerts",
+    "sensitive hides it on screen; state still holds it"
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: Activity-log alerts fire on control-plane events, not metric values. Two: The data source supplies the subscription id \u2014 events live at that scope. Three: criteria line up category, operation_name, and level. Four: The action group holds the webhook receiver. Five: location is \"global\" \u2014 the activity log is a global service.",
+   "audio": "audio/S011.mp3",
+   "numbered": true,
+   "points": [
+    "Activity-log alerts fire on control-plane events, not metric values",
+    "The data source supplies the subscription id \u2014 events live at that scope",
+    "criteria line up category, operation_name, and level",
+    "The action group holds the webhook receiver",
+    "location is \"global\" \u2014 the activity log is a global service"
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S012.mp3"
+  },
+  {
+   "id": "S013",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S013.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-05-operations-and-landing-zones/112-activity-log-alert"
+  }
+ ]
+}

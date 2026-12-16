@@ -1,0 +1,19 @@
+Terraform used the selected providers to generate the following execution
+plan.
+
+Terraform will perform the following actions:
+
+  # random_string.suffix will be created
+  # azurerm_resource_group.this will be created
+  # azurerm_storage_account.this will be created
+  # azurerm_storage_container.data will be created
+  # azurerm_virtual_network.this will be created
+  # azurerm_subnet.web will be created
+  # azurerm_network_interface.vm will be created
+  # azurerm_linux_virtual_machine.vm will be created
+  # azurerm_role_assignment.vm_blob_reader will be created
+  + resource "azurerm_role_assignment" "vm_blob_reader" {
+      + role_definition_name = "Storage Blob Data Reader"
+    }
+
+Plan: 9 to add, 0 to change, 0 to destroy.

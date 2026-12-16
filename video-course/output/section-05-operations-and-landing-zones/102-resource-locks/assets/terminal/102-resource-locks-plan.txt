@@ -1,0 +1,14 @@
+Terraform used the selected providers to generate the following execution
+plan.
+
+  # random_string.suffix will be created
+  # azurerm_resource_group.this will be created
+  # azurerm_storage_account.this will be created
+  # azurerm_management_lock.st will be created
+  + resource "azurerm_management_lock" "st" {
+      + lock_level = "CanNotDelete"
+      + name       = "do-not-delete"
+      + scope      = "/subscriptions/.../storageAccounts/stlock9f3x2a"
+    }
+
+Plan: 4 to add, 0 to change, 0 to destroy.

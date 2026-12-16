@@ -1,0 +1,65 @@
+{
+ "layers": [
+  [
+   "vars"
+  ],
+  [
+   "srv"
+  ],
+  [
+   "fw",
+   "db"
+  ],
+  [
+   "diag"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "vars",
+   "label": "vars: sql_admin_password (sensitive) + log_workspace_id"
+  },
+  {
+   "id": "srv",
+   "label": "sql-lz-<suffix> server (v12, TLS 1.2)"
+  },
+  {
+   "id": "fw",
+   "label": "AllowAzure 0.0.0.0"
+  },
+  {
+   "id": "db",
+   "label": "sqldb-lz (S0)"
+  },
+  {
+   "id": "diag",
+   "label": "diag-sql \u2192 central workspace"
+  }
+ ],
+ "edges": [
+  {
+   "id": "vars-srv",
+   "from": "vars",
+   "to": "srv",
+   "label": "password, sensitive"
+  },
+  {
+   "id": "srv-fw",
+   "from": "srv",
+   "to": "fw",
+   "label": "Azure-internal only"
+  },
+  {
+   "id": "srv-db",
+   "from": "srv",
+   "to": "db",
+   "label": "hosts"
+  },
+  {
+   "id": "db-diag",
+   "from": "db",
+   "to": "diag",
+   "label": "audit + metrics"
+  }
+ ]
+}

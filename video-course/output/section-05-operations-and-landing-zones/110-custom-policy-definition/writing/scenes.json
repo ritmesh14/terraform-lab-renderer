@@ -1,0 +1,336 @@
+{
+ "episode": "110-custom-policy-definition",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "Lab one hundred ten stops asking for tags and starts enforcing them: we author our OWN Azure Policy definition \u2014 a deny rule that refuses any resource group missing a costcenter tag \u2014 as a Terraform resource, versioned like everything else.",
+   "audio": "audio/S001.mp3",
+   "title": "Writing Your Own Azure Policy",
+   "lesson_label": "Section 5 \u00b7 Operations and landing zones"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: A policy definition is a resource. Two: policy_rule is JSON built by jsonencode. Three: Custom versus BuiltIn. Four: mode decides what gets evaluated.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "azurerm_policy_definition stores a rule WE wrote, at subscription scope",
+    "if decides when the rule matches, then decides what happens",
+    "policy_type marks the definition ours \u2014 the assignment shape from the built-in lab is unchanged",
+    "All means every resource kind, not just ARM-indexed ones"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "The last lab assigned a policy Microsoft wrote \u2014 a built-in shipped inside Azure. Built-ins cover the common rules, but every organization eventually has one Azure doesn't ship. Ours: every resource group must carry a costcenter tag. The custom definition is still just a resource \u2014 Terraform plans it, versions it, and destroys it like anything else. Governance becomes code.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 110-custom-policy-definition under Section five, Operations and landing zones, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-05-operations-and-landing-zones\n          \u2514\u2500\u2500 110-custom-policy-definition\n              \u251c\u2500\u2500 main.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-05-operations-and-landing-zones/110-custom-policy-definition"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "The custom definition lives at the subscription scope \u2014 the rule WE wrote: no costcenter tag, no resource group. The assignment wires that definition into one resource group \u2014 and this time policy_definition_id points at OUR definition, not a built-in. Our own resource group carries the tag, so its creation sails through the rule it lives under. Any future resource group missing costcenter is refused at the ARM layer \u2014 before a single resource inside it is ever created.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/110-custom-policy-definition-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "The custom definition lives at the subscription scope \u2014 the rule WE wrote: no costcenter tag, no resource group.",
+     "nodes": [
+      "def"
+     ],
+     "edges": []
+    },
+    {
+     "narration": "The assignment wires that definition into one resource group \u2014 and this time policy_definition_id points at OUR definition, not a built-in.",
+     "nodes": [
+      "assign"
+     ],
+     "edges": [
+      "def-assign"
+     ]
+    },
+    {
+     "narration": "Our own resource group carries the tag, so its creation sails through the rule it lives under.",
+     "nodes": [
+      "rg"
+     ],
+     "edges": [
+      "assign-rg"
+     ]
+    },
+    {
+     "narration": "Any future resource group missing costcenter is refused at the ARM layer \u2014 before a single resource inside it is ever created.",
+     "nodes": [
+      "denied"
+     ],
+     "edges": [
+      "assign-denied"
+     ]
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3",
+    "audio/S005.step4.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "First the resource group \u2014 and note it already carries the costcenter tag our policy will demand. The tag is right there in the block: costcenter equals cc-100. Our own resources must satisfy our own policy.",
+   "audio": "audio/S006.mp3",
+   "source_file": "main.tf",
+   "start_line": 20,
+   "end_line": 26,
+   "highlight_lines": [
+    22,
+    23
+   ],
+   "asset": "assets/code/110-custom-policy-definition-compliant-rg.png",
+   "steps": [
+    {
+     "narration": "First the resource group \u2014 and note it already carries the costcenter tag our policy will demand.",
+     "active_lines": [
+      22,
+      23
+     ],
+     "active_tokens": [
+      "azurerm_resource_group",
+      "\"rg-custom-policy\""
+     ]
+    },
+    {
+     "narration": "The tag is right there in the block: costcenter equals cc-100. Our own resources must satisfy our own policy.",
+     "active_lines": [
+      25
+     ],
+     "active_tokens": [
+      "costcenter",
+      "cc-100"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "The definition resource: named require_costcenter, stored at the subscription scope like every policy definition. policy_type Custom \u2014 ours, not Microsoft's. And mode All: the rule evaluates every resource kind, not just the ARM-indexed subset. The display name is what a human sees in the portal when the deny fires.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 28,
+   "end_line": 40,
+   "highlight_lines": [
+    32,
+    33
+   ],
+   "asset": "assets/code/110-custom-policy-definition-definition-head.png",
+   "steps": [
+    {
+     "narration": "The definition resource: named require_costcenter, stored at the subscription scope like every policy definition.",
+     "active_lines": [
+      32,
+      33
+     ],
+     "active_tokens": [
+      "azurerm_policy_definition",
+      "\"require-costcenter-tag\""
+     ]
+    },
+    {
+     "narration": "policy_type Custom \u2014 ours, not Microsoft's. And mode All: the rule evaluates every resource kind, not just the ARM-indexed subset.",
+     "active_lines": [
+      34,
+      35
+     ],
+     "active_tokens": [
+      "policy_type",
+      "\"Custom\"",
+      "\"All\""
+     ]
+    },
+    {
+     "narration": "The display name is what a human sees in the portal when the deny fires.",
+     "active_lines": [
+      36
+     ],
+     "active_tokens": [
+      "display_name"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "policy_rule must be a JSON string \u2014 jsonencode builds it from this HCL map, so Terraform validates the structure before Azure ever sees it. The if side \u2014 when does this rule match? allOf demands BOTH: the type is a resource group, AND tags.costcenter does not exist. Field names come straight from Azure's ARM payload. The then side \u2014 what happens on a match: effect deny. The creation or update request is refused outright. And parameters is empty \u2014 the rule is fixed, nothing for the assignment to tune.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 41,
+   "end_line": 53,
+   "highlight_lines": [
+    41
+   ],
+   "asset": "assets/code/110-custom-policy-definition-policy-rule.png",
+   "steps": [
+    {
+     "narration": "policy_rule must be a JSON string \u2014 jsonencode builds it from this HCL map, so Terraform validates the structure before Azure ever sees it.",
+     "active_lines": [
+      41
+     ],
+     "active_tokens": [
+      "policy_rule",
+      "jsonencode"
+     ]
+    },
+    {
+     "narration": "The if side \u2014 when does this rule match? allOf demands BOTH: the type is a resource group, AND tags.costcenter does not exist. Field names come straight from Azure's ARM payload.",
+     "active_lines": [
+      42,
+      43,
+      44,
+      45
+     ],
+     "active_tokens": [
+      "allOf",
+      "\"Microsoft.Resources/resourceGroups\"",
+      "exists"
+     ]
+    },
+    {
+     "narration": "The then side \u2014 what happens on a match: effect deny. The creation or update request is refused outright.",
+     "active_lines": [
+      48
+     ],
+     "active_tokens": [
+      "then",
+      "effect",
+      "\"deny\""
+     ]
+    },
+    {
+     "narration": "And parameters is empty \u2014 the rule is fixed, nothing for the assignment to tune.",
+     "active_lines": [
+      52
+     ],
+     "active_tokens": [
+      "parameters",
+      "jsonencode({})"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "CODE",
+   "narration": "The assignment \u2014 the exact same resource shape as the built-in lab, scoped to our resource group. The one meaningful difference: policy_definition_id points at azurerm_policy_definition dot require_costcenter \u2014 the definition we just wrote. And the output hands back the definition's id \u2014 the subscription scope plus the name.",
+   "audio": "audio/S009.mp3",
+   "source_file": "main.tf",
+   "start_line": 55,
+   "end_line": 66,
+   "highlight_lines": [
+    57,
+    58,
+    59
+   ],
+   "asset": "assets/code/110-custom-policy-definition-assignment.png",
+   "steps": [
+    {
+     "narration": "The assignment \u2014 the exact same resource shape as the built-in lab, scoped to our resource group.",
+     "active_lines": [
+      57,
+      58,
+      59
+     ],
+     "active_tokens": [
+      "azurerm_resource_group_policy_assignment",
+      "resource_group_id"
+     ]
+    },
+    {
+     "narration": "The one meaningful difference: policy_definition_id points at azurerm_policy_definition dot require_costcenter \u2014 the definition we just wrote.",
+     "active_lines": [
+      60,
+      61,
+      62
+     ],
+     "active_tokens": [
+      "policy_definition_id",
+      "azurerm_policy_definition.require_costcenter.id"
+     ]
+    },
+    {
+     "narration": "And the output hands back the definition's id \u2014 the subscription scope plus the name.",
+     "active_lines": [
+      66
+     ],
+     "active_tokens": [
+      "output \"definition_id\""
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S010",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 3 to add.",
+   "audio": "audio/S010.mp3",
+   "asset": "assets/terminal/110-custom-policy-definition-plan.svg"
+  },
+  {
+   "id": "S011",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: Hand-typing the policy JSON Azure expects policy_rule as a JSON string \u2014 building it with jsonencode means Terraform checks the shape, while a hand-typed heredoc hides its misplaced commas until Azure rejects the definition. Two: A non-compliant resource of your own deny refuses creation and updates \u2014 if the assignment lands before a resource group missing the tag, Terraform's own apply gets refused. Our RG carries the tag, so it passes its own rule. Three: Expecting deny to clean up deny blocks new requests; it never touches resources that already exist. Untagged groups created yesterday stay put \u2014 remediation is a different effect entirely.",
+   "audio": "audio/S011.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "jsonencode the rule \u2014 never hand-roll the JSON",
+    "Your resources must satisfy your policy first",
+    "Deny guards the future; it doesn't fix the past"
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: azurerm_policy_definition stores a rule WE authored, at subscription scope. Two: policy_type Custom marks it ours \u2014 BuiltIn was Microsoft's. Three: policy_rule is JSON: if allOf matches, then effect deny. Four: The assignment's policy_definition_id points at our own definition. Five: Same assignment shape as the built-in lab \u2014 only the definition source changed.",
+   "audio": "audio/S012.mp3",
+   "numbered": true,
+   "points": [
+    "azurerm_policy_definition stores a rule WE authored, at subscription scope",
+    "policy_type Custom marks it ours \u2014 BuiltIn was Microsoft's",
+    "policy_rule is JSON: if allOf matches, then effect deny",
+    "The assignment's policy_definition_id points at our own definition",
+    "Same assignment shape as the built-in lab \u2014 only the definition source changed"
+   ]
+  },
+  {
+   "id": "S013",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S013.mp3"
+  },
+  {
+   "id": "S014",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S014.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-05-operations-and-landing-zones/110-custom-policy-definition"
+  }
+ ]
+}

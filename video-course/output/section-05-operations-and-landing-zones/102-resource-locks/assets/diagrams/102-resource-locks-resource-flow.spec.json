@@ -1,0 +1,41 @@
+{
+ "layers": [
+  [
+   "st"
+  ],
+  [
+   "lock"
+  ],
+  [
+   "no"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "st",
+   "label": "storage account stlock<suffix> (Standard LRS)"
+  },
+  {
+   "id": "lock",
+   "label": "management lock do-not-delete (CanNotDelete)"
+  },
+  {
+   "id": "no",
+   "label": "delete refused \u2014 even Owner"
+  }
+ ],
+ "edges": [
+  {
+   "id": "st-lock",
+   "from": "st",
+   "to": "lock",
+   "label": "scope = storage account ID"
+  },
+  {
+   "id": "lock-no",
+   "from": "lock",
+   "to": "no",
+   "label": "blocks delete"
+  }
+ ]
+}

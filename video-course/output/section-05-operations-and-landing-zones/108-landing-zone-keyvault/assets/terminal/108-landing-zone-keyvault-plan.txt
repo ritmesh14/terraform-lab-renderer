@@ -1,0 +1,16 @@
+Terraform used the selected providers to generate the following execution
+plan.
+
+  # azurerm_key_vault.this will be created
+  + resource "azurerm_key_vault" "this" {
+      + name                     = "kv-lz-a1b2c3"
+      + purge_protection_enabled   = true
+      + soft_delete_retention_days = 7
+      + sku_name                   = "standard"
+    }
+
+  # azurerm_key_vault_secret.sql_admin will be created
+  # random_string.suffix will be created
+  # azurerm_resource_group.sec will be created
+
+Plan: 4 to add, 0 to change, 0 to destroy.

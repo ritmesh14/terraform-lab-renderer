@@ -1,0 +1,9 @@
+{
+ "mode": "illustrative",
+ "command": "terraform plan",
+ "output_file": "103-landing-zone-rg-plan.txt",
+ "highlight": [
+  "rg-app1-net",
+  "Plan: 3 to add"
+ ]
+}

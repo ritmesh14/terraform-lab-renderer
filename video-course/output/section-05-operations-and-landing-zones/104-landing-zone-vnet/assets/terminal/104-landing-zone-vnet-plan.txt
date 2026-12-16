@@ -1,0 +1,26 @@
+Terraform used the selected providers to generate the following execution
+plan.
+
+  # azurerm_resource_group.net will be created
+
+  # azurerm_virtual_network.hub will be created
+  + resource "azurerm_virtual_network" "hub" {
+      + address_space = [
+          "10.40.0.0/16",
+        ]
+      + name           = "vnet-lz-hub"
+    }
+
+  # azurerm_virtual_network.spoke_data will be created
+  # azurerm_virtual_network.spoke_sec will be created
+
+  # azurerm_virtual_network_peering.hub_data will be created
+  + resource "azurerm_virtual_network_peering" "hub_data" {
+      + allow_forwarded_traffic   = true
+      + name                         = "hub-to-data"
+      + remote_virtual_network_id = (known after apply)
+    }
+
+  # azurerm_virtual_network_peering.hub_sec will be created
+
+Plan: 6 to add, 0 to change, 0 to destroy.

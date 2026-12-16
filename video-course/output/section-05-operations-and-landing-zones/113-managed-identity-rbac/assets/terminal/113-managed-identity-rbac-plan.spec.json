@@ -1,0 +1,9 @@
+{
+ "mode": "illustrative",
+ "command": "terraform plan",
+ "output_file": "113-managed-identity-rbac-plan.txt",
+ "highlight": [
+  "azurerm_role_assignment",
+  "Plan: 9 to add"
+ ]
+}

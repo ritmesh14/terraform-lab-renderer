@@ -1,0 +1,14 @@
+Terraform used the selected providers to generate the following execution
+plan.
+
+Terraform will perform the following actions:
+
+  # azurerm_resource_group.this will be created
+  # azurerm_monitor_action_group.this will be created
+  # azurerm_monitor_activity_log_alert.rg_delete will be created
+  + resource "azurerm_monitor_activity_log_alert" "rg_delete" {
+      + location = "global"
+      + name     = "alert-rg-delete"
+    }
+
+Plan: 3 to add, 0 to change, 0 to destroy.

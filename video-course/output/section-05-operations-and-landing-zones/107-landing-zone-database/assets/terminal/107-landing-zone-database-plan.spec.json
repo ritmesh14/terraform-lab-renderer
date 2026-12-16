@@ -1,0 +1,9 @@
+{
+ "mode": "illustrative",
+ "command": "terraform plan",
+ "output_file": "107-landing-zone-database-plan.txt",
+ "highlight": [
+  "(sensitive value)",
+  "Plan: 6 to add"
+ ]
+}

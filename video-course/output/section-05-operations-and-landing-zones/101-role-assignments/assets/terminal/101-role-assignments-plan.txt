@@ -1,0 +1,12 @@
+Terraform used the selected providers to generate the following execution
+plan.
+
+  # azurerm_resource_group.this will be created
+  # azurerm_role_assignment.current_reader will be created
+  + resource "azurerm_role_assignment" "current_reader" {
+      + principal_id         = (known after apply)
+      + role_definition_name = "Reader"
+      + scope                = "/subscriptions/.../resourceGroups/rg-rbac"
+    }
+
+Plan: 2 to add, 0 to change, 0 to destroy.

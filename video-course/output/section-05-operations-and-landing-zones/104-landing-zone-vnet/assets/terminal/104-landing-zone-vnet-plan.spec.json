@@ -1,0 +1,9 @@
+{
+ "mode": "illustrative",
+ "command": "terraform plan",
+ "output_file": "104-landing-zone-vnet-plan.txt",
+ "highlight": [
+  "azurerm_virtual_network_peering",
+  "Plan: 6 to add"
+ ]
+}

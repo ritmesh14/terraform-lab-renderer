@@ -1,0 +1,61 @@
+{
+ "episode": "111-diagnostic-settings",
+ "scenes": [
+  {
+   "id": "S001",
+   "narration": "A Log Analytics workspace with nothing flowing into it is an empty box. Lab one hundred eleven wires the pipe: one diagnostic setting turns a storage account's reads, writes, and metrics into a stream Azure can query."
+  },
+  {
+   "id": "S002",
+   "narration": "Here's what you'll learn in this lesson. One: A diagnostic setting is the pipe. Two: Destinations are optional fields. Three: Categories are chosen explicitly. Four: Metrics ride the same pipe."
+  },
+  {
+   "id": "S003",
+   "narration": "Earlier in this section you saw the idea of central logging \u2014 a Log Analytics workspace where an organization's activity lands. A workspace alone collects nothing. The diagnostic setting is the wiring the whole story was missing: it names a resource, names a destination, and Azure streams the logs between them. Lab one hundred eleven builds that pipe for a storage account."
+  },
+  {
+   "id": "S004",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 111-diagnostic-settings under Section five, Operations and landing zones, and the files you'll see on screen are exactly the ones you'll open if you follow along."
+  },
+  {
+   "id": "S005",
+   "narration": "The watched resource: a storage account whose access activity we want to capture. The diagnostic setting \u2014 ONE resource between them, pointing at the account with target_resource_id. The enabled categories stream into the Log Analytics workspace \u2014 the destination that makes the logs queryable. A second storage account COULD be an archive destination via storage_account_id \u2014 in this lab it stands by, unwired."
+  },
+  {
+   "id": "S006",
+   "narration": "A stateful random suffix \u2014 saved in state, so every plan is stable and nothing gets silently replaced. The resource group holding every logging piece. The destination: a Log Analytics workspace \u2014 Pay-As-You-Go pricing, thirty days of retention."
+  },
+  {
+   "id": "S007",
+   "narration": "A second storage account standing in for the archive destination \u2014 lower() because storage names are lowercase and globally unique. And a private container inside it \u2014 created now, but nothing streams here until the setting names this account."
+  },
+  {
+   "id": "S008",
+   "narration": "The account we're actually watching \u2014 same lower-plus-suffix naming, same Standard LRS shape. Blob logging is configured on the account itself: versioning on, and a seven-day soft-delete window. Classic blob logging was deprecated \u2014 the diagnostic setting below is the replacement."
+  },
+  {
+   "id": "S009",
+   "narration": "THE wiring: one resource with two coordinates \u2014 target_resource_id says WHAT to watch, log_analytics_workspace_id says WHERE it goes. Which logs: one enabled_log block per category \u2014 StorageRead and StorageWrite cover the blob service's access activity. And the Transaction metric category rides the same pipe \u2014 platform metrics like requests, latency, and egress."
+  },
+  {
+   "id": "S010",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 7 to add."
+  },
+  {
+   "id": "S011",
+   "narration": "Here are the pitfalls in this lab. One: Expecting the archive account to fill up a storage account next door receives nothing \u2014 only a storage_account_id field on the diagnostic setting makes it a destination. Here the container stands by, unwired. Two: Guessing category names categories come from the resource's own diagnostic menu \u2014 StorageRead and StorageWrite are the blob service's access logs. An invented category streams nothing. Three: Assuming logs flow backwards a diagnostic setting captures activity from the moment it exists \u2014 nothing earlier is retrieved. Wire the pipe BEFORE the incident you care about."
+  },
+  {
+   "id": "S012",
+   "narration": "Quick recap \u2014 One: A diagnostic setting is one resource: target plus destination. Two: target_resource_id names the watched storage account. Three: log_analytics_workspace_id names where the stream lands. Four: enabled_log blocks pick the categories \u2014 StorageRead, StorageWrite. Five: metric blocks ride platform metrics along the same pipe."
+  },
+  {
+   "id": "S013",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure."
+  },
+  {
+   "id": "S014",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below"
+  }
+ ]
+}

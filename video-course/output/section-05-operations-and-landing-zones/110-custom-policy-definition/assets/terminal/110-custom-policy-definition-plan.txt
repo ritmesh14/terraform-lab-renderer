@@ -1,0 +1,24 @@
+Terraform used the selected providers to generate the following execution
+plan.
+
+Terraform will perform the following actions:
+
+  # azurerm_policy_definition.require_costcenter will be created
+  + resource "azurerm_policy_definition" "require_costcenter" {
+      + display_name = "Require a costcenter tag on resource groups"
+      + name         = "require-costcenter-tag"
+      + policy_type  = "Custom"
+    }
+
+  # azurerm_resource_group.this will be created
+  + resource "azurerm_resource_group" "this" {
+      + location = "eastus"
+      + name     = "rg-custom-policy"
+    }
+
+  # azurerm_resource_group_policy_assignment.this will be created
+  + resource "azurerm_resource_group_policy_assignment" "this" {
+      + name = "require-costcenter-rg"
+    }
+
+Plan: 3 to add, 0 to change, 0 to destroy.

@@ -1,0 +1,383 @@
+{
+ "episode": "113-managed-identity-rbac",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "The last lab of the section removes Azure secrets from a VM entirely. Lab one hundred thirteen gives a Linux VM a system-assigned identity \u2014 no key, no SAS \u2014 and grants it exactly one read on exactly one storage account.",
+   "audio": "audio/S001.mp3",
+   "title": "Managed Identity and Least-Privilege RBAC",
+   "lesson_label": "Section 5 \u00b7 Operations and landing zones"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: SystemAssigned gives the VM an identity. Two: The principal id is knowable. Three: RBAC grants are scope plus role plus principal. Four: Least privilege means one role, one scope.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "one identity block \u2014 Azure creates it, no secret is stored anywhere",
+    "identity[0].principal_id is the Azure AD service principal Azure made for the VM",
+    "azurerm_role_assignment is the same resource shape you already know",
+    "Storage Blob Data Reader on exactly one storage account"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "Section five closes with the identity question. A role assignment grants a role to a principal \u2014 but for a virtual machine, who IS the principal? Lab one hundred thirteen answers it: a system-assigned managed identity. Azure creates the identity, the VM holds it, and the role assignment \u2014 the same resource shape you met earlier in the course \u2014 grants it exactly one read on exactly one account. Govern, monitor, alert, secure: the landing-zone story, complete.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 113-managed-identity-rbac under Section five, Operations and landing zones, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-05-operations-and-landing-zones\n          \u2514\u2500\u2500 113-managed-identity-rbac\n              \u251c\u2500\u2500 main.tf\n              \u251c\u2500\u2500 variables.tf\n              \u251c\u2500\u2500 terraform.tfvars.example\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-05-operations-and-landing-zones/113-managed-identity-rbac"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "The VM carries one extra line: identity type SystemAssigned. Azure creates the identity \u2014 no secret is stored anywhere, not even in state. That identity is a service principal in Azure AD. Its principal_id is known the moment the VM exists \u2014 Terraform reads it from identity[0]. The role assignment grants that principal exactly one role: Storage Blob Data Reader. Scoped to one storage account. From inside the VM, blobs are read with RBAC \u2014 no key, no SAS. Least privilege, end to end.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/113-managed-identity-rbac-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "The VM carries one extra line: identity type SystemAssigned. Azure creates the identity \u2014 no secret is stored anywhere, not even in state.",
+     "nodes": [
+      "vm"
+     ],
+     "edges": []
+    },
+    {
+     "narration": "That identity is a service principal in Azure AD. Its principal_id is known the moment the VM exists \u2014 Terraform reads it from identity[0].",
+     "nodes": [
+      "sp"
+     ],
+     "edges": [
+      "vm-sp"
+     ]
+    },
+    {
+     "narration": "The role assignment grants that principal exactly one role: Storage Blob Data Reader.",
+     "nodes": [
+      "ra"
+     ],
+     "edges": [
+      "sp-ra"
+     ]
+    },
+    {
+     "narration": "Scoped to one storage account. From inside the VM, blobs are read with RBAC \u2014 no key, no SAS. Least privilege, end to end.",
+     "nodes": [
+      "st"
+     ],
+     "edges": [
+      "ra-st"
+     ]
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3",
+    "audio/S005.step4.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "A stateful random suffix \u2014 saved in state, so plans stay stable. One resource group for the whole lab. The storage account \u2014 lower plus suffix: storage names must be globally unique, lowercase, three to twenty-four characters. And a private container. Without the RBAC grant coming below, nothing can read it.",
+   "audio": "audio/S006.mp3",
+   "source_file": "main.tf",
+   "start_line": 29,
+   "end_line": 59,
+   "highlight_lines": [
+    32,
+    33
+   ],
+   "asset": "assets/code/113-managed-identity-rbac-storage.png",
+   "steps": [
+    {
+     "narration": "A stateful random suffix \u2014 saved in state, so plans stay stable.",
+     "active_lines": [
+      32,
+      33
+     ],
+     "active_tokens": [
+      "random_string",
+      "length"
+     ]
+    },
+    {
+     "narration": "One resource group for the whole lab.",
+     "active_lines": [
+      39,
+      40
+     ],
+     "active_tokens": [
+      "azurerm_resource_group",
+      "\"rg-vm-mi\""
+     ]
+    },
+    {
+     "narration": "The storage account \u2014 lower plus suffix: storage names must be globally unique, lowercase, three to twenty-four characters.",
+     "active_lines": [
+      45,
+      47,
+      50,
+      51
+     ],
+     "active_tokens": [
+      "azurerm_storage_account",
+      "lower(",
+      "account_tier",
+      "\"LRS\""
+     ]
+    },
+    {
+     "narration": "And a private container. Without the RBAC grant coming below, nothing can read it.",
+     "active_lines": [
+      55,
+      56,
+      58
+     ],
+     "active_tokens": [
+      "azurerm_storage_container",
+      "\"data\"",
+      "\"private\""
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "The virtual network \u2014 a dedicated range, no public IP in this lab. One subnet carved out of it. And the VM's NIC \u2014 attached to the subnet with a dynamic private address.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 61,
+   "end_line": 86,
+   "highlight_lines": [
+    62,
+    63,
+    66
+   ],
+   "asset": "assets/code/113-managed-identity-rbac-network.png",
+   "steps": [
+    {
+     "narration": "The virtual network \u2014 a dedicated range, no public IP in this lab.",
+     "active_lines": [
+      62,
+      63,
+      66
+     ],
+     "active_tokens": [
+      "azurerm_virtual_network",
+      "\"vnet-vm-mi\"",
+      "address_space"
+     ]
+    },
+    {
+     "narration": "One subnet carved out of it.",
+     "active_lines": [
+      69,
+      70,
+      73
+     ],
+     "active_tokens": [
+      "azurerm_subnet",
+      "\"snet-web\"",
+      "address_prefixes"
+     ]
+    },
+    {
+     "narration": "And the VM's NIC \u2014 attached to the subnet with a dynamic private address.",
+     "active_lines": [
+      77,
+      78,
+      81,
+      83
+     ],
+     "active_tokens": [
+      "azurerm_network_interface",
+      "ip_configuration",
+      "subnet_id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "A plain Linux VM \u2014 B1s, admin user, the NIC from a moment ago. The SSH key arrives from a sensitive root variable \u2014 that's the ADMIN story. And here it is \u2014 identity type SystemAssigned. One line, and the VM becomes an Azure AD principal with no credential anywhere. Disk and image: Standard SSD, Canonical Ubuntu 22.04.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 88,
+   "end_line": 111,
+   "highlight_lines": [
+    89,
+    90,
+    93,
+    95
+   ],
+   "asset": "assets/code/113-managed-identity-rbac-vm-identity.png",
+   "steps": [
+    {
+     "narration": "A plain Linux VM \u2014 B1s, admin user, the NIC from a moment ago.",
+     "active_lines": [
+      89,
+      90,
+      93,
+      95
+     ],
+     "active_tokens": [
+      "azurerm_linux_virtual_machine",
+      "\"vm-mi\"",
+      "\"Standard_B1s\"",
+      "network_interface_ids"
+     ]
+    },
+    {
+     "narration": "The SSH key arrives from a sensitive root variable \u2014 that's the ADMIN story.",
+     "active_lines": [
+      96,
+      98
+     ],
+     "active_tokens": [
+      "admin_ssh_key {",
+      "var.admin_ssh_key"
+     ]
+    },
+    {
+     "narration": "And here it is \u2014 identity type SystemAssigned. One line, and the VM becomes an Azure AD principal with no credential anywhere.",
+     "active_lines": [
+      100
+     ],
+     "active_tokens": [
+      "identity",
+      "\"SystemAssigned\""
+     ]
+    },
+    {
+     "narration": "Disk and image: Standard SSD, Canonical Ubuntu 22.04.",
+     "active_lines": [
+      101,
+      102,
+      105,
+      106
+     ],
+     "active_tokens": [
+      "os_disk",
+      "source_image_reference",
+      "\"Canonical\""
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "CODE",
+   "narration": "The role assignment \u2014 the same resource shape you already know. Scope is the storage account's own id: not the resource group, just the one account. Role: Storage Blob Data Reader \u2014 read blobs, nothing else. The principal: identity[0].principal_id \u2014 the identity block is a list, and SystemAssigned fills exactly one entry. Two outputs: the principal id for portal IAM checks, and the storage name for the CLI.",
+   "audio": "audio/S009.mp3",
+   "source_file": "main.tf",
+   "start_line": 113,
+   "end_line": 124,
+   "highlight_lines": [
+    116,
+    117,
+    118
+   ],
+   "asset": "assets/code/113-managed-identity-rbac-rbac.png",
+   "steps": [
+    {
+     "narration": "The role assignment \u2014 the same resource shape you already know. Scope is the storage account's own id: not the resource group, just the one account. Role: Storage Blob Data Reader \u2014 read blobs, nothing else.",
+     "active_lines": [
+      116,
+      117,
+      118
+     ],
+     "active_tokens": [
+      "azurerm_role_assignment",
+      "scope",
+      "\"Storage Blob Data Reader\""
+     ]
+    },
+    {
+     "narration": "The principal: identity[0].principal_id \u2014 the identity block is a list, and SystemAssigned fills exactly one entry.",
+     "active_lines": [
+      119
+     ],
+     "active_tokens": [
+      "principal_id",
+      "identity[0]"
+     ]
+    },
+    {
+     "narration": "Two outputs: the principal id for portal IAM checks, and the storage name for the CLI.",
+     "active_lines": [
+      123,
+      124
+     ],
+     "active_tokens": [
+      "output \"vm_principal_id\"",
+      "output \"storage_name\""
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S010",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 9 to add.",
+   "audio": "audio/S010.mp3",
+   "asset": "assets/terminal/113-managed-identity-rbac-plan.svg"
+  },
+  {
+   "id": "S011",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: Dropping the index in identity[0] the identity block is a list \u2014 SystemAssigned fills exactly one entry, and Terraform will not auto-unwrap it. principal_id without the bracket-zero index is a plan-time type error. Two: Scoping the grant too wide scope set to the resource group hands the VM blob-read on every account in it. Least privilege means the storage account's OWN id \u2014 exactly what this lab uses. Three: Confusing managed identity with keyless everything the identity removes AZURE credentials \u2014 the VM reads blobs with RBAC. The admin SSH key is a separate story: still sensitive, still in state.",
+   "audio": "audio/S011.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "identity[0].principal_id \u2014 the index is not optional",
+    "Scope to the resource you mean, never wider",
+    "Managed identity replaces Azure secrets, not the SSH key"
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: identity type SystemAssigned gives the VM an Azure AD identity. Two: The principal id appears in state as identity[0].principal_id. Three: azurerm_role_assignment is the same resource you already know. Four: Scope, role, principal \u2014 all three set the blast radius. Five: Storage Blob Data Reader on one account: least privilege, end to end.",
+   "audio": "audio/S012.mp3",
+   "numbered": true,
+   "points": [
+    "identity type SystemAssigned gives the VM an Azure AD identity",
+    "The principal id appears in state as identity[0].principal_id",
+    "azurerm_role_assignment is the same resource you already know",
+    "Scope, role, principal \u2014 all three set the blast radius",
+    "Storage Blob Data Reader on one account: least privilege, end to end"
+   ]
+  },
+  {
+   "id": "S013",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S013.mp3"
+  },
+  {
+   "id": "S014",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S014.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-05-operations-and-landing-zones/113-managed-identity-rbac"
+  }
+ ]
+}

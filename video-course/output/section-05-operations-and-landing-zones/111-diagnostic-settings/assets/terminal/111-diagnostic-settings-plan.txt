@@ -1,0 +1,19 @@
+Terraform used the selected providers to generate the following execution
+plan.
+
+Terraform will perform the following actions:
+
+  # random_string.suffix will be created
+  # azurerm_resource_group.this will be created
+  # azurerm_log_analytics_workspace.this will be created
+  # azurerm_storage_account.logs will be created
+  # azurerm_storage_container.archive will be created
+  # azurerm_storage_account.app will be created
+  # azurerm_monitor_diagnostic_setting.to_la will be created
+  + resource "azurerm_monitor_diagnostic_setting" "to_la" {
+      + name                       = "diag-to-loganalytics"
+      + target_resource_id         = (known after apply)
+      + log_analytics_workspace_id = (known after apply)
+    }
+
+Plan: 7 to add, 0 to change, 0 to destroy.

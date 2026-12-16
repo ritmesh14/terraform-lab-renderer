@@ -1,0 +1,360 @@
+{
+ "episode": "107-landing-zone-database",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "Lab one hundred seven gives the data tier its stateful core: a SQL logical server, one S0 database, the firewall marker that means Azure-internal only \u2014 and a diagnostic setting that wires SQL telemetry into the zone's central logging.",
+   "audio": "audio/S001.mp3",
+   "title": "A SQL Database That Reports In",
+   "lesson_label": "Section 5 \u00b7 Operations and landing zones"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: Server versus database. Two: 0.0.0.0 means Azure-internal. Three: Sensitive passwords stay out of logs. Four: Diagnostic settings are the wire.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "azurerm_mssql_server hosts; azurerm_mssql_database is the data",
+    "Azure's special marker \u2014 never the public internet",
+    "sensitive = true keeps the admin password out of plans and outputs",
+    "target the database id, destination the central workspace id"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "The zone now has hardened blob storage. This layer adds the database \u2014 and it's the first resource in the arc that actively reports into the central logging built earlier: the diagnostic setting streams security audit events and metrics to a workspace id handed in as a variable. The database also has an admin password, and right now it travels as a plain variable. Where should secrets live? That's the next layer: Key Vault.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 107-landing-zone-database under Section five, Operations and landing zones, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-05-operations-and-landing-zones\n          \u2514\u2500\u2500 107-landing-zone-database\n              \u251c\u2500\u2500 main.tf\n              \u251c\u2500\u2500 terraform.tf\n              \u251c\u2500\u2500 variables.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-05-operations-and-landing-zones/107-landing-zone-database"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "Two inputs: the sensitive admin password, and the central workspace id handed in from the logging layer. The SQL logical server \u2014 the management endpoint that hosts databases. Version twelve, minimum TLS one point two. The AllowAzure rule \u2014 zero zero zero zero, Azure-internal only \u2014 and sqldb-lz, the S0 database on the server. And the diagnostic setting targets the database, streaming security audit events and metrics into central logging \u2014 the zone now sees its own database.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/107-landing-zone-database-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "Two inputs: the sensitive admin password, and the central workspace id handed in from the logging layer.",
+     "nodes": [
+      "vars"
+     ],
+     "edges": []
+    },
+    {
+     "narration": "The SQL logical server \u2014 the management endpoint that hosts databases. Version twelve, minimum TLS one point two.",
+     "nodes": [
+      "srv"
+     ],
+     "edges": [
+      "vars-srv"
+     ]
+    },
+    {
+     "narration": "The AllowAzure rule \u2014 zero zero zero zero, Azure-internal only \u2014 and sqldb-lz, the S0 database on the server.",
+     "nodes": [
+      "fw",
+      "db"
+     ],
+     "edges": [
+      "srv-fw",
+      "srv-db"
+     ]
+    },
+    {
+     "narration": "And the diagnostic setting targets the database, streaming security audit events and metrics into central logging \u2014 the zone now sees its own database.",
+     "nodes": [
+      "diag"
+     ],
+     "edges": [
+      "db-diag"
+     ]
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3",
+    "audio/S005.step4.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "The SQL admin password \u2014 sensitive, supplied via tfvars or dash-var, so it never prints in plan output. And the resource id of the central logging workspace \u2014 the destination this lab streams SQL telemetry to.",
+   "audio": "audio/S006.mp3",
+   "source_file": "main.tf",
+   "start_line": 6,
+   "end_line": 13,
+   "highlight_lines": [
+    6,
+    7,
+    8,
+    10
+   ],
+   "asset": "assets/code/107-landing-zone-database-inputs.png",
+   "steps": [
+    {
+     "narration": "The SQL admin password \u2014 sensitive, supplied via tfvars or dash-var, so it never prints in plan output.",
+     "active_lines": [
+      6,
+      7,
+      8,
+      10
+     ],
+     "active_tokens": [
+      "variable \"sql_admin_password\"",
+      "sensitive"
+     ]
+    },
+    {
+     "narration": "And the resource id of the central logging workspace \u2014 the destination this lab streams SQL telemetry to.",
+     "active_lines": [
+      12,
+      13
+     ],
+     "active_tokens": [
+      "variable \"log_workspace_id\""
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "The stateful suffix again \u2014 globally unique server names, stable across plans. A data resource group for the database tier. The SQL logical server \u2014 the management endpoint that HOSTS databases, not a database itself. Version twelve, admin login sqladmin, password from the sensitive variable, minimum TLS one point two.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 15,
+   "end_line": 41,
+   "highlight_lines": [
+    15,
+    16,
+    17,
+    18
+   ],
+   "asset": "assets/code/107-landing-zone-database-server.png",
+   "steps": [
+    {
+     "narration": "The stateful suffix again \u2014 globally unique server names, stable across plans.",
+     "active_lines": [
+      15,
+      16,
+      17,
+      18
+     ],
+     "active_tokens": [
+      "random_string"
+     ]
+    },
+    {
+     "narration": "A data resource group for the database tier.",
+     "active_lines": [
+      24,
+      25,
+      26,
+      27
+     ],
+     "active_tokens": [
+      "azurerm_resource_group",
+      "rg-lz-db"
+     ]
+    },
+    {
+     "narration": "The SQL logical server \u2014 the management endpoint that HOSTS databases, not a database itself. Version twelve, admin login sqladmin, password from the sensitive variable, minimum TLS one point two.",
+     "active_lines": [
+      30,
+      31,
+      32,
+      34,
+      37,
+      38,
+      39,
+      40
+     ],
+     "active_tokens": [
+      "azurerm_mssql_server",
+      "administrator_login",
+      "administrator_login_password",
+      "minimum_tls_version"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "The firewall rule: start and end zero zero zero zero is Azure's special marker \u2014 connections from inside Azure, like your app server or Power BI, never the public internet. The database itself: sqldb-lz on the server, S0 \u2014 the smallest paid SKU, enough for a demo.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 43,
+   "end_line": 57,
+   "highlight_lines": [
+    43,
+    44,
+    45,
+    46,
+    48,
+    49
+   ],
+   "asset": "assets/code/107-landing-zone-database-firewall-db.png",
+   "steps": [
+    {
+     "narration": "The firewall rule: start and end zero zero zero zero is Azure's special marker \u2014 connections from inside Azure, like your app server or Power BI, never the public internet.",
+     "active_lines": [
+      43,
+      44,
+      45,
+      46,
+      48,
+      49
+     ],
+     "active_tokens": [
+      "azurerm_mssql_firewall_rule",
+      "AllowAzure",
+      "0.0.0.0"
+     ]
+    },
+    {
+     "narration": "The database itself: sqldb-lz on the server, S0 \u2014 the smallest paid SKU, enough for a demo.",
+     "active_lines": [
+      52,
+      53,
+      54,
+      55,
+      56
+     ],
+     "active_tokens": [
+      "azurerm_mssql_database",
+      "sqldb-lz",
+      "sku_name"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "CODE",
+   "narration": "The diagnostic setting is the wire into central logging: target is the database's resource id, destination is the workspace id passed in as a variable. Which log categories: SQLSecurityAuditEvents \u2014 the audit trail of access and queries. Plus the database's platform metrics \u2014 and the server's DNS name comes back out for SSMS or az sql.",
+   "audio": "audio/S009.mp3",
+   "source_file": "main.tf",
+   "start_line": 59,
+   "end_line": 80,
+   "highlight_lines": [
+    59,
+    60,
+    61,
+    63,
+    64
+   ],
+   "asset": "assets/code/107-landing-zone-database-diagnostics.png",
+   "steps": [
+    {
+     "narration": "The diagnostic setting is the wire into central logging: target is the database's resource id, destination is the workspace id passed in as a variable.",
+     "active_lines": [
+      59,
+      60,
+      61,
+      63,
+      64
+     ],
+     "active_tokens": [
+      "azurerm_monitor_diagnostic_setting",
+      "target_resource_id",
+      "log_analytics_workspace_id"
+     ]
+    },
+    {
+     "narration": "Which log categories: SQLSecurityAuditEvents \u2014 the audit trail of access and queries.",
+     "active_lines": [
+      66,
+      67,
+      68,
+      69
+     ],
+     "active_tokens": [
+      "enabled_log",
+      "SQLSecurityAuditEvents"
+     ]
+    },
+    {
+     "narration": "Plus the database's platform metrics \u2014 and the server's DNS name comes back out for SSMS or az sql.",
+     "active_lines": [
+      72,
+      73,
+      74,
+      79,
+      80
+     ],
+     "active_tokens": [
+      "metric",
+      "AllMetrics",
+      "server_fqdn"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S010",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 6 to add.",
+   "audio": "audio/S010.mp3",
+   "asset": "assets/terminal/107-landing-zone-database-plan.svg"
+  },
+  {
+   "id": "S011",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: Reading 0.0.0.0 as the internet it's Azure's marker for connections from inside Azure \u2014 your app server, Power BI, other Azure services. It is NOT an open door to the world, and removing it cuts off Azure services. Two: Sensitive is not encrypted sensitive keeps the password out of plan output and terraform show \u2014 but it sits in state in plain text, exactly like every version before it. Three: Pointing the diagnostic setting at the server target_resource_id is the DATABASE's id here \u2014 the setting watches the resource you point it at, and these categories belong to the database. Four: S0 costs from day one it's the smallest PAID SKU \u2014 a demo database on S0 bills hourly. Free-tier alternatives exist for throwaway work.",
+   "audio": "audio/S011.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "0.0.0.0 = Azure-internal, not public",
+    "State still holds the password in plain text",
+    "Target the resource you actually want watched",
+    "S0 is a paid tier; budget for it"
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: The logical server hosts; the database holds the data. Two: 0.0.0.0 is Azure's Azure-internal marker. Three: The admin password is sensitive \u2014 and still plain in state. Four: diag-sql streams audit events and metrics to the central workspace. Five: S0 is the smallest paid database SKU.",
+   "audio": "audio/S012.mp3",
+   "numbered": true,
+   "points": [
+    "The logical server hosts; the database holds the data",
+    "0.0.0.0 is Azure's Azure-internal marker",
+    "The admin password is sensitive \u2014 and still plain in state",
+    "diag-sql streams audit events and metrics to the central workspace",
+    "S0 is the smallest paid database SKU"
+   ]
+  },
+  {
+   "id": "S013",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S013.mp3"
+  },
+  {
+   "id": "S014",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S014.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-05-operations-and-landing-zones/107-landing-zone-database"
+  }
+ ]
+}

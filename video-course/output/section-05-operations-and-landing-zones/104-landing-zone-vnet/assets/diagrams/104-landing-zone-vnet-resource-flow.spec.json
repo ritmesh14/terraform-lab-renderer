@@ -1,0 +1,76 @@
+{
+ "layers": [
+  [
+   "rg"
+  ],
+  [
+   "hub"
+  ],
+  [
+   "pd",
+   "ps"
+  ],
+  [
+   "sd",
+   "ss"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "rg",
+   "label": "rg-lz-net"
+  },
+  {
+   "id": "hub",
+   "label": "vnet-lz-hub (10.40.0.0/16)"
+  },
+  {
+   "id": "pd",
+   "label": "peering hub-to-data"
+  },
+  {
+   "id": "ps",
+   "label": "peering hub-to-sec"
+  },
+  {
+   "id": "sd",
+   "label": "vnet-lz-data (10.41.0.0/16)"
+  },
+  {
+   "id": "ss",
+   "label": "vnet-lz-sec (10.42.0.0/16)"
+  }
+ ],
+ "edges": [
+  {
+   "id": "rg-hub",
+   "from": "rg",
+   "to": "hub",
+   "label": "contains"
+  },
+  {
+   "id": "hub-pd",
+   "from": "hub",
+   "to": "pd",
+   "label": "forwards"
+  },
+  {
+   "id": "hub-ps",
+   "from": "hub",
+   "to": "ps",
+   "label": "forwards"
+  },
+  {
+   "id": "pd-sd",
+   "from": "pd",
+   "to": "sd",
+   "label": "sees"
+  },
+  {
+   "id": "ps-ss",
+   "from": "ps",
+   "to": "ss",
+   "label": "sees"
+  }
+ ]
+}

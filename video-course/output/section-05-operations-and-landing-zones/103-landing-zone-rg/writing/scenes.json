@@ -1,0 +1,286 @@
+{
+ "episode": "103-landing-zone-rg",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "Lab one hundred three draws a line: from here, resources stop landing in whatever group is handy. Three resource groups \u2014 network, data, security \u2014 one name, one tag set: the landing zone foundation.",
+   "audio": "audio/S001.mp3",
+   "title": "The Landing Zone Foundation",
+   "lesson_label": "Section 5 \u00b7 Operations and landing zones"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: A landing zone starts with groups by concern. Two: One variable drives every name. Three: Common tags ride on everything. Four: Locals are the single source of naming.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "network, data and security each get their own resource group",
+    "rg-<landing-zone>-<function> is derived in locals, never typed per resource",
+    "landing_zone and managedby tags power cost reports and governance",
+    "change the landing zone name once and every group follows"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "Every lab so far picked a resource group at the moment it needed one. Section five flips that: a landing zone is the standardized skeleton you build FIRST, then fill. This episode is layer one \u2014 pure foundation. Three groups, split by concern, so the network layer in the next episode has a reserved slot to land in \u2014 and so do the logging, data and security layers after it.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 103-landing-zone-rg under Section five, Operations and landing zones, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-05-operations-and-landing-zones\n          \u2514\u2500\u2500 103-landing-zone-rg\n              \u251c\u2500\u2500 main.tf\n              \u251c\u2500\u2500 terraform.tf\n              \u251c\u2500\u2500 variables.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-05-operations-and-landing-zones/103-landing-zone-rg"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "One variable names the landing zone \u2014 app1 here \u2014 and that single value drives everything downstream. Locals turn it into the naming convention \u2014 rg dash app1 dash net, data, sec \u2014 plus the common tags every group will carry. Three resource groups appear, one per concern, all sharing the same tags. This skeleton is what every later layer in the arc builds on.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/103-landing-zone-rg-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "One variable names the landing zone \u2014 app1 here \u2014 and that single value drives everything downstream.",
+     "nodes": [
+      "var"
+     ],
+     "edges": []
+    },
+    {
+     "narration": "Locals turn it into the naming convention \u2014 rg dash app1 dash net, data, sec \u2014 plus the common tags every group will carry.",
+     "nodes": [
+      "loc"
+     ],
+     "edges": [
+      "var-loc"
+     ]
+    },
+    {
+     "narration": "Three resource groups appear, one per concern, all sharing the same tags. This skeleton is what every later layer in the arc builds on.",
+     "nodes": [
+      "rgn",
+      "rgd",
+      "rgs"
+     ],
+     "edges": [
+      "loc-rgn",
+      "loc-rgd",
+      "loc-rgs"
+     ]
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "One variable labels the whole landing zone \u2014 app1 here, app2 or shared elsewhere \u2014 and everything downstream derives from it. The location variable is the other knob \u2014 one region for every group this lab creates.",
+   "audio": "audio/S006.mp3",
+   "source_file": "main.tf",
+   "start_line": 4,
+   "end_line": 14,
+   "highlight_lines": [
+    4,
+    5,
+    7
+   ],
+   "asset": "assets/code/103-landing-zone-rg-inputs.png",
+   "steps": [
+    {
+     "narration": "One variable labels the whole landing zone \u2014 app1 here, app2 or shared elsewhere \u2014 and everything downstream derives from it.",
+     "active_lines": [
+      4,
+      5,
+      7
+     ],
+     "active_tokens": [
+      "variable \"landing_zone_name\"",
+      "app1"
+     ]
+    },
+    {
+     "narration": "The location variable is the other knob \u2014 one region for every group this lab creates.",
+     "active_lines": [
+      10,
+      11,
+      13
+     ],
+     "active_tokens": [
+      "variable \"location\"",
+      "eastus"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "Locals hold computed values used more than once. The naming convention lives here: rg dash landing-zone dash function \u2014 network, data, security. And the common tags \u2014 landing_zone and managedby terraform \u2014 ride on every group, powering cost reports and governance.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 16,
+   "end_line": 30,
+   "highlight_lines": [
+    16,
+    17,
+    20,
+    21,
+    22,
+    23
+   ],
+   "asset": "assets/code/103-landing-zone-rg-locals.png",
+   "steps": [
+    {
+     "narration": "Locals hold computed values used more than once. The naming convention lives here: rg dash landing-zone dash function \u2014 network, data, security.",
+     "active_lines": [
+      16,
+      17,
+      20,
+      21,
+      22,
+      23
+     ],
+     "active_tokens": [
+      "locals",
+      "rg_names",
+      "rg-${var.landing_zone_name}-net"
+     ]
+    },
+    {
+     "narration": "And the common tags \u2014 landing_zone and managedby terraform \u2014 ride on every group, powering cost reports and governance.",
+     "active_lines": [
+      25,
+      26,
+      27,
+      28
+     ],
+     "active_tokens": [
+      "common_tags",
+      "landing_zone",
+      "managedby"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "Three resource groups, one per concern \u2014 same shape, different local name. Network first. The data group, then the security group \u2014 identical blocks, driven entirely by the locals map. And the whole names map comes back as one output \u2014 the foundation every later layer references.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 32,
+   "end_line": 54,
+   "highlight_lines": [
+    32,
+    33,
+    34,
+    35,
+    37
+   ],
+   "asset": "assets/code/103-landing-zone-rg-groups.png",
+   "steps": [
+    {
+     "narration": "Three resource groups, one per concern \u2014 same shape, different local name. Network first.",
+     "active_lines": [
+      32,
+      33,
+      34,
+      35,
+      37
+     ],
+     "active_tokens": [
+      "azurerm_resource_group",
+      "local.rg_names.network",
+      "local.common_tags"
+     ]
+    },
+    {
+     "narration": "The data group, then the security group \u2014 identical blocks, driven entirely by the locals map.",
+     "active_lines": [
+      40,
+      41,
+      43,
+      46,
+      47,
+      49
+     ],
+     "active_tokens": [
+      "local.rg_names.data",
+      "local.rg_names.security"
+     ]
+    },
+    {
+     "narration": "And the whole names map comes back as one output \u2014 the foundation every later layer references.",
+     "active_lines": [
+      52,
+      53
+     ],
+     "active_tokens": [
+      "output \"rg_names\"",
+      "local.rg_names"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 3 to add.",
+   "audio": "audio/S009.mp3",
+   "asset": "assets/terminal/103-landing-zone-rg-plan.svg"
+  },
+  {
+   "id": "S010",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: Renaming the landing zone for free landing_zone_name feeds every group's name \u2014 changing app1 to app2 does not rename anything, it DESTROYS and recreates all three resource groups. Two: Assuming tags apply themselves the tags ride only because each block says tags equals local.common_tags \u2014 add a group without that line and it ships untagged. Three: Expecting groups to control access a resource group organizes \u2014 it does not secure. Who may touch what is IAM, a separate operations concern, not the group boundary.",
+   "audio": "audio/S010.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "Change the name once, and plan shows three replacements",
+    "Every new block must opt into common_tags",
+    "RGs organize; IAM secures"
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: A landing zone starts with resource groups split by concern. Two: One landing_zone_name variable drives every group's name. Three: Locals hold the naming map and the common tags. Four: Changing the zone name replaces every group. Five: Groups organize; they don't secure \u2014 IAM does.",
+   "audio": "audio/S011.mp3",
+   "numbered": true,
+   "points": [
+    "A landing zone starts with resource groups split by concern",
+    "One landing_zone_name variable drives every group's name",
+    "Locals hold the naming map and the common tags",
+    "Changing the zone name replaces every group",
+    "Groups organize; they don't secure \u2014 IAM does"
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S012.mp3"
+  },
+  {
+   "id": "S013",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S013.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-05-operations-and-landing-zones/103-landing-zone-rg"
+  }
+ ]
+}

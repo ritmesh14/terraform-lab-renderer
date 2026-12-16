@@ -1,0 +1,9 @@
+{
+ "mode": "illustrative",
+ "command": "terraform plan",
+ "output_file": "110-custom-policy-definition-plan.txt",
+ "highlight": [
+  "azurerm_policy_definition",
+  "Plan: 3 to add"
+ ]
+}

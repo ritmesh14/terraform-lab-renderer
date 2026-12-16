@@ -1,0 +1,9 @@
+{
+ "mode": "illustrative",
+ "command": "terraform apply",
+ "output_file": "109-landing-zone-policy-apply-denied.txt",
+ "highlight": [
+  "RequestDisallowedByPolicy",
+  "allowed-storage-skus"
+ ]
+}

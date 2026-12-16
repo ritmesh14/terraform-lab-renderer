@@ -1,0 +1,54 @@
+{
+ "layers": [
+  [
+   "vm"
+  ],
+  [
+   "sp"
+  ],
+  [
+   "ra"
+  ],
+  [
+   "st"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "vm",
+   "label": "vm-mi \u2014 identity SystemAssigned"
+  },
+  {
+   "id": "sp",
+   "label": "Azure AD service principal (identity[0].principal_id)"
+  },
+  {
+   "id": "ra",
+   "label": "role assignment: Storage Blob Data Reader"
+  },
+  {
+   "id": "st",
+   "label": "storage account stvmi + container data (the scope)"
+  }
+ ],
+ "edges": [
+  {
+   "id": "vm-sp",
+   "from": "vm",
+   "to": "sp",
+   "label": "identity block creates"
+  },
+  {
+   "id": "sp-ra",
+   "from": "sp",
+   "to": "ra",
+   "label": "principal_id"
+  },
+  {
+   "id": "ra-st",
+   "from": "ra",
+   "to": "st",
+   "label": "scope = one account"
+  }
+ ]
+}

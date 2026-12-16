@@ -1,0 +1,247 @@
+{
+ "episode": "102-resource-locks",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "RBAC decides who may act. A lock decides whether ANYONE may. Lab one-oh-two puts a CanNotDelete lock on a storage account \u2014 and even a subscription Owner gets told no.",
+   "audio": "audio/S001.mp3",
+   "title": "Management Locks: Delete, Refused",
+   "lesson_label": "Section 5 \u00b7 Operations and landing zones"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: Locks are independent of RBAC. Two: CanNotDelete versus ReadOnly. Three: The lock guards against the outside. Four: Locks inherit downward.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "even an Owner bounces off a locked resource",
+    "one refuses deletes, the other refuses every change",
+    "your own terraform destroy removes its lock first \u2014 the protection bites the portal, the CLI, other pipelines",
+    "a lock at the group or subscription protects everything inside"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "The opener wave's last beat: protection. Monitoring watches, alerts warn, RBAC governs who \u2014 but none of those stop a tired engineer's delete click. A management lock is a different kind of guardrail: not a permission, a wall. Independent of RBAC, inherited downward, enforced by Azure itself. And it has one famous gotcha this lab teaches head-on: a lock that lives in your own Terraform state does not stop your own destroy.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 102-resource-locks under Section five, Operations and landing zones, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-05-operations-and-landing-zones\n          \u2514\u2500\u2500 102-resource-locks\n              \u251c\u2500\u2500 main.tf\n              \u251c\u2500\u2500 terraform.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-05-operations-and-landing-zones/102-resource-locks"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "The protected resource: a Standard LRS storage account with a random-suffix name \u2014 globally unique, all lowercase. The lock: CanNotDelete, scoped to the storage account's ID. Reads and writes still work \u2014 only the delete is refused. And the refusal applies to EVERYONE: portal clicks, the az CLI, even a subscription Owner. The only way through is removing the lock first.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/102-resource-locks-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "The protected resource: a Standard LRS storage account with a random-suffix name \u2014 globally unique, all lowercase.",
+     "nodes": [
+      "st"
+     ],
+     "edges": []
+    },
+    {
+     "narration": "The lock: CanNotDelete, scoped to the storage account's ID. Reads and writes still work \u2014 only the delete is refused.",
+     "nodes": [
+      "lock"
+     ],
+     "edges": [
+      "st-lock"
+     ]
+    },
+    {
+     "narration": "And the refusal applies to EVERYONE: portal clicks, the az CLI, even a subscription Owner. The only way through is removing the lock first.",
+     "nodes": [
+      "no"
+     ],
+     "edges": [
+      "lock-no"
+     ]
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "The suffix again \u2014 stateful random_string, six characters, so the globally unique storage name never collides. The storage account being protected: the name runs through lower() because storage names reject capitals \u2014 then Standard tier, LRS replication.",
+   "audio": "audio/S006.mp3",
+   "source_file": "main.tf",
+   "start_line": 5,
+   "end_line": 29,
+   "highlight_lines": [
+    8,
+    9
+   ],
+   "asset": "assets/code/102-resource-locks-storage.png",
+   "steps": [
+    {
+     "narration": "The suffix again \u2014 stateful random_string, six characters, so the globally unique storage name never collides.",
+     "active_lines": [
+      8,
+      9
+     ],
+     "active_tokens": [
+      "random_string",
+      "length"
+     ]
+    },
+    {
+     "narration": "The storage account being protected: the name runs through lower() because storage names reject capitals \u2014 then Standard tier, LRS replication.",
+     "active_lines": [
+      22,
+      24,
+      27,
+      28
+     ],
+     "active_tokens": [
+      "azurerm_storage_account",
+      "lower",
+      "account_tier",
+      "LRS"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "The lock resource: named do-not-delete, scoped to the storage account's ID \u2014 though a resource group or subscription would work too \u2014 with lock_level CanNotDelete. The notes field carries a human-readable warning for whoever finds the lock \u2014 and the comments above spell out the difference: CanNotDelete allows reads and writes; ReadOnly would freeze even portal edits.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 31,
+   "end_line": 39,
+   "highlight_lines": [
+    34,
+    35,
+    36,
+    37
+   ],
+   "asset": "assets/code/102-resource-locks-lock.png",
+   "steps": [
+    {
+     "narration": "The lock resource: named do-not-delete, scoped to the storage account's ID \u2014 though a resource group or subscription would work too \u2014 with lock_level CanNotDelete.",
+     "active_lines": [
+      34,
+      35,
+      36,
+      37
+     ],
+     "active_tokens": [
+      "azurerm_management_lock",
+      "do-not-delete",
+      "scope",
+      "lock_level",
+      "CanNotDelete"
+     ]
+    },
+    {
+     "narration": "The notes field carries a human-readable warning for whoever finds the lock \u2014 and the comments above spell out the difference: CanNotDelete allows reads and writes; ReadOnly would freeze even portal edits.",
+     "active_lines": [
+      38
+     ],
+     "active_tokens": [
+      "notes"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "The output: locks ARE resources \u2014 they have IDs you can list and read through the API, which is how you audit what's protected.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 41,
+   "end_line": 42,
+   "highlight_lines": [
+    42
+   ],
+   "asset": "assets/code/102-resource-locks-output.png",
+   "steps": [
+    {
+     "narration": "The output: locks ARE resources \u2014 they have IDs you can list and read through the API, which is how you audit what's protected.",
+     "active_lines": [
+      42
+     ],
+     "active_tokens": [
+      "lock_id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 4 to add.",
+   "audio": "audio/S009.mp3",
+   "asset": "assets/terminal/102-resource-locks-plan.svg"
+  },
+  {
+   "id": "S010",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative az group delete -n rg-locks output \u2014 the shape you'll see when you run it yourself. The line to notice is ScopeLocked.",
+   "audio": "audio/S010.mp3",
+   "asset": "assets/terminal/102-resource-locks-az-delete.svg"
+  },
+  {
+   "id": "S011",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: Trusting the lock inside Terraform terraform destroy removes its OWN lock first \u2014 dependency order takes the lock before the storage account \u2014 so a lock that lives only in your state protects nothing from your own destroy. The wall stands for the portal, the CLI, and other pipelines. Two: Reaching for ReadOnly ReadOnly blocks writes AND most portal operations \u2014 blades that write hidden metadata fail in confusing ways. Use CanNotDelete unless you really mean it. Three: Confusing locks with RBAC RBAC says who MAY act; a lock says whether anyone may. An Owner with full permissions still bounces off a lock.",
+   "audio": "audio/S011.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "The lock guards against others \u2014 your destroy deletes it first",
+    "ReadOnly is stricter than it sounds",
+    "Permissions gate people; locks gate actions"
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: A management lock is a wall, not a permission. Two: CanNotDelete refuses deletes; ReadOnly refuses changes. Three: Locks are independent of RBAC \u2014 even Owners bounce. Four: Locks inherit downward from their scope. Five: terraform destroy removes its own lock first \u2014 the wall protects against the outside.",
+   "audio": "audio/S012.mp3",
+   "numbered": true,
+   "points": [
+    "A management lock is a wall, not a permission",
+    "CanNotDelete refuses deletes; ReadOnly refuses changes",
+    "Locks are independent of RBAC \u2014 even Owners bounce",
+    "Locks inherit downward from their scope",
+    "terraform destroy removes its own lock first \u2014 the wall protects against the outside"
+   ]
+  },
+  {
+   "id": "S013",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S013.mp3"
+  },
+  {
+   "id": "S014",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S014.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-05-operations-and-landing-zones/102-resource-locks"
+  }
+ ]
+}

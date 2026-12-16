@@ -1,0 +1,9 @@
+{
+ "mode": "illustrative",
+ "command": "terraform plan",
+ "output_file": "108-landing-zone-keyvault-plan.txt",
+ "highlight": [
+  "purge_protection_enabled",
+  "Plan: 4 to add"
+ ]
+}

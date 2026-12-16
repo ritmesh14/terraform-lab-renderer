@@ -1,0 +1,67 @@
+{
+ "layers": [
+  [
+   "rg"
+  ],
+  [
+   "vnet"
+  ],
+  [
+   "snet"
+  ],
+  [
+   "nic"
+  ],
+  [
+   "vm"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "rg",
+   "label": "rg-monitor (eastus)"
+  },
+  {
+   "id": "vnet",
+   "label": "vnet-monitor 10.34.0.0/16"
+  },
+  {
+   "id": "snet",
+   "label": "snet-web 10.34.1.0/24"
+  },
+  {
+   "id": "nic",
+   "label": "nic-monitor (Dynamic IP)"
+  },
+  {
+   "id": "vm",
+   "label": "vm-monitor (Ubuntu 22.04, B1s)"
+  }
+ ],
+ "edges": [
+  {
+   "id": "rg-vnet",
+   "from": "rg",
+   "to": "vnet",
+   "label": "placed in"
+  },
+  {
+   "id": "vnet-snet",
+   "from": "vnet",
+   "to": "snet",
+   "label": "carves a subnet"
+  },
+  {
+   "id": "snet-nic",
+   "from": "snet",
+   "to": "nic",
+   "label": "ipconfig"
+  },
+  {
+   "id": "nic-vm",
+   "from": "nic",
+   "to": "vm",
+   "label": "attached"
+  }
+ ]
+}

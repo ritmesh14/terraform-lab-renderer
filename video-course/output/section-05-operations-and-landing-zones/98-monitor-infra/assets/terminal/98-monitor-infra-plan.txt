@@ -1,0 +1,15 @@
+Terraform used the selected providers to generate the following execution
+plan.
+
+  # azurerm_resource_group.this will be created
+  # azurerm_virtual_network.this will be created
+  # azurerm_subnet.web will be created
+  # azurerm_network_interface.vm will be created
+  # azurerm_linux_virtual_machine.vm will be created
+  + resource "azurerm_linux_virtual_machine" "vm" {
+      + admin_username = "azureadmin"
+      + name           = "vm-monitor"
+      + size          = "Standard_B1s"
+    }
+
+Plan: 5 to add, 0 to change, 0 to destroy.

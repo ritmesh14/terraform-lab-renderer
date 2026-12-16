@@ -1,0 +1,33 @@
+Terraform used the selected providers to generate the following execution
+plan.
+
+  # azurerm_mssql_server.this will be created
+  + resource "azurerm_mssql_server" "this" {
+      + administrator_login          = "sqladmin"
+      + administrator_login_password = (sensitive value)
+      + name                         = "sql-lz-a1b2c3"
+      + version                      = "12.0"
+    }
+
+  # azurerm_mssql_firewall_rule.azure will be created
+  + resource "azurerm_mssql_firewall_rule" "azure" {
+      + end_ip_address   = "0.0.0.0"
+      + start_ip_address = "0.0.0.0"
+    }
+
+  # azurerm_mssql_database.this will be created
+  + resource "azurerm_mssql_database" "this" {
+      + name     = "sqldb-lz"
+      + sku_name = "S0"
+    }
+
+  # azurerm_monitor_diagnostic_setting.sql will be created
+  + resource "azurerm_monitor_diagnostic_setting" "sql" {
+      + log_analytics_workspace_id = (known after apply)
+      + name                    = "diag-sql"
+    }
+
+  # random_string.suffix will be created
+  # azurerm_resource_group.data will be created
+
+Plan: 6 to add, 0 to change, 0 to destroy.

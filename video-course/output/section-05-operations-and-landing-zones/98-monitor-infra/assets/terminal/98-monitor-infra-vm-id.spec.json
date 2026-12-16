@@ -1,0 +1,8 @@
+{
+ "mode": "illustrative",
+ "command": "terraform output vm_id",
+ "output_file": "98-monitor-infra-vm-id.txt",
+ "highlight": [
+  "Microsoft.Compute/virtualMachines/vm-monitor"
+ ]
+}

@@ -1,0 +1,246 @@
+{
+ "episode": "100-log-analytics",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "Metrics tell you a number is wrong. Logs tell you WHY. Lab one hundred builds the landing spot where Azure's logs collect \u2014 a Log Analytics workspace that stays empty until something points at it.",
+   "audio": "audio/S001.mp3",
+   "title": "The Log Analytics Workspace",
+   "lesson_label": "Section 5 \u00b7 Operations and landing zones"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: A workspace is a landing spot. Two: Stateful randomness. Three: PerGB2018 means pay per gigabyte. Four: Two IDs that aren't the same.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "resources send logs here via diagnostic settings \u2014 the pipes arrive in lab 111",
+    "random_string is saved in state, so every plan is stable",
+    "ingestion billing, with retention set in days",
+    "the resource ID and the workspace GUID serve different jobs"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "Operating a system means more than watching metrics \u2014 lab ninety-nine alerted on a number; logs are the story behind the number. This lab builds where that story lands. The workspace is deliberately empty on day one: nothing feeds it until a diagnostic setting points a resource here, which is lab one-eleven's job. First, the bucket; then, the pipes. And one naming decision up front: workspace names are global, like storage accounts, so the random-suffix pattern you know from earlier sections returns here.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 100-log-analytics under Section five, Operations and landing zones, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-05-operations-and-landing-zones\n          \u2514\u2500\u2500 100-log-analytics\n              \u251c\u2500\u2500 main.tf\n              \u251c\u2500\u2500 terraform.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-05-operations-and-landing-zones/100-log-analytics"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "Every resource in the subscription COULD send its logs here \u2014 but none do until you wire them. The workspace: a globally unique name from a random suffix, pay-per-gigabyte ingestion, thirty days of retention. Once data arrives, KQL queries run against it in the portal's Logs blade \u2014 the tables sit empty until lab one-eleven connects a source.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/100-log-analytics-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "Every resource in the subscription COULD send its logs here \u2014 but none do until you wire them.",
+     "nodes": [
+      "res"
+     ],
+     "edges": []
+    },
+    {
+     "narration": "The workspace: a globally unique name from a random suffix, pay-per-gigabyte ingestion, thirty days of retention.",
+     "nodes": [
+      "ws"
+     ],
+     "edges": [
+      "res-ws"
+     ]
+    },
+    {
+     "narration": "Once data arrives, KQL queries run against it in the portal's Logs blade \u2014 the tables sit empty until lab one-eleven connects a source.",
+     "nodes": [
+      "kql"
+     ],
+     "edges": [
+      "ws-kql"
+     ]
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "A stateful random string: six characters, lowercase, no specials. Unlike an md5-of-timestamp hack, random_string is SAVED in state \u2014 plans stay stable and nothing gets replaced on a whim. The resource group \u2014 rg-loganalytics, eastus.",
+   "audio": "audio/S006.mp3",
+   "source_file": "main.tf",
+   "start_line": 4,
+   "end_line": 17,
+   "highlight_lines": [
+    7,
+    8,
+    9,
+    10
+   ],
+   "asset": "assets/code/100-log-analytics-suffix-rg.png",
+   "steps": [
+    {
+     "narration": "A stateful random string: six characters, lowercase, no specials. Unlike an md5-of-timestamp hack, random_string is SAVED in state \u2014 plans stay stable and nothing gets replaced on a whim.",
+     "active_lines": [
+      7,
+      8,
+      9,
+      10
+     ],
+     "active_tokens": [
+      "random_string",
+      "length",
+      "upper",
+      "special"
+     ]
+    },
+    {
+     "narration": "The resource group \u2014 rg-loganalytics, eastus.",
+     "active_lines": [
+      14,
+      15
+     ],
+     "active_tokens": [
+      "azurerm_resource_group",
+      "rg-loganalytics"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "The workspace itself, with the random suffix interpolated into the name \u2014 workspace names are globally unique, so the suffix prevents collisions between runs and people. The settings that cost money: sku PerGB2018 \u2014 you pay per gigabyte ingested, and the twenty-eighteen in the name is the pricing generation, literally \u2014 and retention thirty days. Older data is deleted, and longer retention costs extra.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 19,
+   "end_line": 30,
+   "highlight_lines": [
+    22,
+    25
+   ],
+   "asset": "assets/code/100-log-analytics-workspace.png",
+   "steps": [
+    {
+     "narration": "The workspace itself, with the random suffix interpolated into the name \u2014 workspace names are globally unique, so the suffix prevents collisions between runs and people.",
+     "active_lines": [
+      22,
+      25
+     ],
+     "active_tokens": [
+      "azurerm_log_analytics_workspace",
+      "log-${random_string.suffix.result}"
+     ]
+    },
+    {
+     "narration": "The settings that cost money: sku PerGB2018 \u2014 you pay per gigabyte ingested, and the twenty-eighteen in the name is the pricing generation, literally \u2014 and retention thirty days. Older data is deleted, and longer retention costs extra.",
+     "active_lines": [
+      28,
+      29
+     ],
+     "active_tokens": [
+      "PerGB2018",
+      "retention_in_days"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "Output one: workspace_id \u2014 the FULL Azure resource path. That's the one a diagnostic setting points at \u2014 lab one-eleven's blocks take exactly this ID in their workspace_id field. Output two: customer_id \u2014 the workspace's GUID, what agents and the KQL API use. Two different identifiers with confusingly similar names.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 32,
+   "end_line": 35,
+   "highlight_lines": [
+    34
+   ],
+   "asset": "assets/code/100-log-analytics-two-ids.png",
+   "steps": [
+    {
+     "narration": "Output one: workspace_id \u2014 the FULL Azure resource path. That's the one a diagnostic setting points at \u2014 lab one-eleven's blocks take exactly this ID in their workspace_id field.",
+     "active_lines": [
+      34
+     ],
+     "active_tokens": [
+      "workspace_id"
+     ]
+    },
+    {
+     "narration": "Output two: customer_id \u2014 the workspace's GUID, what agents and the KQL API use. Two different identifiers with confusingly similar names.",
+     "active_lines": [
+      35
+     ],
+     "active_tokens": [
+      "customer_id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 3 to add.",
+   "audio": "audio/S009.mp3",
+   "asset": "assets/terminal/100-log-analytics-plan.svg"
+  },
+  {
+   "id": "S010",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: Expecting logs to appear an empty workspace collects nothing \u2014 a diagnostic setting must point each resource here, and that's lab one-eleven's job. Two: Reaching for the timestamp hack md5 of timestamp changes on EVERY plan and forces the workspace to be replaced \u2014 random_string is stateful, so it changes only on destroy. Three: Mixing up the two IDs workspace_id is the resource path; customer_id is the GUID. Diagnostic settings want the first; agents want the second.",
+   "audio": "audio/S010.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "The workspace is the bucket, not the pipes",
+    "Random values belong in state, not in timestamps",
+    "Same resource, two identifiers \u2014 check which one"
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: A workspace is the landing spot for logs and metrics. Two: random_string is stateful \u2014 stable across every plan. Three: The suffix makes the globally unique name collision-free. Four: PerGB2018 bills per gigabyte ingested; retention is thirty days. Five: workspace_id is the resource path; customer_id is the GUID.",
+   "audio": "audio/S011.mp3",
+   "numbered": true,
+   "points": [
+    "A workspace is the landing spot for logs and metrics",
+    "random_string is stateful \u2014 stable across every plan",
+    "The suffix makes the globally unique name collision-free",
+    "PerGB2018 bills per gigabyte ingested; retention is thirty days",
+    "workspace_id is the resource path; customer_id is the GUID"
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S012.mp3"
+  },
+  {
+   "id": "S013",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S013.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-05-operations-and-landing-zones/100-log-analytics"
+  }
+ ]
+}

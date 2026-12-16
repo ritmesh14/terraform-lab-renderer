@@ -1,0 +1,63 @@
+{
+ "layers": [
+  [
+   "var"
+  ],
+  [
+   "loc"
+  ],
+  [
+   "rgn",
+   "rgd",
+   "rgs"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "var",
+   "label": "variable landing_zone_name = \"app1\""
+  },
+  {
+   "id": "loc",
+   "label": "locals: rg-<lz>-net/data/sec + common_tags"
+  },
+  {
+   "id": "rgn",
+   "label": "rg-app1-net"
+  },
+  {
+   "id": "rgd",
+   "label": "rg-app1-data"
+  },
+  {
+   "id": "rgs",
+   "label": "rg-app1-sec"
+  }
+ ],
+ "edges": [
+  {
+   "id": "var-loc",
+   "from": "var",
+   "to": "loc",
+   "label": "one name, everywhere"
+  },
+  {
+   "id": "loc-rgn",
+   "from": "loc",
+   "to": "rgn",
+   "label": "network"
+  },
+  {
+   "id": "loc-rgd",
+   "from": "loc",
+   "to": "rgd",
+   "label": "data"
+  },
+  {
+   "id": "loc-rgs",
+   "from": "loc",
+   "to": "rgs",
+   "label": "security"
+  }
+ ]
+}

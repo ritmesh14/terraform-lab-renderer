@@ -1,0 +1,52 @@
+{
+ "layers": [
+  [
+   "rg"
+  ],
+  [
+   "sa"
+  ],
+  [
+   "ups",
+   "arc"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "rg",
+   "label": "rg-lz-data"
+  },
+  {
+   "id": "sa",
+   "label": "stlzapp<suffix> v2 (public blobs impossible)"
+  },
+  {
+   "id": "ups",
+   "label": "container uploads (private)"
+  },
+  {
+   "id": "arc",
+   "label": "container archive (private)"
+  }
+ ],
+ "edges": [
+  {
+   "id": "rg-sa",
+   "from": "rg",
+   "to": "sa",
+   "label": "contains"
+  },
+  {
+   "id": "sa-ups",
+   "from": "sa",
+   "to": "ups",
+   "label": "blob folder"
+  },
+  {
+   "id": "sa-arc",
+   "from": "sa",
+   "to": "arc",
+   "label": "blob folder"
+  }
+ ]
+}

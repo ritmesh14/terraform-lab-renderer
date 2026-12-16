@@ -1,0 +1,238 @@
+{
+ "episode": "101-role-assignments",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "You can't hardcode your own object ID into a config \u2014 it's different for every person who runs it. Lab one-oh-one grants the Reader role to whoever is signed in, using a data source that answers one question: who am I?",
+   "audio": "audio/S001.mp3",
+   "title": "RBAC as Code: Who Am I?",
+   "lesson_label": "Section 5 \u00b7 Operations and landing zones"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: A data source reads facts. Two: RBAC is who, what, where. Three: Built-in roles resolve by name. Four: Access control is infrastructure.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "azurerm_client_config looks up the identity Terraform runs as",
+    "principal_id, role_definition_name, and scope",
+    "Reader works without ever knowing its definition GUID",
+    "permissions can be planned, versioned, and reviewed like VMs"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "Sections one through four built resources; section five operates them \u2014 and operating real systems means deciding who may see and change them. This is the section's access-control beat: RBAC written as code. The assignment is the same declarative three-part sentence Azure uses everywhere: WHO gets WHAT role at WHICH scope \u2014 with the who filled in at plan time, not write time. And because the grant is a Terraform resource, terraform plan shows it before it exists \u2014 you review access changes the way you review everything else.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 101-role-assignments under Section five, Operations and landing zones, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-05-operations-and-landing-zones\n          \u2514\u2500\u2500 101-role-assignments\n              \u251c\u2500\u2500 main.tf\n              \u251c\u2500\u2500 terraform.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-05-operations-and-landing-zones/101-role-assignments"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "The who-am-I data source: azurerm_client_config reads the identity behind the az login Terraform is already using \u2014 and returns its object_id. No hardcoding. The role assignment is the sentence's middle: that object_id \u2014 the WHO \u2014 is granted Reader, the WHAT. Read-only: see everything, change nothing. And the WHERE: a fresh resource group, rg-rbac \u2014 the scope the assignment covers. Assignments can also target subscriptions, management groups, or single resources.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/101-role-assignments-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "The who-am-I data source: azurerm_client_config reads the identity behind the az login Terraform is already using \u2014 and returns its object_id. No hardcoding.",
+     "nodes": [
+      "who"
+     ],
+     "edges": []
+    },
+    {
+     "narration": "The role assignment is the sentence's middle: that object_id \u2014 the WHO \u2014 is granted Reader, the WHAT. Read-only: see everything, change nothing.",
+     "nodes": [
+      "ra"
+     ],
+     "edges": [
+      "who-ra"
+     ]
+    },
+    {
+     "narration": "And the WHERE: a fresh resource group, rg-rbac \u2014 the scope the assignment covers. Assignments can also target subscriptions, management groups, or single resources.",
+     "nodes": [
+      "scope"
+     ],
+     "edges": [
+      "ra-scope"
+     ]
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "The who-am-I data source. It takes no arguments \u2014 empty braces, nothing to configure, because the provider already knows who you are. It simply reads the credentials Terraform is ALREADY authenticated with and exposes the tenant, the subscription, and the object_id we need. The scope: a fresh resource group named rg-rbac, in eastus.",
+   "audio": "audio/S006.mp3",
+   "source_file": "main.tf",
+   "start_line": 5,
+   "end_line": 14,
+   "highlight_lines": [
+    8
+   ],
+   "asset": "assets/code/101-role-assignments-data-source.png",
+   "steps": [
+    {
+     "narration": "The who-am-I data source. It takes no arguments \u2014 empty braces, nothing to configure, because the provider already knows who you are. It simply reads the credentials Terraform is ALREADY authenticated with and exposes the tenant, the subscription, and the object_id we need.",
+     "active_lines": [
+      8
+     ],
+     "active_tokens": [
+      "data",
+      "azurerm_client_config"
+     ]
+    },
+    {
+     "narration": "The scope: a fresh resource group named rg-rbac, in eastus.",
+     "active_lines": [
+      11,
+      12
+     ],
+     "active_tokens": [
+      "azurerm_resource_group",
+      "rg-rbac"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "The assignment block. scope takes this resource group's ID \u2014 the same block could point at a subscription, a management group, or a single resource. Reader at the group covers every resource inside it, the same way a lock will in the next lab. The WHAT and the WHO: role_definition_name Reader \u2014 resolved from the built-in role's definition automatically \u2014 and principal_id straight from the data source, so this config works for whoever runs it.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 16,
+   "end_line": 26,
+   "highlight_lines": [
+    22,
+    23
+   ],
+   "asset": "assets/code/101-role-assignments-assignment.png",
+   "steps": [
+    {
+     "narration": "The assignment block. scope takes this resource group's ID \u2014 the same block could point at a subscription, a management group, or a single resource. Reader at the group covers every resource inside it, the same way a lock will in the next lab.",
+     "active_lines": [
+      22,
+      23
+     ],
+     "active_tokens": [
+      "azurerm_role_assignment",
+      "scope"
+     ]
+    },
+    {
+     "narration": "The WHAT and the WHO: role_definition_name Reader \u2014 resolved from the built-in role's definition automatically \u2014 and principal_id straight from the data source, so this config works for whoever runs it.",
+     "active_lines": [
+      24,
+      25
+     ],
+     "active_tokens": [
+      "role_definition_name",
+      "Reader",
+      "principal_id",
+      "data.azurerm_client_config.current.object_id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "The output is the assignment's Azure ID \u2014 and note it embeds a generated GUID as the assignment's name, which is why an identical grant elsewhere always produces a brand-new ID rather than a duplicate.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 28,
+   "end_line": 30,
+   "highlight_lines": [
+    30
+   ],
+   "asset": "assets/code/101-role-assignments-output.png",
+   "steps": [
+    {
+     "narration": "The output is the assignment's Azure ID \u2014 and note it embeds a generated GUID as the assignment's name, which is why an identical grant elsewhere always produces a brand-new ID rather than a duplicate.",
+     "active_lines": [
+      30
+     ],
+     "active_tokens": [
+      "assignment_id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 2 to add.",
+   "audio": "audio/S009.mp3",
+   "asset": "assets/terminal/101-role-assignments-plan.svg"
+  },
+  {
+   "id": "S010",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform output assignment_id output \u2014 the shape you'll see when you run it yourself. The line to notice is Microsoft.Authorization/roleAssignments.",
+   "audio": "audio/S010.mp3",
+   "asset": "assets/terminal/101-role-assignments-assignment-id.svg"
+  },
+  {
+   "id": "S011",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: Custom roles by name role_definition_name only resolves BUILT-IN roles \u2014 a custom role needs role_definition_id, its full definition path. Two: Hardcoding the object ID the data source exists so the config works for whoever runs it \u2014 a hardcoded principal breaks for every teammate who applies. Three: Testing access too soon new assignments take a few minutes to propagate through Azure AD \u2014 a permission check right after apply can still be denied.",
+   "audio": "audio/S011.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "Built-ins by name; custom roles by ID",
+    "Who am I is answered at plan time, not write time",
+    "RBAC propagates; give it minutes"
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: azurerm_client_config is the who-am-I data source. Two: An assignment is who, what, where \u2014 principal, role, scope. Three: Reader is read-only: see everything, change nothing. Four: Built-in roles resolve by name; custom roles need IDs. Five: Access control is versionable infrastructure.",
+   "audio": "audio/S012.mp3",
+   "numbered": true,
+   "points": [
+    "azurerm_client_config is the who-am-I data source",
+    "An assignment is who, what, where \u2014 principal, role, scope",
+    "Reader is read-only: see everything, change nothing",
+    "Built-in roles resolve by name; custom roles need IDs",
+    "Access control is versionable infrastructure"
+   ]
+  },
+  {
+   "id": "S013",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S013.mp3"
+  },
+  {
+   "id": "S014",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S014.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-05-operations-and-landing-zones/101-role-assignments"
+  }
+ ]
+}

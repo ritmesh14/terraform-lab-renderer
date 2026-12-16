@@ -1,0 +1,54 @@
+{
+ "layers": [
+  [
+   "vm"
+  ],
+  [
+   "alert"
+  ],
+  [
+   "ag"
+  ],
+  [
+   "mail"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "vm",
+   "label": "vm-monitor (from lab 98): Percentage CPU"
+  },
+  {
+   "id": "alert",
+   "label": "alert-cpu-high: Average > 80 over PT5M"
+  },
+  {
+   "id": "ag",
+   "label": "ag-cpu-alert (action group)"
+  },
+  {
+   "id": "mail",
+   "label": "email to oncall"
+  }
+ ],
+ "edges": [
+  {
+   "id": "vm-alert",
+   "from": "vm",
+   "to": "alert",
+   "label": "scopes = [vm_resource_id]"
+  },
+  {
+   "id": "alert-ag",
+   "from": "alert",
+   "to": "ag",
+   "label": "action"
+  },
+  {
+   "id": "ag-mail",
+   "from": "ag",
+   "to": "mail",
+   "label": "email_receiver"
+  }
+ ]
+}

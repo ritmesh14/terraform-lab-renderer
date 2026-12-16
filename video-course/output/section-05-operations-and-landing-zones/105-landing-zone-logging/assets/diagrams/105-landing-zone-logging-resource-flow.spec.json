@@ -1,0 +1,39 @@
+{
+ "layers": [
+  [
+   "rg"
+  ],
+  [
+   "la",
+   "st"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "rg",
+   "label": "rg-lz-sec"
+  },
+  {
+   "id": "la",
+   "label": "log-lz-<suffix> workspace (30-day, KQL)"
+  },
+  {
+   "id": "st",
+   "label": "stlzlogs<suffix> (long-term archive)"
+  }
+ ],
+ "edges": [
+  {
+   "id": "rg-la",
+   "from": "rg",
+   "to": "la",
+   "label": "query store"
+  },
+  {
+   "id": "rg-st",
+   "from": "rg",
+   "to": "st",
+   "label": "archive"
+  }
+ ]
+}

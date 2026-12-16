@@ -1,0 +1,2 @@
+Azure Error: ScopeLocked
+Message: The scope '/subscriptions/.../resourceGroups/rg-locks' cannot perform 'delete' operation because the scope is locked.

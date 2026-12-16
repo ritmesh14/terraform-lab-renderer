@@ -1,0 +1,52 @@
+{
+ "layers": [
+  [
+   "def"
+  ],
+  [
+   "assign"
+  ],
+  [
+   "rg",
+   "denied"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "def",
+   "label": "policy definition require-costcenter-tag (subscription scope)"
+  },
+  {
+   "id": "assign",
+   "label": "RG policy assignment require-costcenter-rg"
+  },
+  {
+   "id": "rg",
+   "label": "rg-custom-policy (tag costcenter = cc-100)"
+  },
+  {
+   "id": "denied",
+   "label": "future RG without the tag \u2192 DENIED"
+  }
+ ],
+ "edges": [
+  {
+   "id": "def-assign",
+   "from": "def",
+   "to": "assign",
+   "label": "policy_definition_id"
+  },
+  {
+   "id": "assign-rg",
+   "from": "assign",
+   "to": "rg",
+   "label": "resource_group_id"
+  },
+  {
+   "id": "assign-denied",
+   "from": "assign",
+   "to": "denied",
+   "label": "deny effect"
+  }
+ ]
+}

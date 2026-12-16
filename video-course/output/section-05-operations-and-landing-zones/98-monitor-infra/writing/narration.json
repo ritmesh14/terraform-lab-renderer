@@ -1,0 +1,65 @@
+{
+ "episode": "98-monitor-infra",
+ "scenes": [
+  {
+   "id": "S001",
+   "narration": "Sections one through four taught you to build. Section five asks a different question: what is it doing right now? Lab ninety-eight stands up the workload the rest of the section will watch \u2014 a small Ubuntu VM whose CPU curve becomes the course's monitoring story."
+  },
+  {
+   "id": "S002",
+   "narration": "Here's what you'll learn in this lesson. One: Monitoring needs a real workload. Two: The baseline pattern returns. Three: Sensitive inputs stay hidden. Four: Outputs are cross-lab bridges."
+  },
+  {
+   "id": "S003",
+   "narration": "Sections one through four built infrastructure \u2014 foundations, meta-arguments, web apps and databases, then modules and load balancing. Section five changes the verb: we stop building and start operating. Monitoring, alerts, log collection, access control, deletion protection \u2014 the practice of running what you've already deployed. Lab ninety-eight is the hand-off: the baseline pattern from section one, rebuilt as the workload this whole section will observe."
+  },
+  {
+   "id": "S004",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 98-monitor-infra under Section five, Operations and landing zones, and the files you'll see on screen are exactly the ones you'll open if you follow along."
+  },
+  {
+   "id": "S005",
+   "narration": "Everything lands in one resource group \u2014 rg-monitor, in eastus. The virtual network claims the whole ten dot thirty-four range \u2014 a slash sixteen. A subnet carves ten thirty-four dot one dot zero slash twenty-four out of it \u2014 where the VM will live. The NIC attaches inside that subnet with a dynamic private IP. And the VM: Ubuntu twenty-oh-four on a B1s, SSH-key login only \u2014 the workload whose Percentage CPU the next lab will alert on."
+  },
+  {
+   "id": "S006",
+   "narration": "The SSH key arrives as a sensitive variable \u2014 sensitive values are hidden from plan and apply output, so the key never lands on screen. The resource group \u2014 the folder every other resource in this lab is placed into."
+  },
+  {
+   "id": "S007",
+   "narration": "The virtual network claims ten thirty-four dot zero slash sixteen \u2014 the whole private range. The subnet carves ten thirty-four dot one dot zero slash twenty-four out of it."
+  },
+  {
+   "id": "S008",
+   "narration": "The network interface \u2014 the VM's virtual NIC, attached to the subnet by its ip_configuration block, with a dynamic private IP leased from the subnet."
+  },
+  {
+   "id": "S009",
+   "narration": "The VM itself: a Standard_B1s \u2014 the cheapest burstable size, fine for generating a CPU metric \u2014 with the NIC attached by ID. Access and image: SSH-key login from the sensitive variable, and Ubuntu 22.04 LTS from Canonical's image reference. And the whole point of the lab: the output exports the VM's FULL Azure resource ID \u2014 the exact string lab ninety-nine's metric alert will point at."
+  },
+  {
+   "id": "S010",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 5 to add."
+  },
+  {
+   "id": "S011",
+   "narration": "Here's the illustrative terraform output vm_id output \u2014 the shape you'll see when you run it yourself. The line to notice is Microsoft.Compute/virtualMachines/vm-monitor."
+  },
+  {
+   "id": "S012",
+   "narration": "Here are the pitfalls in this lab. One: Skipping the tfvars file the SSH key comes from terraform.tfvars or a -var flag \u2014 with no value, Terraform stops and prompts before doing anything. Two: Assuming sensitive means secret sensitive hides the value from output, but the key sits in plain text in the state file \u2014 guard state like a password. Three: Destroying the watched thing the alert we build next lives in its own resource group, so destroying this lab leaves a watcher pointed at a deleted resource ID."
+  },
+  {
+   "id": "S013",
+   "narration": "Quick recap \u2014 One: Monitoring needs a real workload \u2014 this lab is the thing being watched. Two: The baseline chain: resource group, VNet, subnet, NIC, VM in one file. Three: The SSH key is a sensitive variable, hidden from plan output. Four: Ubuntu 22.04 on a Standard_B1s, SSH-key login only. Five: The vm_id output is the resource ID the next lab's alert targets."
+  },
+  {
+   "id": "S014",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure."
+  },
+  {
+   "id": "S015",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below"
+  }
+ ]
+}

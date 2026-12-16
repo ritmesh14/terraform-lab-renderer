@@ -1,0 +1,9 @@
+{
+ "mode": "illustrative",
+ "command": "terraform plan",
+ "output_file": "75-module-ip-nic-plan.txt",
+ "highlight": [
+  "module.nic.azurerm_network_interface",
+  "Plan: 5 to add"
+ ]
+}

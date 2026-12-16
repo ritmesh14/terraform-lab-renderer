@@ -1,0 +1,17 @@
+Terraform used the selected providers to generate the following execution
+plan.
+
+  # module.network.* will be created
+  + 3 resources: rg-vnet-modip, vnet-modip, snet web
+
+  # module.nic.azurerm_public_ip.this will be created
+  + resource "azurerm_public_ip" "this" {
+      + name = "pip-nic-modip"
+    }
+
+  # module.nic.azurerm_network_interface.this will be created
+  + resource "azurerm_network_interface" "this" {
+      + name = "nic-modip"
+    }
+
+Plan: 5 to add, 0 to change, 0 to destroy.

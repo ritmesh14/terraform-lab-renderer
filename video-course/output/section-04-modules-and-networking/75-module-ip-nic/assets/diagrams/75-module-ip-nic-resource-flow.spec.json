@@ -1,0 +1,54 @@
+{
+ "layers": [
+  [
+   "root"
+  ],
+  [
+   "modnet"
+  ],
+  [
+   "modnic"
+  ],
+  [
+   "res"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "root",
+   "label": "root main.tf (two module calls)"
+  },
+  {
+   "id": "modnet",
+   "label": "module network = modules/vnet"
+  },
+  {
+   "id": "modnic",
+   "label": "module nic = modules/ip-nic"
+  },
+  {
+   "id": "res",
+   "label": "pip-nic-modip + nic-modip"
+  }
+ ],
+ "edges": [
+  {
+   "id": "root-modnet",
+   "from": "root",
+   "to": "modnet",
+   "label": "inputs"
+  },
+  {
+   "id": "modnet-modnic",
+   "from": "modnet",
+   "to": "modnic",
+   "label": "subnet_ids[0] \u2192 subnet_id"
+  },
+  {
+   "id": "modnic-res",
+   "from": "modnic",
+   "to": "res",
+   "label": "creates"
+  }
+ ]
+}

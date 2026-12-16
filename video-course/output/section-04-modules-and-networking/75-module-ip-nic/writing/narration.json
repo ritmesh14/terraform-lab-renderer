@@ -1,0 +1,53 @@
+{
+ "episode": "75-module-ip-nic",
+ "scenes": [
+  {
+   "id": "S001",
+   "narration": "The subnet this NIC lands in doesn't exist in the root config at all \u2014 it's produced by another module. Lab seventy-five chains modules: one module's output becomes the next module's input."
+  },
+  {
+   "id": "S002",
+   "narration": "Here's what you'll learn in this lesson. One: Module output feeds module input. Two: Modules can consume instead of create. Three: A reference is an implicit dependency. Four: Composable primitives stack."
+  },
+  {
+   "id": "S003",
+   "narration": "Lab seventy-four built a network inside a module. Now we USE it from a second module. This is the layering principle in action: the network module knows subnets; the NIC module knows NICs; the root config just wires output to input. Each module stays small and testable \u2014 that's what composable means."
+  },
+  {
+   "id": "S004",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 75-module-ip-nic under Section four, Modules and networking, and the files you'll see on screen are exactly the ones you'll open if you follow along."
+  },
+  {
+   "id": "S005",
+   "narration": "The root calls two modules \u2014 and contains no resources of its own. The network module returns its subnet ids as a list. The wiring: subnet_ids index zero flows into the nic module's subnet_id input \u2014 output to input, module to module. The nic module creates the public IP and the NIC inside that subnet."
+  },
+  {
+   "id": "S006",
+   "narration": "The network module \u2014 the same call as lab seventy-four, returning subnet ids. The nic module consumes the result \u2014 subnet_id IS module dot network dot subnet_ids index zero. That single line is the chain. And the root reads the nic module's outputs the same way."
+  },
+  {
+   "id": "S007",
+   "narration": "The contract on line three says it out loud: inputs in, nic id and public IP out \u2014 and the module does NOT create the subnet. The subnet arrives as a plain required input \u2014 a module that consumes a resource takes its id, never rebuilds it. The NIC's ip_configuration wires that var.subnet_id into the subnet the OTHER module built \u2014 plus the public IP this module creates. Two outputs: the NIC's id, and the public address Azure assigns at apply time."
+  },
+  {
+   "id": "S008",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 5 to add."
+  },
+  {
+   "id": "S009",
+   "narration": "Here are the pitfalls in this lab. One: Resource group name as a literal resource_group_name is typed as rg-vnet-modip \u2014 a string the network module derived. A typo means the NIC lands in a different group, or nowhere. Two: Trusting list order subnet_ids index zero works here \u2014 but a for-expression over a map orders by key. Rename your subnets and the index shifts. Three: Adding depends_on for the chain the module reference already creates the dependency \u2014 wiring output to input orders the chain for free."
+  },
+  {
+   "id": "S010",
+   "narration": "Quick recap \u2014 One: One module's output becomes another module's input. Two: The ip-nic module consumes a subnet id instead of creating one. Three: A reference between modules is an implicit dependency. Four: The root config wires; the modules specialize. Five: Composable primitives chain into bigger systems."
+  },
+  {
+   "id": "S011",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure."
+  },
+  {
+   "id": "S012",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below"
+  }
+ ]
+}

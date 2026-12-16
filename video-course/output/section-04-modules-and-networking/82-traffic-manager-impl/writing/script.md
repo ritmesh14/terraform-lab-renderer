@@ -22,11 +22,11 @@ One DNS name again — the user never knows which region answers. The profile ro
 
 ## S006 — CODE
 [main.tf lines 48-64]
-The one-line difference from the last lab: traffic_routing_method Priority — plus the same DNS and monitor shape.
+The one-line difference from the last lab: traffic_routing_method Priority — plus the same DNS and monitor shape. And look closely at the monitor: protocol, port, and path are the HEALTH CONTRACT. Traffic Manager probes every endpoint on that path at regular intervals, and an endpoint that stops answering gets marked degraded — which, under Priority routing, is the very moment failover begins.
 
 ## S007 — CODE
 [main.tf lines 66-83]
-The primary: priority one. Every request lands here while the monitor says it's healthy. The standby: priority two. Same resource, same profile — different number, different fate. The DNS name always resolves to whoever currently owns traffic.
+The primary: priority one. While the monitor says it's healthy, EVERY DNS answer points here — users connect straight to eastus  and never learn the standby's name. The standby: priority two. Same resource, same profile — different number, different fate. It costs money while it sits idle — that's the price of active-passive — and it should stay IDENTICAL to the primary: same code, same configuration, so the failover is invisible when it comes. The DNS name always resolves to whoever currently owns traffic.
 
 ## S008 — TERMINAL
 

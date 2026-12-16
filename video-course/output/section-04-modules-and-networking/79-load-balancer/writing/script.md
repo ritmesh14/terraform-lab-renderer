@@ -34,7 +34,7 @@ The public IP clients hit. The load balancer: Standard SKU, one frontend configu
 
 ## S009 — CODE
 [main.tf lines 159-183]
-The probe: HTTP GET on the root path every five seconds — two successes before a backend counts as healthy. The rule ties it together: frontend eighty to backend eighty, through the fe configuration, checked by the probe.
+The probe: HTTP GET on the root path every five seconds — two successes before a backend counts as healthy. The rule ties it together: frontend eighty to backend eighty, through the fe configuration, checked by the probe. And one mechanic worth knowing: a Standard load balancer distributes by a five-tuple hash — source, destination, ports, and protocol — so each connection sticks to ONE backend while NEW connections spread across the pool. That's why both VMs serve the page when you refresh.
 
 ## S010 — TERMINAL
 

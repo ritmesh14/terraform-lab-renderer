@@ -23,11 +23,11 @@
   },
   {
    "id": "S006",
-   "narration": "The one-line difference from the last lab: traffic_routing_method Priority \u2014 plus the same DNS and monitor shape."
+   "narration": "The one-line difference from the last lab: traffic_routing_method Priority \u2014 plus the same DNS and monitor shape. And look closely at the monitor: protocol, port, and path are the HEALTH CONTRACT. Traffic Manager probes every endpoint on that path at regular intervals, and an endpoint that stops answering gets marked degraded \u2014 which, under Priority routing, is the very moment failover begins."
   },
   {
    "id": "S007",
-   "narration": "The primary: priority one. Every request lands here while the monitor says it's healthy. The standby: priority two. Same resource, same profile \u2014 different number, different fate. The DNS name always resolves to whoever currently owns traffic."
+   "narration": "The primary: priority one. While the monitor says it's healthy, EVERY DNS answer points here \u2014 users connect straight to eastus  and never learn the standby's name. The standby: priority two. Same resource, same profile \u2014 different number, different fate. It costs money while it sits idle \u2014 that's the price of active-passive \u2014 and it should stay IDENTICAL to the primary: same code, same configuration, so the failover is invisible when it comes. The DNS name always resolves to whoever currently owns traffic."
   },
   {
    "id": "S008",

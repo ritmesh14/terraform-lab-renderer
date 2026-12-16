@@ -26,7 +26,7 @@ The call: source at modules/vnet, plus the base name and location. The lists: ad
 
 ## S007 — CODE
 [../../modules/vnet/main.tf lines 44-77]
-Inside, the resource group name is derived — rg dash name — so the caller never passes one. The VNet is the block you already know, fed by the module's variables. zipmap turns the two lists into a map — name to prefix — and for_each makes one subnet per entry. The outputs return the vnet id, and a for-expression collects every subnet id into one list.
+Inside, the resource group name is derived — rg dash name — so the caller never passes one. The VNet is the block you already know, fed by the module's variables. zipmap turns the two lists into a map — name to prefix — and for_each makes one subnet per entry. Because for_each iterates a MAP, every subnet instance is keyed by its NAME — state addresses like subnet dot this bracket web stay readable, instead of indexes that silently shift when a list changes. The outputs return the vnet id, and a for-expression collects every subnet id into one list.
 
 ## S008 — TERMINAL
 

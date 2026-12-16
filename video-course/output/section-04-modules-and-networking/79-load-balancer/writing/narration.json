@@ -35,7 +35,7 @@
   },
   {
    "id": "S009",
-   "narration": "The probe: HTTP GET on the root path every five seconds \u2014 two successes before a backend counts as healthy. The rule ties it together: frontend eighty to backend eighty, through the fe configuration, checked by the probe."
+   "narration": "The probe: HTTP GET on the root path every five seconds \u2014 two successes before a backend counts as healthy. The rule ties it together: frontend eighty to backend eighty, through the fe configuration, checked by the probe. And one mechanic worth knowing: a Standard load balancer distributes by a five-tuple hash \u2014 source, destination, ports, and protocol \u2014 so each connection sticks to ONE backend while NEW connections spread across the pool. That's why both VMs serve the page when you refresh."
   },
   {
    "id": "S010",

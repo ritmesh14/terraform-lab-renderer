@@ -145,7 +145,7 @@
   {
    "id": "S007",
    "type": "CODE",
-   "narration": "Inside, the resource group name is derived \u2014 rg dash name \u2014 so the caller never passes one. The VNet is the block you already know, fed by the module's variables. zipmap turns the two lists into a map \u2014 name to prefix \u2014 and for_each makes one subnet per entry. The outputs return the vnet id, and a for-expression collects every subnet id into one list.",
+   "narration": "Inside, the resource group name is derived \u2014 rg dash name \u2014 so the caller never passes one. The VNet is the block you already know, fed by the module's variables. zipmap turns the two lists into a map \u2014 name to prefix \u2014 and for_each makes one subnet per entry. Because for_each iterates a MAP, every subnet instance is keyed by its NAME \u2014 state addresses like subnet dot this bracket web stay readable, instead of indexes that silently shift when a list changes. The outputs return the vnet id, and a for-expression collects every subnet id into one list.",
    "audio": "audio/S007.mp3",
    "source_file": "../../modules/vnet/main.tf",
    "start_line": 44,
@@ -179,7 +179,7 @@
      ]
     },
     {
-     "narration": "zipmap turns the two lists into a map \u2014 name to prefix \u2014 and for_each makes one subnet per entry.",
+     "narration": "zipmap turns the two lists into a map \u2014 name to prefix \u2014 and for_each makes one subnet per entry. Because for_each iterates a MAP, every subnet instance is keyed by its NAME \u2014 state addresses like subnet dot this bracket web stay readable, instead of indexes that silently shift when a list changes.",
      "active_lines": [
       60,
       61,

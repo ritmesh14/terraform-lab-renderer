@@ -209,7 +209,14 @@ def normalize_part_names(final_dir, ep):
 def wait_and_download(run_id, ep):
     # -R is required: the caller's cwd may not be a git repository, and gh
     # refuses to resolve a base repo outside a checkout.
-    subprocess.run(["gh", "run", "watch", str(run_id), "--exit-status", "-R", DEFAULT_REPO])
+    watch = subprocess.run(["gh", "run", "watch", str(run_id), "--exit-status",
+                            "-R", DEFAULT_REPO])
+    # 2026-12-17 lesson: WITHOUT this check a FAILED run's diagnostic
+    # artifact got downloaded and delivered as if it were the video.
+    if watch.returncode != 0:
+        raise RuntimeError(f"run {run_id} did not complete successfully - "
+                           f"NOT downloading (failure artifacts are "
+                           f"diagnostics, not deliverables)")
     import shutil as _sh
     import tempfile
     ep_dir = episode_dir(ep)

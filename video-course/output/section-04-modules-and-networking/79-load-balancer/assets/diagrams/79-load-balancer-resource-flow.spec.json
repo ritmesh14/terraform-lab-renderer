@@ -1,0 +1,58 @@
+{
+ "layers": [
+  [
+   "pip"
+  ],
+  [
+   "lb"
+  ],
+  [
+   "probe",
+   "vms"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "pip",
+   "label": "pip-lb (the public address)"
+  },
+  {
+   "id": "lb",
+   "label": "lb-web-public (fe \u2192 be-pool)"
+  },
+  {
+   "id": "probe",
+   "label": "http-probe (GET / every 5s)"
+  },
+  {
+   "id": "vms",
+   "label": "vm-lb-0 + vm-lb-1 (nginx)"
+  }
+ ],
+ "edges": [
+  {
+   "id": "pip-lb",
+   "from": "pip",
+   "to": "lb",
+   "label": "frontend"
+  },
+  {
+   "id": "lb-probe",
+   "from": "lb",
+   "to": "probe",
+   "label": "health check"
+  },
+  {
+   "id": "lb-vms",
+   "from": "lb",
+   "to": "vms",
+   "label": "rule 80 \u2192 80"
+  },
+  {
+   "id": "probe-vms",
+   "from": "probe",
+   "to": "vms",
+   "label": "only healthy"
+  }
+ ]
+}

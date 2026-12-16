@@ -1,0 +1,61 @@
+{
+ "episode": "79-load-balancer",
+ "scenes": [
+  {
+   "id": "S001",
+   "narration": "One public address, two nginx backends, and the four pieces that tie them together. Lab seventy-nine builds the Standard Load Balancer the way Azure actually shapes it."
+  },
+  {
+   "id": "S002",
+   "narration": "Here's what you'll learn in this lesson. One: Four pieces make a load balancer. Two: Backends join the pool by association. Three: Probes decide who gets traffic. Four: The rule maps ports end to end."
+  },
+  {
+   "id": "S003",
+   "narration": "Virtual machines fail. Lab thirty-five gave you two machines; this lab puts something in front of them that notices when one dies. The load balancer is the first real traffic-shaping resource of the section \u2014 every piece of it is declarative: the pool, the probe, the rule, all separate resources Terraform tracks individually."
+  },
+  {
+   "id": "S004",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 79-load-balancer under Section four, Modules and networking, and the files you'll see on screen are exactly the ones you'll open if you follow along."
+  },
+  {
+   "id": "S005",
+   "narration": "Clients hit one public address \u2014 the frontend IP owned by the load balancer. The load balancer itself holds a frontend configuration and a backend pool. The probe asks every backend for a page every five seconds. And the rule sends port eighty traffic only to backends the probe says are healthy."
+  },
+  {
+   "id": "S006",
+   "narration": "The backends run nginx \u2014 installed by this cloud-init at first boot, with a hostname banner page."
+  },
+  {
+   "id": "S007",
+   "narration": "Two counted NICs \u2014 no public IPs; the load balancer owns the address. Two counted VMs behind them, nginx inside, SSH key from the root variable."
+  },
+  {
+   "id": "S008",
+   "narration": "The public IP clients hit. The load balancer: Standard SKU, one frontend configuration named fe bound to that public IP. The backend pool \u2014 and an association resource per NIC that puts each backend INTO the pool."
+  },
+  {
+   "id": "S009",
+   "narration": "The probe: HTTP GET on the root path every five seconds \u2014 two successes before a backend counts as healthy. The rule ties it together: frontend eighty to backend eighty, through the fe configuration, checked by the probe."
+  },
+  {
+   "id": "S010",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 16 to add."
+  },
+  {
+   "id": "S011",
+   "narration": "Here are the pitfalls in this lab. One: Skipping the pool association a NIC next to a load balancer joins nothing \u2014 only the association resource puts a backend in the pool. Two: A probe path that 404s the probe hits GET slash \u2014 an app that returns anything but two hundreds drains out of the pool. Three: SKU mismatches a Standard load balancer requires a Standard public IP \u2014 mixing Basic and Standard fails at creation."
+  },
+  {
+   "id": "S012",
+   "narration": "Quick recap \u2014 One: Frontend IP, backend pool, probe, rule \u2014 four separate resources. Two: Backends join the pool via an association resource. Three: Probes run constantly; only healthy backends get traffic. Four: The rule maps frontend port to backend port. Five: Backends need no public IPs \u2014 the balancer owns the address."
+  },
+  {
+   "id": "S013",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure."
+  },
+  {
+   "id": "S014",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below"
+  }
+ ]
+}

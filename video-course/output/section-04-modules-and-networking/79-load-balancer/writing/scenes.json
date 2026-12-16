@@ -1,0 +1,335 @@
+{
+ "episode": "79-load-balancer",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "One public address, two nginx backends, and the four pieces that tie them together. Lab seventy-nine builds the Standard Load Balancer the way Azure actually shapes it.",
+   "audio": "audio/S001.mp3",
+   "title": "The Load Balancer, Piece by Piece",
+   "lesson_label": "Section 4 \u00b7 Modules and networking"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: Four pieces make a load balancer. Two: Backends join the pool by association. Three: Probes decide who gets traffic. Four: The rule maps ports end to end.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "frontend IP, backend pool, health probe, rule",
+    "a separate association resource wires each NIC in",
+    "HTTP GET every five seconds \u2014 only healthy VMs receive",
+    "frontend eighty to backend eighty, using the probe"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "Virtual machines fail. Lab thirty-five gave you two machines; this lab puts something in front of them that notices when one dies. The load balancer is the first real traffic-shaping resource of the section \u2014 every piece of it is declarative: the pool, the probe, the rule, all separate resources Terraform tracks individually.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 79-load-balancer under Section four, Modules and networking, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-04-modules-and-networking\n          \u2514\u2500\u2500 79-load-balancer\n              \u251c\u2500\u2500 main.tf\n              \u251c\u2500\u2500 terraform.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-04-modules-and-networking/79-load-balancer"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "Clients hit one public address \u2014 the frontend IP owned by the load balancer. The load balancer itself holds a frontend configuration and a backend pool. The probe asks every backend for a page every five seconds. And the rule sends port eighty traffic only to backends the probe says are healthy.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/79-load-balancer-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "Clients hit one public address \u2014 the frontend IP owned by the load balancer.",
+     "nodes": [
+      "pip"
+     ],
+     "edges": []
+    },
+    {
+     "narration": "The load balancer itself holds a frontend configuration and a backend pool.",
+     "nodes": [
+      "lb"
+     ],
+     "edges": [
+      "pip-lb"
+     ]
+    },
+    {
+     "narration": "The probe asks every backend for a page every five seconds.",
+     "nodes": [
+      "probe"
+     ],
+     "edges": [
+      "lb-probe"
+     ]
+    },
+    {
+     "narration": "And the rule sends port eighty traffic only to backends the probe says are healthy.",
+     "nodes": [
+      "vms"
+     ],
+     "edges": [
+      "lb-vms",
+      "probe-vms"
+     ]
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3",
+    "audio/S005.step4.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "The backends run nginx \u2014 installed by this cloud-init at first boot, with a hostname banner page.",
+   "audio": "audio/S006.mp3",
+   "source_file": "main.tf",
+   "start_line": 9,
+   "end_line": 25,
+   "highlight_lines": [
+    17,
+    20,
+    21,
+    23
+   ],
+   "asset": "assets/code/79-load-balancer-backends.png",
+   "steps": [
+    {
+     "narration": "The backends run nginx \u2014 installed by this cloud-init at first boot, with a hostname banner page.",
+     "active_lines": [
+      17,
+      20,
+      21,
+      23
+     ],
+     "active_tokens": [
+      "cloud_init",
+      "nginx",
+      "runcmd",
+      "hostname"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "Two counted NICs \u2014 no public IPs; the load balancer owns the address. Two counted VMs behind them, nginx inside, SSH key from the root variable.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 84,
+   "end_line": 121,
+   "highlight_lines": [
+    85,
+    86,
+    87,
+    92
+   ],
+   "asset": "assets/code/79-load-balancer-backend-vms.png",
+   "steps": [
+    {
+     "narration": "Two counted NICs \u2014 no public IPs; the load balancer owns the address.",
+     "active_lines": [
+      85,
+      86,
+      87,
+      92
+     ],
+     "active_tokens": [
+      "azurerm_network_interface",
+      "count",
+      "nic-lb-${count.index}"
+     ]
+    },
+    {
+     "narration": "Two counted VMs behind them, nginx inside, SSH key from the root variable.",
+     "active_lines": [
+      98,
+      99,
+      100,
+      109
+     ],
+     "active_tokens": [
+      "azurerm_linux_virtual_machine",
+      "vm-lb-${count.index}",
+      "var.admin_ssh_key"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "The public IP clients hit. The load balancer: Standard SKU, one frontend configuration named fe bound to that public IP. The backend pool \u2014 and an association resource per NIC that puts each backend INTO the pool.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 123,
+   "end_line": 157,
+   "highlight_lines": [
+    124,
+    125,
+    128,
+    129
+   ],
+   "asset": "assets/code/79-load-balancer-lb-core.png",
+   "steps": [
+    {
+     "narration": "The public IP clients hit.",
+     "active_lines": [
+      124,
+      125,
+      128,
+      129
+     ],
+     "active_tokens": [
+      "azurerm_public_ip",
+      "pip-lb",
+      "Standard"
+     ]
+    },
+    {
+     "narration": "The load balancer: Standard SKU, one frontend configuration named fe bound to that public IP.",
+     "active_lines": [
+      133,
+      134,
+      137,
+      139,
+      141
+     ],
+     "active_tokens": [
+      "azurerm_lb",
+      "lb-web-public",
+      "frontend_ip_configuration",
+      "azurerm_public_ip.lb.id"
+     ]
+    },
+    {
+     "narration": "The backend pool \u2014 and an association resource per NIC that puts each backend INTO the pool.",
+     "active_lines": [
+      146,
+      147,
+      152,
+      153,
+      156
+     ],
+     "active_tokens": [
+      "azurerm_lb_backend_address_pool",
+      "be-pool",
+      "azurerm_network_interface_backend_address_pool_association",
+      "count"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "CODE",
+   "narration": "The probe: HTTP GET on the root path every five seconds \u2014 two successes before a backend counts as healthy. The rule ties it together: frontend eighty to backend eighty, through the fe configuration, checked by the probe.",
+   "audio": "audio/S009.mp3",
+   "source_file": "main.tf",
+   "start_line": 159,
+   "end_line": 183,
+   "highlight_lines": [
+    160,
+    161,
+    165,
+    166
+   ],
+   "asset": "assets/code/79-load-balancer-probe-rule.png",
+   "steps": [
+    {
+     "narration": "The probe: HTTP GET on the root path every five seconds \u2014 two successes before a backend counts as healthy.",
+     "active_lines": [
+      160,
+      161,
+      165,
+      166
+     ],
+     "active_tokens": [
+      "azurerm_lb_probe",
+      "http-probe",
+      "request_path",
+      "interval_in_seconds"
+     ]
+    },
+    {
+     "narration": "The rule ties it together: frontend eighty to backend eighty, through the fe configuration, checked by the probe.",
+     "active_lines": [
+      171,
+      172,
+      175,
+      177,
+      179
+     ],
+     "active_tokens": [
+      "azurerm_lb_rule",
+      "http-rule",
+      "frontend_port",
+      "frontend_ip_configuration_name",
+      "probe_id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S010",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 16 to add.",
+   "audio": "audio/S010.mp3",
+   "asset": "assets/terminal/79-load-balancer-plan.svg"
+  },
+  {
+   "id": "S011",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: Skipping the pool association a NIC next to a load balancer joins nothing \u2014 only the association resource puts a backend in the pool. Two: A probe path that 404s the probe hits GET slash \u2014 an app that returns anything but two hundreds drains out of the pool. Three: SKU mismatches a Standard load balancer requires a Standard public IP \u2014 mixing Basic and Standard fails at creation.",
+   "audio": "audio/S011.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "No association, no traffic \u2014 ever",
+    "Probes must see 200s on the path they ask for",
+    "Standard goes with Standard, always"
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: Frontend IP, backend pool, probe, rule \u2014 four separate resources. Two: Backends join the pool via an association resource. Three: Probes run constantly; only healthy backends get traffic. Four: The rule maps frontend port to backend port. Five: Backends need no public IPs \u2014 the balancer owns the address.",
+   "audio": "audio/S012.mp3",
+   "numbered": true,
+   "points": [
+    "Frontend IP, backend pool, probe, rule \u2014 four separate resources",
+    "Backends join the pool via an association resource",
+    "Probes run constantly; only healthy backends get traffic",
+    "The rule maps frontend port to backend port",
+    "Backends need no public IPs \u2014 the balancer owns the address"
+   ]
+  },
+  {
+   "id": "S013",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S013.mp3"
+  },
+  {
+   "id": "S014",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S014.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-04-modules-and-networking/79-load-balancer"
+  }
+ ]
+}

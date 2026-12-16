@@ -127,6 +127,21 @@ def stage_validate(ep, out_dir):
         shutil.rmtree(sandbox)
     shutil.copytree(ep["abs_path"], sandbox,
                     ignore=shutil.ignore_patterns(".terraform*", "*.tfstate*"))
+    # module labs (section-04+): copy referenced local modules so the lab's
+    # relative module sources resolve from the sandbox. Both sides derive
+    # from the lab's own source string: src = lab/<source_rel> resolves in
+    # the authoring tree AND the CI clone; dst = sandbox/<source_rel>.
+    # (2026-12-17: section-04 labs use ../../modules/<name> — a lone copytree
+    # breaks their init exactly like a temp-copy audit does.)
+    from sync_ci_inputs import find_referenced_modules
+    for mod, src_rel in find_referenced_modules(ep["abs_path"], os.getcwd()):
+        mod_src = os.path.normpath(os.path.join(ep["abs_path"], src_rel))
+        if not os.path.isdir(mod_src):
+            raise SystemExit(f"{ep['path']}: referenced module missing: {mod_src}")
+        mod_dst = os.path.normpath(os.path.join(sandbox, src_rel))
+        if os.path.isdir(mod_dst):
+            shutil.rmtree(mod_dst)
+        shutil.copytree(mod_src, mod_dst)
     p = subprocess.run([sys.executable, os.path.join(TOOLS, "validate_terraform.py"),
                         sandbox, "--out", tfv_out])
     if p.returncode == 1:

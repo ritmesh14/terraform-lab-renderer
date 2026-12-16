@@ -83,17 +83,21 @@ def episode_surface(ep, source_root):
 
     from sync_ci_inputs import VC as _VC
     pub_lab = os.path.basename(public_rel_path(ep).replace("\\", "/"))
-    for mod in find_referenced_modules(lab, source_root):
-        base = ["", "modules", mod]
-        mod_src = os.path.join(source_root, "modules", mod)
+    # modules: mirror sync_episode - destination derives from the lab's own
+    # relative source string (any ../ depth; section-04 uses ../../modules)
+    for mod, src_rel in find_referenced_modules(lab, source_root):
+        mod_src = os.path.normpath(os.path.join(lab, src_rel))
+        clone_rel = os.path.join("labs", ep["section"], pub_lab,
+                                 os.path.normpath(src_rel))
         if not os.path.isdir(mod_src):
-            items.append((None, os.path.join(*base[1:]), True))
+            items.append((None, clone_rel, True))
             continue
         for root, _dirs, files in os.walk(mod_src):
             for fn in files:
                 if fn.endswith(MODULE_SOURCE_EXTS):
                     src = os.path.join(root, fn)
-                    rel = os.path.join("modules", mod, os.path.relpath(src, mod_src))
+                    rel = os.path.join(clone_rel,
+                                       os.path.relpath(src, mod_src))
                     items.append((src, rel))
 
     for fn in VC_FILES:

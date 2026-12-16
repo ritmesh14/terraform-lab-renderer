@@ -1,0 +1,244 @@
+{
+ "episode": "73-module-resource-group",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "Every resource group in this course started with the same four lines. Lab seventy-three ends the copy-paste: a module is a folder of Terraform files you call like a function \u2014 inputs go in, outputs come back.",
+   "audio": "audio/S001.mp3",
+   "title": "Calling Your First Module",
+   "lesson_label": "Section 4 \u00b7 Modules and networking"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: A module is a folder of Terraform files. Two: The module block is the call. Three: Outputs come back as module.name.output. Four: Terraform init wires modules in.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "any folder you point source at becomes a reusable building block",
+    "source locates the folder and the block body passes the inputs",
+    "the root config reads the module's results with dot syntax",
+    "adding or moving a module always needs a fresh init"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "Labs one through seventy-two wrote every resource inline in one folder. That was deliberate \u2014 you learned the resources themselves first. Section four changes the unit of reuse: whole folders of infrastructure, called like functions. It's the same principle you already know from programming \u2014 composable primitives: small pieces that do one thing well.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 73-module-resource-group under Section four, Modules and networking, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-04-modules-and-networking\n          \u2514\u2500\u2500 73-module-resource-group\n              \u251c\u2500\u2500 main.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-04-modules-and-networking/73-module-resource-group"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "The root config holds one module block \u2014 and no resources of its own. Source points at modules/rg-only, and the body passes name and location. Inside the module the resource group is created, and its id flows back to the caller as an output.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/73-module-resource-group-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "The root config holds one module block \u2014 and no resources of its own.",
+     "nodes": [
+      "root"
+     ],
+     "edges": []
+    },
+    {
+     "narration": "Source points at modules/rg-only, and the body passes name and location.",
+     "nodes": [
+      "mod"
+     ],
+     "edges": [
+      "root-mod"
+     ]
+    },
+    {
+     "narration": "Inside the module the resource group is created, and its id flows back to the caller as an output.",
+     "nodes": [
+      "rg"
+     ],
+     "edges": [
+      "mod-rg"
+     ]
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "The module block: named rg, sourced from the modules folder at a relative path. Inputs are just arguments \u2014 name and location, the same values we've always passed. And the outputs read back with module dot rg dot id \u2014 the module's results become root outputs.",
+   "audio": "audio/S006.mp3",
+   "source_file": "main.tf",
+   "start_line": 26,
+   "end_line": 35,
+   "highlight_lines": [
+    27,
+    28
+   ],
+   "asset": "assets/code/73-module-resource-group-module-block.png",
+   "steps": [
+    {
+     "narration": "The module block: named rg, sourced from the modules folder at a relative path.",
+     "active_lines": [
+      27,
+      28
+     ],
+     "active_tokens": [
+      "module \"rg\"",
+      "source"
+     ]
+    },
+    {
+     "narration": "Inputs are just arguments \u2014 name and location, the same values we've always passed.",
+     "active_lines": [
+      29,
+      30
+     ],
+     "active_tokens": [
+      "name",
+      "location"
+     ]
+    },
+    {
+     "narration": "And the outputs read back with module dot rg dot id \u2014 the module's results become root outputs.",
+     "active_lines": [
+      34,
+      35
+     ],
+     "active_tokens": [
+      "module.rg.id",
+      "module.rg.name"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "The module itself opens with a comment contract \u2014 one line saying exactly what goes in and what comes back. That's what makes a primitive composable: the contract IS the interface. Its inputs are declared like any variables \u2014 name and location, both required. The resource inside is the same resource group block you've written all course \u2014 just driven by the module's variables instead of literals. And the outputs hand the id and name back to the caller \u2014 outputs aligned with inputs, minimal plumbing.",
+   "audio": "audio/S007.mp3",
+   "source_file": "../../modules/rg-only/main.tf",
+   "start_line": 1,
+   "end_line": 43,
+   "highlight_lines": [
+    1,
+    2
+   ],
+   "asset": "assets/code/73-module-resource-group-module-internals.png",
+   "steps": [
+    {
+     "narration": "The module itself opens with a comment contract \u2014 one line saying exactly what goes in and what comes back. That's what makes a primitive composable: the contract IS the interface.",
+     "active_lines": [
+      1,
+      2
+     ],
+     "active_tokens": [
+      "CONTRACT"
+     ]
+    },
+    {
+     "narration": "Its inputs are declared like any variables \u2014 name and location, both required.",
+     "active_lines": [
+      17,
+      19,
+      22,
+      24
+     ],
+     "active_tokens": [
+      "variable \"name\"",
+      "variable \"location\""
+     ]
+    },
+    {
+     "narration": "The resource inside is the same resource group block you've written all course \u2014 just driven by the module's variables instead of literals.",
+     "active_lines": [
+      30,
+      31,
+      32
+     ],
+     "active_tokens": [
+      "azurerm_resource_group",
+      "var.name"
+     ]
+    },
+    {
+     "narration": "And the outputs hand the id and name back to the caller \u2014 outputs aligned with inputs, minimal plumbing.",
+     "active_lines": [
+      37,
+      38,
+      41,
+      42
+     ],
+     "active_tokens": [
+      "output \"id\"",
+      "output \"name\""
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 1 to add.",
+   "audio": "audio/S008.mp3",
+   "asset": "assets/terminal/73-module-resource-group-plan.svg"
+  },
+  {
+   "id": "S009",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: Forgetting init after adding a module Terraform reads module sources during init \u2014 a new module block without a fresh init fails instantly with an unreadable module directory error. Two: Wrong output syntax module.rg is the output namespace \u2014 you need module.rg.id, never rg.id or module.rg.this. Three: Assuming modules hide anything The module's resources still land in YOUR state, with module-prefixed addresses \u2014 a module organizes, it doesn't isolate.",
+   "audio": "audio/S009.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "New module = run terraform init again",
+    "module.<name>.<output> \u2014 all three parts",
+    "Same state file, prefixed addresses"
+   ]
+  },
+  {
+   "id": "S010",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: A module is a folder of Terraform files, pointed at by source. Two: The module block is the call \u2014 its body passes the inputs. Three: Outputs come back as module.name.output. Four: A new or moved module always needs terraform init. Five: Module resources live in your state with module-prefixed addresses.",
+   "audio": "audio/S010.mp3",
+   "numbered": true,
+   "points": [
+    "A module is a folder of Terraform files, pointed at by source",
+    "The module block is the call \u2014 its body passes the inputs",
+    "Outputs come back as module.name.output",
+    "A new or moved module always needs terraform init",
+    "Module resources live in your state with module-prefixed addresses"
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S011.mp3"
+  },
+  {
+   "id": "S012",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S012.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-04-modules-and-networking/73-module-resource-group"
+  }
+ ]
+}

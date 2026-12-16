@@ -143,6 +143,13 @@ def trigger(ep, source_root, section=None):
         try:
             return _json.loads(r.stdout)
         except ValueError:
+            # 2026-12-17 lesson: transient gh failures (auth-switch hiccup,
+            # API blips) returned EMPTY here SILENTLY twice in a row and the
+            # capture timed out with no clue why. Never swallow silently.
+            if r.stderr.strip():
+                print(f"  [run-list] gh error: {r.stderr.strip()[:200]}")
+            elif not r.stdout.strip():
+                print("  [run-list] gh returned nothing (transient?) - retrying")
             return []
 
     pre = _runs(limit="5")
@@ -163,7 +170,12 @@ def trigger(ep, source_root, section=None):
         print(f"[cloud] dispatched: {run['url']}")
         return run["databaseId"]
     print("[cloud] dispatched (could not match run to commit "
-          f"{head[:8]} within 30s)")
+          f"{head[:8]} within ~120s) - newest runs for manual recovery:")
+    for cand in _runs(limit="3"):
+        print(f"    {cand['databaseId']}  head={cand['headSha'][:8]}  "
+              f"{cand.get('url', '')}")
+    print(f"    expected head {head[:8]}; recover with wait_and_download("
+          f"<run id>, <episode>) once identified")
     return None
 
 

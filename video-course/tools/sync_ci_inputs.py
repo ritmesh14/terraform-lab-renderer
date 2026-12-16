@@ -106,16 +106,19 @@ def sync_tree(src_dir, dst_dir, exts=None, names=None, exclude_dirs=("__pycache_
 
 
 def find_referenced_modules(lab_dir, source_root):
-    """Local modules the lab actually references: source = "../modules/<name>"."""
-    mods = set()
+    """Local modules the lab actually references, at ANY ../ depth
+    (section-04 labs use ../../modules/<name>). Returns sorted
+    [(module_name, source_rel), ...] so callers resolve BOTH the source
+    tree and the clone destination from the same relative path."""
+    mods = {}
     for root, _dirs, files in os.walk(lab_dir):
         for fn in files:
             if not fn.endswith(".tf"):
                 continue
             txt = open(os.path.join(root, fn), encoding="utf-8", errors="replace").read()
-            for m in re.finditer(r'source\s*=\s*"(\.\./modules/([^"]+))"', txt):
-                mods.add(m.group(2).strip("/"))
-    return sorted(mods)
+            for m in re.finditer(r'source\s*=\s*"((?:\.\./)+modules/([^"]+))"', txt):
+                mods[m.group(2).strip("/")] = m.group(1)
+    return sorted(mods.items())
 
 
 def scan_leakage(paths, clone_root):
@@ -184,13 +187,16 @@ def sync_episode(ep, source_root, clone, changed=None):
                 n += 1
     print(f"[sync] lab files -> labs/{section}/{pub_lab}: {n} changed")
 
-    # 2. referenced modules -> <clone>/modules/<module>/
-    for mod in find_referenced_modules(lab, source_root):
-        mod_src = os.path.join(source_root, "modules", mod)
+    # 2. referenced modules -> wherever the lab's relative source resolves
+    #    inside the clone: labs/<section>/<public-name>/<source_rel> (any
+    #    ../ depth — section-04 labs use ../../modules/<name>, which lands
+    #    at labs/modules/<name> in the clone and resolves from the lab)
+    for mod, src_rel in find_referenced_modules(lab, source_root):
+        mod_src = os.path.normpath(os.path.join(lab, src_rel))
         if not os.path.isdir(mod_src):
             sys.exit(f"referenced module missing: {mod_src}")
-        k = sync_tree(mod_src, os.path.join(clone, "modules", mod),
-                      exts=MODULE_SOURCE_EXTS, changed=changed)
+        mod_dst = os.path.normpath(os.path.join(dst_lab, src_rel))
+        k = sync_tree(mod_src, mod_dst, exts=MODULE_SOURCE_EXTS, changed=changed)
         print(f"[sync] module {mod}: {k} files changed")
 
     # 3. portable production source -> <clone>/video-course/

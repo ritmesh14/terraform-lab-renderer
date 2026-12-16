@@ -1,0 +1,9 @@
+{
+ "mode": "illustrative",
+ "command": "terraform plan",
+ "output_file": "73-module-resource-group-plan.txt",
+ "highlight": [
+  "module.rg.azurerm_resource_group",
+  "Plan: 1 to add"
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "layers": [
+  [
+   "root"
+  ],
+  [
+   "mod"
+  ],
+  [
+   "rg"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "root",
+   "label": "root main.tf (module block)"
+  },
+  {
+   "id": "mod",
+   "label": "module rg = modules/rg-only"
+  },
+  {
+   "id": "rg",
+   "label": "resource group rg-modulerg"
+  }
+ ],
+ "edges": [
+  {
+   "id": "root-mod",
+   "from": "root",
+   "to": "mod",
+   "label": "source + inputs"
+  },
+  {
+   "id": "mod-rg",
+   "from": "mod",
+   "to": "rg",
+   "label": "creates"
+  }
+ ]
+}

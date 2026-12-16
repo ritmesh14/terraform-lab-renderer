@@ -1,0 +1,13 @@
+Terraform used the selected providers to generate the following execution
+plan.
+
+Terraform will perform the following actions:
+
+  # module.rg.azurerm_resource_group.this will be created
+  + resource "azurerm_resource_group" "this" {
+      + id       = (known after apply)
+      + location = "eastus"
+      + name     = "rg-modulerg"
+    }
+
+Plan: 1 to add, 0 to change, 0 to destroy.

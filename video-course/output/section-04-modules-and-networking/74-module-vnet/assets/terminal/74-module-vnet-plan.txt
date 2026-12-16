@@ -1,0 +1,26 @@
+Terraform used the selected providers to generate the following execution
+plan.
+
+  # module.network.azurerm_resource_group.this will be created
+  + resource "azurerm_resource_group" "this" {
+      + name     = "rg-vnet-modvnet"
+    }
+
+  # module.network.azurerm_virtual_network.this will be created
+  + resource "azurerm_virtual_network" "this" {
+      + address_space = [
+          "10.11.0.0/16",
+        ]
+      + name         = "vnet-modvnet"
+    }
+
+  # module.network.azurerm_subnet.this["app"] will be created
+  # module.network.azurerm_subnet.this["web"] will be created
+  + resource "azurerm_subnet" "this" {
+      + address_prefixes = [
+          "10.11.2.0/24",
+        ]
+      + name         = "app"
+    }
+
+Plan: 4 to add, 0 to change, 0 to destroy.

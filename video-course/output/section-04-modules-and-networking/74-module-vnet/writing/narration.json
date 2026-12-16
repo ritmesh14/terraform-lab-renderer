@@ -1,0 +1,53 @@
+{
+ "episode": "74-module-vnet",
+ "scenes": [
+  {
+   "id": "S001",
+   "narration": "Lab seventy-four passes lists into a module \u2014 one module call builds a resource group, a virtual network, and a pair of subnets, with the names and prefixes paired by index."
+  },
+  {
+   "id": "S002",
+   "narration": "Here's what you'll learn in this lesson. One: Parallel lists are the contract. Two: The module computes the subnets. Three: Outputs can be lists too. Four: The module owns the naming."
+  },
+  {
+   "id": "S003",
+   "narration": "Lab seventy-three passed two strings into a module. Real modules take collections: whole sets of subnets, defined once, built consistently. The design principle is aligned inputs and outputs \u2014 names and prefixes travel together in the same order, so the module never has to guess."
+  },
+  {
+   "id": "S004",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 74-module-vnet under Section four, Modules and networking, and the files you'll see on screen are exactly the ones you'll open if you follow along."
+  },
+  {
+   "id": "S005",
+   "narration": "One module block in the root \u2014 the caller never writes a resource. Two parallel lists go in: names and prefixes, one subnet each, paired by index. The module creates the resource group with a derived name and the virtual network. Then zipmap pairs names with prefixes and for_each builds a subnet for every pair."
+  },
+  {
+   "id": "S006",
+   "narration": "The call: source at modules/vnet, plus the base name and location. The lists: address space, one prefix per subnet, one name per subnet \u2014 paired by index. The outputs come back whole: the vnet id and the list of subnet ids."
+  },
+  {
+   "id": "S007",
+   "narration": "Inside, the resource group name is derived \u2014 rg dash name \u2014 so the caller never passes one. The VNet is the block you already know, fed by the module's variables. zipmap turns the two lists into a map \u2014 name to prefix \u2014 and for_each makes one subnet per entry. The outputs return the vnet id, and a for-expression collects every subnet id into one list."
+  },
+  {
+   "id": "S008",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 4 to add."
+  },
+  {
+   "id": "S009",
+   "narration": "Here are the pitfalls in this lab. One: Mismatched list lengths zipmap needs the same number of names and prefixes \u2014 one extra prefix is silently dropped, one missing errors at plan time. Two: Index pairing is fragile names index two pairs with prefixes index two \u2014 reorder one list and every subnet silently changes. Aligned lists are a convention, not a guarantee. Three: Expecting to pass your own resource group this module creates rg dash name itself \u2014 passing an existing RG name does nothing."
+  },
+  {
+   "id": "S010",
+   "narration": "Quick recap \u2014 One: Parallel lists pair by index \u2014 names with prefixes. Two: zipmap inside the module turns two lists into one map. Three: for_each builds one subnet per pair. Four: Outputs can be lists \u2014 subnet_ids comes back complete. Five: The module derives its own resource group name."
+  },
+  {
+   "id": "S011",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure."
+  },
+  {
+   "id": "S012",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below"
+  }
+ ]
+}

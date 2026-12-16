@@ -1,0 +1,54 @@
+{
+ "layers": [
+  [
+   "root"
+  ],
+  [
+   "mod"
+  ],
+  [
+   "net"
+  ],
+  [
+   "subs"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "root",
+   "label": "root main.tf (module network)"
+  },
+  {
+   "id": "mod",
+   "label": "module network = modules/vnet"
+  },
+  {
+   "id": "net",
+   "label": "rg-vnet-modvnet + vnet-modvnet"
+  },
+  {
+   "id": "subs",
+   "label": "subnets web + app (zipmap)"
+  }
+ ],
+ "edges": [
+  {
+   "id": "root-mod",
+   "from": "root",
+   "to": "mod",
+   "label": "source + lists"
+  },
+  {
+   "id": "mod-net",
+   "from": "mod",
+   "to": "net",
+   "label": "creates"
+  },
+  {
+   "id": "net-subs",
+   "from": "net",
+   "to": "subs",
+   "label": "zipmap pairs"
+  }
+ ]
+}

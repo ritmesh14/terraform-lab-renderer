@@ -1,0 +1,54 @@
+{
+ "layers": [
+  [
+   "root"
+  ],
+  [
+   "mod"
+  ],
+  [
+   "stack"
+  ],
+  [
+   "vm"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "root",
+   "label": "root main.tf (variable + module stack)"
+  },
+  {
+   "id": "mod",
+   "label": "module stack = modules/vm-stack"
+  },
+  {
+   "id": "stack",
+   "label": "rg \u2192 vnet \u2192 subnet \u2192 nsg \u2192 pip \u2192 nic (all modvm-named)"
+  },
+  {
+   "id": "vm",
+   "label": "vm-modvm (Ubuntu, SSH key)"
+  }
+ ],
+ "edges": [
+  {
+   "id": "root-mod",
+   "from": "root",
+   "to": "mod",
+   "label": "name_prefix + SSH key"
+  },
+  {
+   "id": "mod-stack",
+   "from": "mod",
+   "to": "stack",
+   "label": "builds"
+  },
+  {
+   "id": "stack-vm",
+   "from": "stack",
+   "to": "vm",
+   "label": "nic attached"
+  }
+ ]
+}

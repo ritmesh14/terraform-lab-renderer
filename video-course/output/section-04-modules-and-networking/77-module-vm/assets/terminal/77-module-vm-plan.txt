@@ -1,0 +1,18 @@
+Terraform used the selected providers to generate the following execution
+plan.
+
+  # module.stack.azurerm_resource_group.this will be created
+  # module.stack.azurerm_virtual_network.this will be created
+  # module.stack.azurerm_subnet.this will be created
+  # module.stack.azurerm_network_security_group.this will be created
+  # module.stack.azurerm_subnet_network_security_group_association.this will be created
+  # module.stack.azurerm_public_ip.this will be created
+  # module.stack.azurerm_network_interface.this will be created
+  # module.stack.azurerm_linux_virtual_machine.this will be created
+  + resource "azurerm_linux_virtual_machine" "this" {
+      + admin_username = "azureadmin"
+      + name          = "vm-modvm"
+      + size          = "Standard_B2s"
+    }
+
+Plan: 7 to add, 0 to change, 0 to destroy.

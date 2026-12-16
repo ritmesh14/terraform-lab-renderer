@@ -1,0 +1,9 @@
+{
+ "mode": "illustrative",
+ "command": "terraform plan",
+ "output_file": "77-module-vm-plan.txt",
+ "highlight": [
+  "module.stack.azurerm_linux_virtual_machine",
+  "Plan: 7 to add"
+ ]
+}

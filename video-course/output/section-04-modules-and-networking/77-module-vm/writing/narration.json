@@ -1,0 +1,57 @@
+{
+ "episode": "77-module-vm",
+ "scenes": [
+  {
+   "id": "S001",
+   "narration": "Seven resources \u2014 resource group, virtual network, subnet, security group, public IP, network interface, and a Linux virtual machine \u2014 from one module block. Lab seventy-seven is the payoff of the section."
+  },
+  {
+   "id": "S002",
+   "narration": "Here's what you'll learn in this lesson. One: A name prefix drives every resource name. Two: One block builds a whole environment. Three: Sensitive inputs pass through. Four: Optional inputs have defaults."
+  },
+  {
+   "id": "S003",
+   "narration": "Labs seventy-three through seventy-six built one primitive at a time \u2014 a group, a network, a NIC, an NSG. This lab composes them into one opinionated stack module: it picks the VM size, the image, the SSH-open rule, so the call stays tiny. That's the layered-abstraction principle \u2014 small primitives underneath, one deliberate stack on top."
+  },
+  {
+   "id": "S004",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 77-module-vm under Section four, Modules and networking, and the files you'll see on screen are exactly the ones you'll open if you follow along."
+  },
+  {
+   "id": "S005",
+   "narration": "The root declares one sensitive variable \u2014 the SSH public key \u2014 and nothing else. The stack call: a name prefix, a location, the key, the address ranges \u2014 and optionally tags and cloud-init. The prefix drives EVERY name \u2014 rg-modvm, vnet-modvm, subnet-modvm \u2014 seven resources, one convention. And the VM lands on top, with your key and the module's chosen Ubuntu image."
+  },
+  {
+   "id": "S006",
+   "narration": "The root's only variable: the admin SSH key, sensitive \u2014 so it never prints in plan output. The call: name_prefix modvm, the key from the root variable, address ranges \u2014 plus tags, which are optional. Two outputs come back: the VM's public IP and its name."
+  },
+  {
+   "id": "S007",
+   "narration": "The naming convention, straight from the module: rg dash prefix. Every resource follows it \u2014 vnet, subnet, and the rest. One input, every name."
+  },
+  {
+   "id": "S008",
+   "narration": "The stack's outputs: the public IP you'd SSH to, and the VM's name \u2014 derived, not passed."
+  },
+  {
+   "id": "S009",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 7 to add."
+  },
+  {
+   "id": "S010",
+   "narration": "Here are the pitfalls in this lab. One: Prefix collisions the stack module creates its own resource group \u2014 two stacks with the same prefix and location fight over the same names. Two: Sensitive is not secret the SSH key passes through state in plain text \u2014 a module changes nothing about that. State stays guarded. Three: The forty-input trap this module is opinionated on purpose \u2014 B2s, Ubuntu, one subnet. A module that takes forty inputs to do anything isn't a primitive; it's a config file with extra steps."
+  },
+  {
+   "id": "S011",
+   "narration": "Quick recap \u2014 One: One name prefix derives every resource name in the stack. Two: A single module block built seven resources. Three: Sensitive inputs pass through the root into the module. Four: Optional inputs \u2014 tags, custom_data \u2014 default out of the way. Five: Opinionated stack modules sit ON primitives, not instead of them."
+  },
+  {
+   "id": "S012",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure."
+  },
+  {
+   "id": "S013",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below"
+  }
+ ]
+}

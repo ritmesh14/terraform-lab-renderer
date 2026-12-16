@@ -53,14 +53,14 @@ resource "azurerm_network_interface" "web" {
   }
 }
 
-# zone = tostring(1/2/3) pins the VM to that zone. VM names reflect the zone.
+# zone = tostring(1/2/3) pins the VM to that zone; VM names reflect the zone. size: D2as_v7 (2 vCPU, x64) is the smallest size open in ALL 3 eastus zones — B1s is zone-2 capacity-restricted in this subscription, a reminder that zonal SKUs must be checked PER ZONE, not per region.
 resource "azurerm_linux_virtual_machine" "web" {
   count                 = length(local.zones)
   name                  = "vm-az-${local.zones[count.index]}"
   resource_group_name   = azurerm_resource_group.this.name
   location              = azurerm_resource_group.this.location
   zone                  = tostring(local.zones[count.index])
-  size                  = "Standard_B1s"
+  size                  = "Standard_D2as_v7"
   admin_username        = "azureadmin"
   network_interface_ids = [azurerm_network_interface.web[count.index].id]
   admin_ssh_key {

@@ -150,14 +150,19 @@ def main():
                 actual = float(info["format"]["duration"])
                 check("duration matches timeline", abs(actual - expected) <= 0.5,
                       f"expected {expected:.2f}s, actual {actual:.2f}s")
-                # Part 1 duration (BLOCKING): the AI lesson = frames 0..split-1
-                # at the exact boundary render_parts.py splits at (the last
-                # scene's scene_start_frame — the outro is the final scene).
-                part1_sec = ts["scenes"][-1]["scene_start_frame"] / ts["fps"]
-                check("part1 duration 4:00-10:00",
-                      PART1_MIN_SEC <= part1_sec <= PART1_MAX_SEC,
-                      f"{part1_sec:.1f}s (target {PART1_MIN_SEC}-{PART1_MAX_SEC}s, "
-                      "demo + outro excluded)")
+                # Complete AI-video duration (BLOCKING): the 4:00-10:00
+                # target covers part 1 lesson + part 2 outro TOGETHER
+                # (user clarification 2026-12-17). Complete = the last
+                # scene's END frame; only the user-recorded demo is excluded
+                # (inserted manually between the parts, never rendered).
+                last = ts["scenes"][-1]
+                part1_sec = last["scene_start_frame"] / ts["fps"]
+                ai_sec = (last["scene_start_frame"]
+                          + last["total_frames"]) / ts["fps"]
+                check("complete AI video (part1+part2) duration 4:00-10:00",
+                      PART1_MIN_SEC <= ai_sec <= PART1_MAX_SEC,
+                      f"{ai_sec:.1f}s (part1 {part1_sec:.1f}s + outro; target "
+                      f"{PART1_MIN_SEC}-{PART1_MAX_SEC}s, user demo excluded)")
 
     # SRT coverage (independent, not just file existence)
     cov_report, cov_fails = srt_validate(ep)

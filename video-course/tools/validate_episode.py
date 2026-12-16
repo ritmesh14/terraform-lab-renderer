@@ -281,16 +281,24 @@ def main():
         warns.append(f"first meaningful code at ~{first_code_sec:.0f}s "
                      f"(target: within {FIRST_CODE_TARGET_SEC}s for short labs)")
 
-    # measured Part 1 duration — BLOCKING once audio exists. Part 1 = frames
-    # 0..split-1 at the exact boundary render_parts.py uses (the LAST scene's
-    # scene_start_frame; the outro is the final scene). Demo + outro excluded.
+    # measured COMPLETE AI-video duration — BLOCKING once audio exists. The
+    # 4:00-10:00 target covers the COMPLETE AI video: part 1 lesson + part 2
+    # thank-you outro TOGETHER (user clarification 2026-12-17: "that was for
+    # complete video part 1 and 2"). The user-recorded demo is the ONLY
+    # exclusion - it is inserted manually between the parts, never rendered.
+    # Complete = the last scene's END (split + final scene length); part1_sec
+    # is kept for the record (render_parts splits at the last scene's
+    # scene_start_frame).
     part1_sec = None
     if timed and fps:
-        part1_sec = timed_doc["scenes"][-1]["scene_start_frame"] / fps
-        if part1_sec < PART1_MIN_SEC or part1_sec > PART1_MAX_SEC:
-            g3.append(f"Part 1 (instructional) measured {part1_sec:.0f}s — outside "
-                      f"the 4:00-10:00 target ({PART1_MIN_SEC}-{PART1_MAX_SEC}s; demo "
-                      "and outro excluded). Revise narration/scene design and "
+        last = timed_doc["scenes"][-1]
+        part1_sec = last["scene_start_frame"] / fps
+        ai_sec = (last["scene_start_frame"] + last["total_frames"]) / fps
+        if ai_sec < PART1_MIN_SEC or ai_sec > PART1_MAX_SEC:
+            g3.append(f"Complete AI video (part 1 {part1_sec:.0f}s + part 2 "
+                      f"outro) measured {ai_sec:.0f}s — outside the "
+                      f"4:00-10:00 target ({PART1_MIN_SEC}-{PART1_MAX_SEC}s). "
+                      "Revise narration/scene design and "
                       "regenerate only the impacted scenes; never speed audio, trim "
                       "facts or pad silence. If the topic cannot fit, split the lesson")
 

@@ -32,7 +32,7 @@
   },
   {
    "id": "S008",
-   "narration": "The NSG with an SSH rule — needed so the provisioner's SSH connection can reach the VM. Allow dash SSH, priority 200, destination port 22. And the comment's honest note: it is never associated with the subnet in this lab — with no NSG attached, nothing filters, so the connection works anyway; the rule is scaffolding."
+   "narration": "The NSG with an SSH rule — needed so the provisioner's SSH connection can reach the VM. Allow dash SSH, priority 200, destination port 22. And the comment's honest note: an NSG that isn't attached to anything filters nothing — the association below is what makes this rule real. And here it is — the association resource wires the NSG to the subnet. Why it matters: the public IP is Standard SKU, and Standard SKU IPs are secure by default — with no NSG attached, Azure silently drops inbound SSH and the provisioner's connection would time out. Allow dash SSH isn't scaffolding — it's load-bearing."
   },
   {
    "id": "S009",
@@ -48,11 +48,11 @@
   },
   {
    "id": "S012",
-   "narration": "Here's how the pieces connect. Two sensitive variables: the public half the VM trusts, the private half Terraform signs with. The network: VNet, subnet — and an unassociated NSG. The public IP — static — is the provisioner's SSH target. The VM: public key from one variable — and the provisioner connects over SSH using the private half and self dot public ip address. Everything lands inside your Azure subscription."
+   "narration": "Here's how the pieces connect. Two sensitive variables: the public half the VM trusts, the private half Terraform signs with. The network: VNet, subnet — and the NSG, bound to it by the association. The public IP — static — is the provisioner's SSH target. The VM: public key from one variable — and the provisioner connects over SSH using the private half and self dot public ip address. Everything lands inside your Azure subscription."
   },
   {
    "id": "S013",
-   "narration": "Here's the plan — terraform plan, an illustrative view. Seven to add: resource group, VNet, subnet, NSG, public IP, NIC, VM. The VM's SSH key shows as a sensitive value — and note what the plan does NOT show: the provisioner's commands. Provisioners are invisible in the plan; the script runs after the VM exists."
+   "narration": "Here's the plan — terraform plan, an illustrative view. Eight to add: resource group, VNet, subnet, NSG, the NSG-to-subnet association, public IP, NIC, VM. The VM's SSH key shows as a sensitive value — and note what the plan does NOT show: the provisioner's commands. Provisioners are invisible in the plan; the script runs after the VM exists."
   },
   {
    "id": "S014",
@@ -60,7 +60,7 @@
   },
   {
    "id": "S015",
-   "narration": "Three pitfalls. One: the last-resort rule has teeth — provisioners aren't in the plan, don't re-run, and their failure taints the resource. If a declarative path exists — cloud-init, templatefile, Ansible — take it. Two: the connection block's host is self dot public ip address — that's the reference that orders the public IP before the provisioner; break the reference and the SSH connection has no host. Three: the NSG here is created but never associated — the provisioner's SSH works only because NOTHING filters traffic yet; attach the NSG in a later lab and Allow-SSH becomes the thing keeping the connection alive."
+   "narration": "Three pitfalls. One: the last-resort rule has teeth — provisioners aren't in the plan, don't re-run, and their failure taints the resource. If a declarative path exists — cloud-init, templatefile, Ansible — take it. Two: the connection block's host is self dot public ip address — that's the reference that orders the public IP before the provisioner; break the reference and the SSH connection has no host. Three: Standard SKU public IPs are secure by default — an unassociated NSG silently drops inbound SSH and remote-exec times out. The association resource is what keeps Allow-SSH alive — a mystery timeout is the symptom to recognize."
   },
   {
    "id": "S016",

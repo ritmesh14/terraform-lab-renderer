@@ -32,6 +32,12 @@ Terraform will perform the following actions:
         }
     }
 
+  # azurerm_subnet_network_security_group_association.web will be created
+  + resource "azurerm_subnet_network_security_group_association" "web" {
+      + subnet_id                 = (known after apply)
+      + network_security_group_id = (known after apply)
+    }
+
   # azurerm_public_ip.web will be created
   + resource "azurerm_public_ip" "web" {
       + name                = "pip-provisioner"
@@ -54,4 +60,4 @@ Terraform will perform the following actions:
         }
     }
 
-Plan: 7 to add, 0 to change, 0 to destroy.
+Plan: 8 to add, 0 to change, 0 to destroy.

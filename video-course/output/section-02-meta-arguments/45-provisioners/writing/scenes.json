@@ -143,17 +143,19 @@
       "type": "CODE",
       "source_file": "main.tf",
       "start_line": 42,
-      "end_line": 57,
+      "end_line": 65,
       "highlight_lines": [
         43,
         47,
-        53
+        53,
+        62,
+        64
       ],
       "asset": "assets/code/lab45-nsg.png",
       "audio": "audio/S008.mp3",
       "steps": [
         {
-          "narration": "The NSG with an SSH rule — needed so the provisioner's SSH connection can reach the VM. Allow dash SSH, priority 200, destination port 22. And the comment's honest note: it is never associated with the subnet in this lab — with no NSG attached, nothing filters, so the connection works anyway; the rule is scaffolding.",
+          "narration": "The NSG with an SSH rule — needed so the provisioner's SSH connection can reach the VM. Allow dash SSH, priority 200, destination port 22. And the comment's honest note: an NSG that isn't attached to anything filters nothing — the association below is what makes this rule real.",
           "active_lines": [
             42,
             43,
@@ -165,22 +167,36 @@
             "Allow-SSH",
             "destination_port_range     = \"22\""
           ]
+        },
+        {
+          "narration": "And here it is — the association resource wires the NSG to the subnet. Why it matters: the public IP is Standard SKU, and Standard SKU IPs are secure by default — with no NSG attached, Azure silently drops inbound SSH and the provisioner's connection would time out. Allow dash SSH isn't scaffolding — it's load-bearing.",
+          "active_lines": [
+            62,
+            63,
+            64
+          ],
+          "active_tokens": [
+            "azurerm_subnet_network_security_group_association",
+            "subnet_id",
+            "network_security_group_id"
+          ]
         }
       ],
       "step_audio": [
-        "audio/S008.step1.mp3"
+        "audio/S008.step1.mp3",
+        "audio/S008.step2.mp3"
       ]
     },
     {
       "id": "S009",
       "type": "CODE",
       "source_file": "main.tf",
-      "start_line": 60,
-      "end_line": 79,
+      "start_line": 68,
+      "end_line": 87,
       "highlight_lines": [
-        61,
-        64,
-        77
+        69,
+        72,
+        85
       ],
       "asset": "assets/code/lab45-pip-nic.png",
       "audio": "audio/S009.mp3",
@@ -188,9 +204,9 @@
         {
           "narration": "The public IP is static and standard — and its comment says why: the provisioner's connection host is this VM's public IP. The NIC binds subnet and public IP, the lab-44 pattern.",
           "active_lines": [
-            61,
-            64,
-            77
+            69,
+            72,
+            85
           ],
           "active_tokens": [
             "pip-provisioner",
@@ -206,17 +222,17 @@
       "id": "S010",
       "type": "CODE",
       "source_file": "main.tf",
-      "start_line": 83,
-      "end_line": 124,
+      "start_line": 91,
+      "end_line": 132,
       "highlight_lines": [
-        84,
-        90,
         92,
-        111,
-        112,
-        117,
+        98,
+        100,
         119,
-        121
+        120,
+        125,
+        127,
+        129
       ],
       "asset": "assets/code/lab45-vm-provisioner.png",
       "audio": "audio/S010.mp3",
@@ -224,9 +240,9 @@
         {
           "narration": "The VM block: vm dash provisioner, the standard anatomy — and the admin ssh key fed from var dot admin public key. Everything above is standard; the interesting part is at the bottom.",
           "active_lines": [
-            84,
-            90,
-            92
+            92,
+            98,
+            100
           ],
           "active_tokens": [
             "vm-provisioner",
@@ -236,10 +252,10 @@
         {
           "narration": "The provisioner: remote-exec, with an inline list — apt-get update, then cat the os-release file. Two commands, run over SSH, ONCE, at create time. The comment is the course's position: a provisioner only for steps nothing else can do — never for normal software installs.",
           "active_lines": [
-            111,
-            112,
-            113,
-            114
+            119,
+            120,
+            121,
+            122
           ],
           "active_tokens": [
             "provisioner \"remote-exec\"",
@@ -250,11 +266,11 @@
         {
           "narration": "And the connection block: type ssh, host equals self dot public ip address — self is THIS resource, so the host is the VM's own public IP — and private key from var dot admin private key. Terraform signs in as azureadmin and runs the two commands.",
           "active_lines": [
-            117,
-            118,
-            119,
-            120,
-            121
+            125,
+            126,
+            127,
+            128,
+            129
           ],
           "active_tokens": [
             "connection {",
@@ -301,12 +317,14 @@
           "edges": []
         },
         {
-          "narration": "The network: VNet, subnet — and an unassociated NSG.",
+          "narration": "The network: VNet, subnet — and the NSG, bound to it by the association.",
           "nodes": [
-            "vnet"
+            "vnet",
+            "nsg"
           ],
           "edges": [
-            "rg-vnet"
+            "rg-vnet",
+            "nsg-vnet"
           ]
         },
         {
@@ -350,7 +368,7 @@
       "type": "TERMINAL",
       "asset": "assets/terminal/lab45-plan.svg",
       "audio": "audio/S013.mp3",
-      "narration": "Here's the plan — terraform plan, an illustrative view. Seven to add: resource group, VNet, subnet, NSG, public IP, NIC, VM. The VM's SSH key shows as a sensitive value — and note what the plan does NOT show: the provisioner's commands. Provisioners are invisible in the plan; the script runs after the VM exists."
+      "narration": "Here's the plan — terraform plan, an illustrative view. Eight to add: resource group, VNet, subnet, NSG, the NSG-to-subnet association, public IP, NIC, VM. The VM's SSH key shows as a sensitive value — and note what the plan does NOT show: the provisioner's commands. Provisioners are invisible in the plan; the script runs after the VM exists."
     },
     {
       "id": "S014",
@@ -368,9 +386,9 @@
       "points": [
         "Last resort only: not in plan, not idempotent, failure taints the resource",
         "connection host = self.public_ip_address — the public IP must exist first",
-        "The NSG is unassociated — the rule is scaffolding until it's attached"
+        "Standard SKU public IPs are secure by default — an unassociated NSG silently drops inbound SSH; the association is load-bearing"
       ],
-      "narration": "Three pitfalls. One: the last-resort rule has teeth — provisioners aren't in the plan, don't re-run, and their failure taints the resource. If a declarative path exists — cloud-init, templatefile, Ansible — take it. Two: the connection block's host is self dot public ip address — that's the reference that orders the public IP before the provisioner; break the reference and the SSH connection has no host. Three: the NSG here is created but never associated — the provisioner's SSH works only because NOTHING filters traffic yet; attach the NSG in a later lab and Allow-SSH becomes the thing keeping the connection alive."
+      "narration": "Three pitfalls. One: the last-resort rule has teeth — provisioners aren't in the plan, don't re-run, and their failure taints the resource. If a declarative path exists — cloud-init, templatefile, Ansible — take it. Two: the connection block's host is self dot public ip address — that's the reference that orders the public IP before the provisioner; break the reference and the SSH connection has no host. Three: Standard SKU public IPs are secure by default — an unassociated NSG silently drops inbound SSH and remote-exec times out. The association resource is what keeps Allow-SSH alive — a mystery timeout is the symptom to recognize."
     },
     {
       "id": "S016",

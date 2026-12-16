@@ -37,8 +37,8 @@ resource "azurerm_subnet" "web" {
   address_prefixes     = ["10.251.1.0/24"]
 }
 
-# NSG with an SSH rule (needed so the provisioner's SSH connection can reach the
-# VM) — but note it is never associated with the subnet, see README gotchas.
+# NSG with an SSH rule — Allow-SSH must actually filter. Standard SKU public IPs
+# are secure by default, so this rule only works once the NSG is ASSOCIATED below.
 resource "azurerm_network_security_group" "web" {
   name                = "nsg-provisioner"
   location            = azurerm_resource_group.this.location
@@ -54,6 +54,14 @@ resource "azurerm_network_security_group" "web" {
     source_address_prefix      = "*"
     destination_address_prefix = "*"
   }
+}
+
+# The association: wires the NSG to the subnet so Allow-SSH is enforced.
+# Standard SKU public IPs are secure by default — without this resource, inbound
+# SSH is silently dropped and the provisioner's connection times out.
+resource "azurerm_subnet_network_security_group_association" "web" {
+  subnet_id                 = azurerm_subnet.web.id
+  network_security_group_id = azurerm_network_security_group.web.id
 }
 
 # Public IP: the provisioner's connection host is this VM's public IP.

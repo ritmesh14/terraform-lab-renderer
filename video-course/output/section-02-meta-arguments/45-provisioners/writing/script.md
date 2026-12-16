@@ -88,10 +88,12 @@ The network base: VNet on 10.251 slash 16, subnet snet web. Familiar shape from 
 
 **Steps:**
 
-1. The NSG with an SSH rule — needed so the provisioner's SSH connection can reach the VM. Allow dash SSH, priority 200, destination port 22. And the comment's honest note: it is never associated with the subnet in this lab — with no NSG attached, nothing filters, so the connection works anyway; the rule is scaffolding.
+1. The NSG with an SSH rule — needed so the provisioner's SSH connection can reach the VM. Allow dash SSH, priority 200, destination port 22. And the comment's honest note: an NSG that isn't attached to anything filters nothing — the association below is what makes this rule real.
    - active: [42, 43, 47, 53]
+2. And here it is — the association resource wires the NSG to the subnet. Why it matters: the public IP is Standard SKU, and Standard SKU IPs are secure by default — with no NSG attached, Azure silently drops inbound SSH and the provisioner's connection would time out. Allow dash SSH isn't scaffolding — it's load-bearing.
+   - active: [62, 63, 64]
 
-The NSG with an SSH rule — needed so the provisioner's SSH connection can reach the VM. Allow dash SSH, priority 200, destination port 22. And the comment's honest note: it is never associated with the subnet in this lab — with no NSG attached, nothing filters, so the connection works anyway; the rule is scaffolding.
+The NSG with an SSH rule — needed so the provisioner's SSH connection can reach the VM. Allow dash SSH, priority 200, destination port 22. And the comment's honest note: an NSG that isn't attached to anything filters nothing — the association below is what makes this rule real. And here it is — the association resource wires the NSG to the subnet. Why it matters: the public IP is Standard SKU, and Standard SKU IPs are secure by default — with no NSG attached, Azure silently drops inbound SSH and the provisioner's connection would time out. Allow dash SSH isn't scaffolding — it's load-bearing.
 
 ---
 
@@ -100,7 +102,7 @@ The NSG with an SSH rule — needed so the provisioner's SSH connection can reac
 **Steps:**
 
 1. The public IP is static and standard — and its comment says why: the provisioner's connection host is this VM's public IP. The NIC binds subnet and public IP, the lab-44 pattern.
-   - active: [61, 64, 77]
+   - active: [69, 72, 85]
 
 The public IP is static and standard — and its comment says why: the provisioner's connection host is this VM's public IP. The NIC binds subnet and public IP, the lab-44 pattern.
 
@@ -111,11 +113,11 @@ The public IP is static and standard — and its comment says why: the provision
 **Steps:**
 
 1. The VM block: vm dash provisioner, the standard anatomy — and the admin ssh key fed from var dot admin public key. Everything above is standard; the interesting part is at the bottom.
-   - active: [84, 90, 92]
+   - active: [92, 98, 100]
 2. The provisioner: remote-exec, with an inline list — apt-get update, then cat the os-release file. Two commands, run over SSH, ONCE, at create time. The comment is the course's position: a provisioner only for steps nothing else can do — never for normal software installs.
-   - active: [111, 112, 113, 114]
+   - active: [119, 120, 121, 122]
 3. And the connection block: type ssh, host equals self dot public ip address — self is THIS resource, so the host is the VM's own public IP — and private key from var dot admin private key. Terraform signs in as azureadmin and runs the two commands.
-   - active: [117, 118, 119, 120, 121]
+   - active: [125, 126, 127, 128, 129]
 
 The VM block: vm dash provisioner, the standard anatomy — and the admin ssh key fed from var dot admin public key. Everything above is standard; the interesting part is at the bottom. The provisioner: remote-exec, with an inline list — apt-get update, then cat the os-release file. Two commands, run over SSH, ONCE, at create time. The comment is the course's position: a provisioner only for steps nothing else can do — never for normal software installs. And the connection block: type ssh, host equals self dot public ip address — self is THIS resource, so the host is the VM's own public IP — and private key from var dot admin private key. Terraform signs in as azureadmin and runs the two commands.
 
@@ -142,21 +144,21 @@ Here are the semantics that make provisioners a last resort. One: they run once,
 1. Here's how the pieces connect.
 2. Two sensitive variables: the public half the VM trusts, the private half Terraform signs with.
    - active: ['vars']
-3. The network: VNet, subnet — and an unassociated NSG.
-   - active: ['vnet']
+3. The network: VNet, subnet — and the NSG, bound to it by the association.
+   - active: ['vnet', 'nsg']
 4. The public IP — static — is the provisioner's SSH target.
    - active: ['pip', 'nic']
 5. The VM: public key from one variable — and the provisioner connects over SSH using the private half and self dot public ip address.
    - active: ['vm']
 6. Everything lands inside your Azure subscription.
 
-Here's how the pieces connect. Two sensitive variables: the public half the VM trusts, the private half Terraform signs with. The network: VNet, subnet — and an unassociated NSG. The public IP — static — is the provisioner's SSH target. The VM: public key from one variable — and the provisioner connects over SSH using the private half and self dot public ip address. Everything lands inside your Azure subscription.
+Here's how the pieces connect. Two sensitive variables: the public half the VM trusts, the private half Terraform signs with. The network: VNet, subnet — and the NSG, bound to it by the association. The public IP — static — is the provisioner's SSH target. The VM: public key from one variable — and the provisioner connects over SSH using the private half and self dot public ip address. Everything lands inside your Azure subscription.
 
 ---
 
 ## S013 — TERMINAL
 
-Here's the plan — terraform plan, an illustrative view. Seven to add: resource group, VNet, subnet, NSG, public IP, NIC, VM. The VM's SSH key shows as a sensitive value — and note what the plan does NOT show: the provisioner's commands. Provisioners are invisible in the plan; the script runs after the VM exists.
+Here's the plan — terraform plan, an illustrative view. Eight to add: resource group, VNet, subnet, NSG, the NSG-to-subnet association, public IP, NIC, VM. The VM's SSH key shows as a sensitive value — and note what the plan does NOT show: the provisioner's commands. Provisioners are invisible in the plan; the script runs after the VM exists.
 
 ---
 
@@ -170,11 +172,11 @@ And after apply — terraform output public ip, an illustrative view. The provis
 
 - Last resort only: not in plan, not idempotent, failure taints the resource
 - connection host = self.public_ip_address — the public IP must exist first
-- The NSG is unassociated — the rule is scaffolding until it's attached
+- Standard SKU public IPs are secure by default — an unassociated NSG silently drops inbound SSH; the association is load-bearing
 
 **Common pitfall**
 
-Three pitfalls. One: the last-resort rule has teeth — provisioners aren't in the plan, don't re-run, and their failure taints the resource. If a declarative path exists — cloud-init, templatefile, Ansible — take it. Two: the connection block's host is self dot public ip address — that's the reference that orders the public IP before the provisioner; break the reference and the SSH connection has no host. Three: the NSG here is created but never associated — the provisioner's SSH works only because NOTHING filters traffic yet; attach the NSG in a later lab and Allow-SSH becomes the thing keeping the connection alive.
+Three pitfalls. One: the last-resort rule has teeth — provisioners aren't in the plan, don't re-run, and their failure taints the resource. If a declarative path exists — cloud-init, templatefile, Ansible — take it. Two: the connection block's host is self dot public ip address — that's the reference that orders the public IP before the provisioner; break the reference and the SSH connection has no host. Three: Standard SKU public IPs are secure by default — an unassociated NSG silently drops inbound SSH and remote-exec times out. The association resource is what keeps Allow-SSH alive — a mystery timeout is the symptom to recognize.
 
 ---
 

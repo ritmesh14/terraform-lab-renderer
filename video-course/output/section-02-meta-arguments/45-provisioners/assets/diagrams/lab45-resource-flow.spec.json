@@ -3,6 +3,7 @@
     [
       "rg",
       "vnet",
+      "nsg",
       "pip",
       "vars"
     ],
@@ -35,6 +36,10 @@
     {
       "id": "vm",
       "label": "vm-provisioner + remote-exec (SSH)"
+    },
+    {
+      "id": "nsg",
+      "label": "nsg-provisioner (Allow-SSH)"
     }
   ],
   "edges": [
@@ -67,6 +72,12 @@
       "from": "vars",
       "to": "vm",
       "label": "key halves"
+    },
+    {
+      "id": "nsg-vnet",
+      "from": "nsg",
+      "to": "vnet",
+      "label": "association"
     }
   ]
 }

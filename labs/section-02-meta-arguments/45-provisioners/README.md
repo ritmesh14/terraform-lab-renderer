@@ -14,7 +14,8 @@ only to show the mechanics. Notice `connection {}` and the `self` reference.
 | `azurerm_resource_group.this`       | Resource group `rg-provisioner` | 1                                        |
 | `azurerm_virtual_network.this`      | VNet `vnet-provisioner`         | 1, `10.251.0.0/16`                       |
 | `azurerm_subnet.web`                | Subnet `snet-web`               | 1, `10.251.1.0/24`                       |
-| `azurerm_network_security_group.web`| NSG `nsg-provisioner`           | 1, Allow TCP 22 (**not associated**)     |
+| `azurerm_network_security_group.web`| NSG `nsg-provisioner`           | 1, Allow TCP 22                           |
+| `azurerm_subnet_network_security_group_association.web` | — | 1, binds NSG to `snet-web` |
 | `azurerm_public_ip.web`             | Public IP `pip-provisioner`     | 1, Static / Standard                     |
 | `azurerm_network_interface.web`     | NIC `nic-provisioner`           | 1, binds subnet + public IP              |
 | `azurerm_linux_virtual_machine.web` | VM `vm-provisioner`             | 1, plus `remote-exec` provisioner        |
@@ -54,8 +55,10 @@ Watch the apply output: after the VM is created, Terraform SSHes in and streams 
   `admin_private_key` — the SSH handshake would fail).
 - Provisioners are invisible to `terraform plan` and a failing script marks the
   resource "tainted" (destroyed and recreated on the next apply).
-- Suspected gap (left as-is on purpose): the NSG has no subnet association, so inbound
-  SSH from the internet relies on Azure's default rules; if `remote-exec` times out,
-  that is the first thing to check.
+- Confirmed the hard way: **Standard SKU public IPs are secure by default** — an
+  unassociated NSG silently drops inbound SSH and `remote-exec` times out
+  (`dial tcp <ip>:22: i/o timeout`). The association resource is what makes
+  Allow-SSH actually filter; on a mystery SSH timeout, check the association
+  first.
 - Use a `file` provisioner to copy local files up, `local-exec` to run something on
   YOUR machine (e.g. `echo` into a local inventory file).

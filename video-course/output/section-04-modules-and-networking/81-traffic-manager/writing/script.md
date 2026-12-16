@@ -30,7 +30,7 @@ The profile: Performance routing, a DNS name with a thirty second TTL. The monit
 
 ## S008 — CODE
 [main.tf lines 70-85]
-One typed endpoint per app — target_resource_id points at the web app itself. The second region gets the same treatment. And the output is the DNS name to visit.
+One typed endpoint per app — target_resource_id points at the web app itself. Under Performance routing, Traffic Manager measures real latency to each endpoint's region and answers with the fastest one for THAT user — a user in Europe lands in westeurope, a user near Virginia in eastus. The second region gets the same treatment — and notice what the caller NEVER does: there's no rule, no priority, no manual selection anywhere in this file. The routing method on the profile is the single source of truth for how endpoints get chosen. And the output is the DNS name to visit.
 
 ## S009 — TERMINAL
 

@@ -198,7 +198,7 @@
   {
    "id": "S008",
    "type": "CODE",
-   "narration": "One typed endpoint per app \u2014 target_resource_id points at the web app itself. The second region gets the same treatment. And the output is the DNS name to visit.",
+   "narration": "One typed endpoint per app \u2014 target_resource_id points at the web app itself. Under Performance routing, Traffic Manager measures real latency to each endpoint's region and answers with the fastest one for THAT user \u2014 a user in Europe lands in westeurope, a user near Virginia in eastus. The second region gets the same treatment \u2014 and notice what the caller NEVER does: there's no rule, no priority, no manual selection anywhere in this file. The routing method on the profile is the single source of truth for how endpoints get chosen. And the output is the DNS name to visit.",
    "audio": "audio/S008.mp3",
    "source_file": "main.tf",
    "start_line": 70,
@@ -211,7 +211,7 @@
    "asset": "assets/code/81-traffic-manager-endpoints.png",
    "steps": [
     {
-     "narration": "One typed endpoint per app \u2014 target_resource_id points at the web app itself.",
+     "narration": "One typed endpoint per app \u2014 target_resource_id points at the web app itself. Under Performance routing, Traffic Manager measures real latency to each endpoint's region and answers with the fastest one for THAT user \u2014 a user in Europe lands in westeurope, a user near Virginia in eastus.",
      "active_lines": [
       72,
       74,
@@ -224,7 +224,7 @@
      ]
     },
     {
-     "narration": "The second region gets the same treatment.",
+     "narration": "The second region gets the same treatment \u2014 and notice what the caller NEVER does: there's no rule, no priority, no manual selection anywhere in this file. The routing method on the profile is the single source of truth for how endpoints get chosen.",
      "active_lines": [
       78,
       80,

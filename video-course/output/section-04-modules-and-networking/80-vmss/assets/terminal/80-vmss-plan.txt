@@ -1,0 +1,15 @@
+Terraform used the selected providers to generate the following execution
+plan.
+
+  # azurerm_linux_virtual_machine_scale_set.web will be created
+  + resource "azurerm_linux_virtual_machine_scale_set" "web" {
+      + instances = 2
+      + name       = "vmss-web"
+      + sku        = "Standard_B1s"
+    }
+
+  # azurerm_monitor_autoscale_setting.web will be created
+  # azurerm_lb.this will be created
+  # ...
+
+Plan: 12 to add, 0 to change, 0 to destroy.

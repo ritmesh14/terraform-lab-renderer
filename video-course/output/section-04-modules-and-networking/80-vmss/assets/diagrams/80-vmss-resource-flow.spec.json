@@ -1,0 +1,54 @@
+{
+ "layers": [
+  [
+   "pip"
+  ],
+  [
+   "lb"
+  ],
+  [
+   "vmss"
+  ],
+  [
+   "auto"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "pip",
+   "label": "pip-vmss"
+  },
+  {
+   "id": "lb",
+   "label": "lb-vmss (fe \u2192 be-vmss)"
+  },
+  {
+   "id": "vmss",
+   "label": "vmss-web (2 \u2192 5 instances)"
+  },
+  {
+   "id": "auto",
+   "label": "autoscale: CPU > 75% out, < 25% in"
+  }
+ ],
+ "edges": [
+  {
+   "id": "pip-lb",
+   "from": "pip",
+   "to": "lb",
+   "label": "frontend"
+  },
+  {
+   "id": "lb-vmss",
+   "from": "lb",
+   "to": "vmss",
+   "label": "pool via NIC block"
+  },
+  {
+   "id": "vmss-auto",
+   "from": "vmss",
+   "to": "auto",
+   "label": "targets + scales"
+  }
+ ]
+}

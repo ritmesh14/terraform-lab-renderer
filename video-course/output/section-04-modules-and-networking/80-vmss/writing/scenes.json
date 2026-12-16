@@ -1,0 +1,304 @@
+{
+ "episode": "80-vmss",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "Lab eighty replaces counted VMs with a scale set \u2014 identical instances that Azure adds and removes for you, behind the same load balancer anatomy, driven by a CPU rule.",
+   "audio": "audio/S001.mp3",
+   "title": "Scale Sets: Identical Machines That Grow",
+   "lesson_label": "Section 4 \u00b7 Modules and networking"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: A scale set is ONE resource. Two: The pool wiring lives in the NIC block. Three: Autoscale is its own resource. Four: ISO durations drive the timing.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "instances, NICs, and disks are managed inside it, not by you",
+    "ip_configuration references the backend pool directly",
+    "a monitor setting targeting the scale set, with bounds and rules",
+    "PT1M and PT5M are ISO-8601 durations, not Terraform syntax"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "Lab seventy-nine scaled by hard-coding count equals two. The scale set makes the count a living number: Azure grows and shrinks it based on real CPU load, while Terraform's job stays the same \u2014 declare the shape, declare the policy. Note the provider quirk marked in the code: the VM size is the sku attribute here, not size.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 80-vmss under Section four, Modules and networking, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-04-modules-and-networking\n          \u2514\u2500\u2500 80-vmss\n              \u251c\u2500\u2500 main.tf\n              \u251c\u2500\u2500 terraform.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-04-modules-and-networking/80-vmss"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "The same public frontend as lab seventy-nine. The same load balancer anatomy \u2014 frontend, pool, probe, rule. The scale set: one resource holding every instance, its NICs wired to the pool from inside the block. And the autoscale setting watching CPU \u2014 adding instances above seventy-five percent, removing them below twenty-five.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/80-vmss-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "The same public frontend as lab seventy-nine.",
+     "nodes": [
+      "pip"
+     ],
+     "edges": []
+    },
+    {
+     "narration": "The same load balancer anatomy \u2014 frontend, pool, probe, rule.",
+     "nodes": [
+      "lb"
+     ],
+     "edges": [
+      "pip-lb"
+     ]
+    },
+    {
+     "narration": "The scale set: one resource holding every instance, its NICs wired to the pool from inside the block.",
+     "nodes": [
+      "vmss"
+     ],
+     "edges": [
+      "lb-vmss"
+     ]
+    },
+    {
+     "narration": "And the autoscale setting watching CPU \u2014 adding instances above seventy-five percent, removing them below twenty-five.",
+     "nodes": [
+      "auto"
+     ],
+     "edges": [
+      "vmss-auto"
+     ]
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3",
+    "audio/S005.step4.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "The frontend IP and the balancer \u2014 the same anatomy you built in the last lab. Pool, probe, and rule \u2014 unchanged from lab seventy-nine.",
+   "audio": "audio/S006.mp3",
+   "source_file": "main.tf",
+   "start_line": 71,
+   "end_line": 117,
+   "highlight_lines": [
+    72,
+    81,
+    86,
+    88
+   ],
+   "asset": "assets/code/80-vmss-lb-recap.png",
+   "steps": [
+    {
+     "narration": "The frontend IP and the balancer \u2014 the same anatomy you built in the last lab.",
+     "active_lines": [
+      72,
+      81,
+      86,
+      88
+     ],
+     "active_tokens": [
+      "azurerm_public_ip",
+      "azurerm_lb",
+      "frontend_ip_configuration",
+      "public_ip_address_id"
+     ]
+    },
+    {
+     "narration": "Pool, probe, and rule \u2014 unchanged from lab seventy-nine.",
+     "active_lines": [
+      93,
+      99,
+      108,
+      116
+     ],
+     "active_tokens": [
+      "azurerm_lb_backend_address_pool",
+      "azurerm_lb_probe",
+      "azurerm_lb_rule",
+      "probe_id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "The scale set: note the attribute holding the VM size is sku in this provider version \u2014 and instances sets the starting count. The wiring is INSIDE: each instance's ip_configuration joins the load balancer backend pool directly \u2014 no separate NIC resources, no association resources.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 119,
+   "end_line": 159,
+   "highlight_lines": [
+    120,
+    125,
+    127,
+    128
+   ],
+   "asset": "assets/code/80-vmss-scale-set.png",
+   "steps": [
+    {
+     "narration": "The scale set: note the attribute holding the VM size is sku in this provider version \u2014 and instances sets the starting count.",
+     "active_lines": [
+      120,
+      125,
+      127,
+      128
+     ],
+     "active_tokens": [
+      "azurerm_linux_virtual_machine_scale_set",
+      "sku",
+      "instances",
+      "base64encode(local.cloud_init)"
+     ]
+    },
+    {
+     "narration": "The wiring is INSIDE: each instance's ip_configuration joins the load balancer backend pool directly \u2014 no separate NIC resources, no association resources.",
+     "active_lines": [
+      147,
+      152,
+      156
+     ],
+     "active_tokens": [
+      "network_interface",
+      "ip_configuration",
+      "load_balancer_backend_address_pool_ids"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "The autoscale setting targets the scale set, with one profile holding the capacity bounds \u2014 default two, minimum two, maximum five. Scale OUT: average CPU over five minutes above seventy-five percent adds one instance, after a one-minute cooldown. Scale IN: below twenty-five percent removes one \u2014 the same shape, reversed.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 161,
+   "end_line": 216,
+   "highlight_lines": [
+    163,
+    167,
+    170,
+    172,
+    174,
+    175
+   ],
+   "asset": "assets/code/80-vmss-autoscale.png",
+   "steps": [
+    {
+     "narration": "The autoscale setting targets the scale set, with one profile holding the capacity bounds \u2014 default two, minimum two, maximum five.",
+     "active_lines": [
+      163,
+      167,
+      170,
+      172,
+      174,
+      175
+     ],
+     "active_tokens": [
+      "azurerm_monitor_autoscale_setting",
+      "target_resource_id",
+      "capacity",
+      "minimum",
+      "maximum"
+     ]
+    },
+    {
+     "narration": "Scale OUT: average CPU over five minutes above seventy-five percent adds one instance, after a one-minute cooldown.",
+     "active_lines": [
+      180,
+      186,
+      187,
+      190,
+      191
+     ],
+     "active_tokens": [
+      "Percentage CPU",
+      "GreaterThan",
+      "threshold",
+      "Increase"
+     ]
+    },
+    {
+     "narration": "Scale IN: below twenty-five percent removes one \u2014 the same shape, reversed.",
+     "active_lines": [
+      199,
+      205,
+      206,
+      209,
+      210
+     ],
+     "active_tokens": [
+      "LessThan",
+      "threshold",
+      "Decrease"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 12 to add.",
+   "audio": "audio/S009.mp3",
+   "asset": "assets/terminal/80-vmss-plan.svg"
+  },
+  {
+   "id": "S010",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: instances below the minimum the autoscale profile enforces its bounds \u2014 an instances value under minimum is corrected the moment the setting exists. Two: Looking for separate NIC resources the scale set manages its own NICs inside the network_interface block \u2014 separate NIC resources would fight it. Three: Reading PT1M as Terraform syntax PT1M and PT5M are ISO-8601 durations \u2014 plain strings to Terraform, timing instructions to Azure.",
+   "audio": "audio/S010.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "Autoscale bounds override the starting count",
+    "One resource, one owner: the scale set is the NIC",
+    "ISO durations: P for period, T for time, M for minutes"
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: A scale set is one resource managing every instance. Two: Backend pool wiring lives inside the ip_configuration block. Three: Autoscale is a separate monitor setting with bounds and rules. Four: CPU thresholds drive scale out and scale in. Five: The VM size is the sku attribute in this provider version.",
+   "audio": "audio/S011.mp3",
+   "numbered": true,
+   "points": [
+    "A scale set is one resource managing every instance",
+    "Backend pool wiring lives inside the ip_configuration block",
+    "Autoscale is a separate monitor setting with bounds and rules",
+    "CPU thresholds drive scale out and scale in",
+    "The VM size is the sku attribute in this provider version"
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S012.mp3"
+  },
+  {
+   "id": "S013",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S013.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-04-modules-and-networking/80-vmss"
+  }
+ ]
+}

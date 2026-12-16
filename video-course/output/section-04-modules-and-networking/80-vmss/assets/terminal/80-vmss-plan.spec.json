@@ -1,0 +1,9 @@
+{
+ "mode": "illustrative",
+ "command": "terraform plan",
+ "output_file": "80-vmss-plan.txt",
+ "highlight": [
+  "azurerm_linux_virtual_machine_scale_set",
+  "Plan: 12 to add"
+ ]
+}

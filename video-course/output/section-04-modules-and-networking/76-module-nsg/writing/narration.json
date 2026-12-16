@@ -1,0 +1,53 @@
+{
+ "episode": "76-module-nsg",
+ "scenes": [
+  {
+   "id": "S001",
+   "narration": "Lab seventy-six passes a list of ports to a module \u2014 and the module builds one security rule per port. The caller never writes a rule block again."
+  },
+  {
+   "id": "S002",
+   "narration": "Here's what you'll learn in this lesson. One: A list input drives dynamic blocks inside. Two: The module owns the whole NSG. Three: Association is encapsulated. Four: Opinionated beats generic."
+  },
+  {
+   "id": "S003",
+   "narration": "Section two taught you dynamic blocks \u2014 one block per list element, generated at plan time. Lab seventy-six moves that power INSIDE a module and closes the door behind it: the caller states intent \u2014 these ports \u2014 and the module owns every mechanism. That's the encapsulation principle: the caller declares what, the module knows how."
+  },
+  {
+   "id": "S004",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 76-module-nsg under Section four, Modules and networking, and the files you'll see on screen are exactly the ones you'll open if you follow along."
+  },
+  {
+   "id": "S005",
+   "narration": "The root builds a network, then hands the nsg module a list of ports and a subnet id. Inside, a dynamic security_rule block iterates the list \u2014 one Allow rule per port. Three ports in, three rules out \u2014 each with its own priority and the port as its name. And the module associates the NSG with the subnet itself \u2014 the caller never touches associations."
+  },
+  {
+   "id": "S006",
+   "narration": "The network module \u2014 same as before; it exists to provide the subnet. The nsg call: name, group, a list of allowed ports \u2014 and module.network.subnet_ids index zero, chaining exactly like lab seventy-five. The output is just the NSG's id."
+  },
+  {
+   "id": "S007",
+   "narration": "The contract: ports and a subnet in, NSG id out. The caller never writes a security_rule block. allowed_ports is a list of numbers \u2014 one entry per rule the module will build. The dynamic block: for_each turns the port list into a map, and each port becomes an Allow rule with priority one hundred plus its position. The association resource lives inside the module \u2014 the NSG is attached to the caller's subnet before Terraform ever returns."
+  },
+  {
+   "id": "S008",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 5 to add."
+  },
+  {
+   "id": "S009",
+   "narration": "Here are the pitfalls in this lab. One: Ports as strings allowed_ports is list of number \u2014 twenty-two, not quote twenty-two quote. A string list fails the type check at plan time. Two: Priority collisions priorities are one hundred plus the list position \u2014 past a hundred ports they collide. Real modules accept a base priority input for exactly this. Three: Forgetting the subnet still comes from outside encapsulation has boundaries: the module owns rules and association, but the SUBNET choice stays with the caller."
+  },
+  {
+   "id": "S010",
+   "narration": "Quick recap \u2014 One: A list input can drive dynamic blocks inside a module. Two: allowed_ports becomes one Allow rule per port. Three: The NSG-to-subnet association is encapsulated in the module. Four: The caller declares intent; the module owns mechanism. Five: Opinionated modules stay small \u2014 ports in, rules out."
+  },
+  {
+   "id": "S011",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure."
+  },
+  {
+   "id": "S012",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below"
+  }
+ ]
+}

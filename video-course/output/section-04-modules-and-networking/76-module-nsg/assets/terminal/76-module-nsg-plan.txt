@@ -1,0 +1,21 @@
+Terraform used the selected providers to generate the following execution
+plan.
+
+  # module.nsg.azurerm_network_security_group.this will be created
+  + resource "azurerm_network_security_group" "this" {
+      + name = "nsg-modnsg"
+      + security_rule {
+          + name                   = "Allow-22"
+          + destination_port_range = "22"
+        }
+      + security_rule {
+          + name              = "Allow-80"
+        }
+        + security_rule {
+          + name = "Allow-443"
+        }
+    }
+
+  # module.nsg.azurerm_subnet_network_security_group_association.this will be created
+
+Plan: 5 to add, 0 to change, 0 to destroy.

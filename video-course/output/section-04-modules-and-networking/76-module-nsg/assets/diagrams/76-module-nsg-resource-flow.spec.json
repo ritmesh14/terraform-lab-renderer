@@ -1,0 +1,54 @@
+{
+ "layers": [
+  [
+   "root"
+  ],
+  [
+   "mod"
+  ],
+  [
+   "rules"
+  ],
+  [
+   "assoc"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "root",
+   "label": "root main.tf (network + nsg calls)"
+  },
+  {
+   "id": "mod",
+   "label": "module nsg = modules/nsg"
+  },
+  {
+   "id": "rules",
+   "label": "3 Allow rules from allowed_ports"
+  },
+  {
+   "id": "assoc",
+   "label": "associated with subnet web"
+  }
+ ],
+ "edges": [
+  {
+   "id": "root-mod",
+   "from": "root",
+   "to": "mod",
+   "label": "allowed_ports"
+  },
+  {
+   "id": "mod-rules",
+   "from": "mod",
+   "to": "rules",
+   "label": "dynamic block"
+  },
+  {
+   "id": "rules-assoc",
+   "from": "rules",
+   "to": "assoc",
+   "label": "association inside"
+  }
+ ]
+}

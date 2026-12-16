@@ -1,0 +1,257 @@
+{
+ "episode": "76-module-nsg",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "Lab seventy-six passes a list of ports to a module \u2014 and the module builds one security rule per port. The caller never writes a rule block again.",
+   "audio": "audio/S001.mp3",
+   "title": "A Module That Builds Blocks",
+   "lesson_label": "Section 4 \u00b7 Modules and networking"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: A list input drives dynamic blocks inside. Two: The module owns the whole NSG. Three: Association is encapsulated. Four: Opinionated beats generic.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "allowed_ports becomes one Allow rule per element",
+    "caller passes ports and a subnet id; the module builds, associates, returns",
+    "the NSG-to-subnet association lives INSIDE the module",
+    "ports in, rules out \u2014 the module doesn't take forty rule fields"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "Section two taught you dynamic blocks \u2014 one block per list element, generated at plan time. Lab seventy-six moves that power INSIDE a module and closes the door behind it: the caller states intent \u2014 these ports \u2014 and the module owns every mechanism. That's the encapsulation principle: the caller declares what, the module knows how.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 76-module-nsg under Section four, Modules and networking, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-04-modules-and-networking\n          \u2514\u2500\u2500 76-module-nsg\n              \u251c\u2500\u2500 main.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-04-modules-and-networking/76-module-nsg"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "The root builds a network, then hands the nsg module a list of ports and a subnet id. Inside, a dynamic security_rule block iterates the list \u2014 one Allow rule per port. Three ports in, three rules out \u2014 each with its own priority and the port as its name. And the module associates the NSG with the subnet itself \u2014 the caller never touches associations.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/76-module-nsg-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "The root builds a network, then hands the nsg module a list of ports and a subnet id.",
+     "nodes": [
+      "root"
+     ],
+     "edges": []
+    },
+    {
+     "narration": "Inside, a dynamic security_rule block iterates the list \u2014 one Allow rule per port.",
+     "nodes": [
+      "mod"
+     ],
+     "edges": [
+      "root-mod"
+     ]
+    },
+    {
+     "narration": "Three ports in, three rules out \u2014 each with its own priority and the port as its name.",
+     "nodes": [
+      "rules"
+     ],
+     "edges": [
+      "mod-rules"
+     ]
+    },
+    {
+     "narration": "And the module associates the NSG with the subnet itself \u2014 the caller never touches associations.",
+     "nodes": [
+      "assoc"
+     ],
+     "edges": [
+      "rules-assoc"
+     ]
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3",
+    "audio/S005.step4.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "The network module \u2014 same as before; it exists to provide the subnet. The nsg call: name, group, a list of allowed ports \u2014 and module.network.subnet_ids index zero, chaining exactly like lab seventy-five. The output is just the NSG's id.",
+   "audio": "audio/S006.mp3",
+   "source_file": "main.tf",
+   "start_line": 23,
+   "end_line": 41,
+   "highlight_lines": [
+    23,
+    24,
+    29,
+    30
+   ],
+   "asset": "assets/code/76-module-nsg-nsg-call.png",
+   "steps": [
+    {
+     "narration": "The network module \u2014 same as before; it exists to provide the subnet.",
+     "active_lines": [
+      23,
+      24,
+      29,
+      30
+     ],
+     "active_tokens": [
+      "module \"network\"",
+      "subnet_names"
+     ]
+    },
+    {
+     "narration": "The nsg call: name, group, a list of allowed ports \u2014 and module.network.subnet_ids index zero, chaining exactly like lab seventy-five.",
+     "active_lines": [
+      32,
+      33,
+      37,
+      38
+     ],
+     "active_tokens": [
+      "../../modules/nsg",
+      "allowed_ports",
+      "module.network.subnet_ids[0]"
+     ]
+    },
+    {
+     "narration": "The output is just the NSG's id.",
+     "active_lines": [
+      41
+     ],
+     "active_tokens": [
+      "module.nsg.nsg_id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "The contract: ports and a subnet in, NSG id out. The caller never writes a security_rule block. allowed_ports is a list of numbers \u2014 one entry per rule the module will build. The dynamic block: for_each turns the port list into a map, and each port becomes an Allow rule with priority one hundred plus its position. The association resource lives inside the module \u2014 the NSG is attached to the caller's subnet before Terraform ever returns.",
+   "audio": "audio/S007.mp3",
+   "source_file": "../../modules/nsg/main.tf",
+   "start_line": 1,
+   "end_line": 79,
+   "highlight_lines": [
+    3,
+    4
+   ],
+   "asset": "assets/code/76-module-nsg-module-internals.png",
+   "steps": [
+    {
+     "narration": "The contract: ports and a subnet in, NSG id out. The caller never writes a security_rule block.",
+     "active_lines": [
+      3,
+      4
+     ],
+     "active_tokens": [
+      "CONTRACT"
+     ]
+    },
+    {
+     "narration": "allowed_ports is a list of numbers \u2014 one entry per rule the module will build.",
+     "active_lines": [
+      34,
+      36,
+      37
+     ],
+     "active_tokens": [
+      "allowed_ports"
+     ]
+    },
+    {
+     "narration": "The dynamic block: for_each turns the port list into a map, and each port becomes an Allow rule with priority one hundred plus its position.",
+     "active_lines": [
+      52,
+      53,
+      62
+     ],
+     "active_tokens": [
+      "dynamic \"security_rule\"",
+      "for_each",
+      "destination_port_range     = security_rule.key"
+     ]
+    },
+    {
+     "narration": "The association resource lives inside the module \u2014 the NSG is attached to the caller's subnet before Terraform ever returns.",
+     "active_lines": [
+      70,
+      71,
+      72
+     ],
+     "active_tokens": [
+      "azurerm_subnet_network_security_group_association",
+      "var.subnet_id"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 5 to add.",
+   "audio": "audio/S008.mp3",
+   "asset": "assets/terminal/76-module-nsg-plan.svg"
+  },
+  {
+   "id": "S009",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: Ports as strings allowed_ports is list of number \u2014 twenty-two, not quote twenty-two quote. A string list fails the type check at plan time. Two: Priority collisions priorities are one hundred plus the list position \u2014 past a hundred ports they collide. Real modules accept a base priority input for exactly this. Three: Forgetting the subnet still comes from outside encapsulation has boundaries: the module owns rules and association, but the SUBNET choice stays with the caller.",
+   "audio": "audio/S009.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "list(number): pass 22, 80, 443 \u2014 no quotes",
+    "Generated priorities scale with your list",
+    "The module builds the NSG; you choose the subnet"
+   ]
+  },
+  {
+   "id": "S010",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: A list input can drive dynamic blocks inside a module. Two: allowed_ports becomes one Allow rule per port. Three: The NSG-to-subnet association is encapsulated in the module. Four: The caller declares intent; the module owns mechanism. Five: Opinionated modules stay small \u2014 ports in, rules out.",
+   "audio": "audio/S010.mp3",
+   "numbered": true,
+   "points": [
+    "A list input can drive dynamic blocks inside a module",
+    "allowed_ports becomes one Allow rule per port",
+    "The NSG-to-subnet association is encapsulated in the module",
+    "The caller declares intent; the module owns mechanism",
+    "Opinionated modules stay small \u2014 ports in, rules out"
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S011.mp3"
+  },
+  {
+   "id": "S012",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S012.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-04-modules-and-networking/76-module-nsg"
+  }
+ ]
+}

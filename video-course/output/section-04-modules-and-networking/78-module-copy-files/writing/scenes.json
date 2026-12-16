@@ -1,0 +1,274 @@
+{
+ "episode": "78-module-copy-files",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "Lab seventy-eight passes something computed into a module: a cloud-init config, base64-encoded on the spot, lands inside the stack module's custom_data \u2014 and the VM writes files at first boot.",
+   "audio": "audio/S001.mp3",
+   "title": "Computed Inputs into a Module",
+   "lesson_label": "Section 4 \u00b7 Modules and networking"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: HCL heredocs build multi-line strings. Two: base64encode at the call site. Three: The module treats custom_data as optional. Four: Boot-time, not apply-time.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "the <<-EOT block holds the whole cloud-init YAML",
+    "custom_data expects base64 \u2014 the module contract enforces it",
+    "default null means callers that don't pass it skip cloud-init",
+    "cloud-init runs ONCE at the VM's first boot"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "Lab seventy-seven called the stack module with plain values. Real calls mix literals and computed expressions \u2014 and the module contract decides what form each input expects. Here the contract says custom_data is base64, so the caller computes it with base64encode. The alignment principle again: the caller provides the value in the shape the module declares.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 78-module-copy-files under Section four, Modules and networking, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-04-modules-and-networking\n          \u2514\u2500\u2500 78-module-copy-files\n              \u251c\u2500\u2500 main.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-04-modules-and-networking/78-module-copy-files"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "The root builds the cloud-init YAML in a locals block \u2014 written once, referenced by name. The call passes it through base64encode \u2014 computed at the call site, matching the module's contract. Inside, the VM receives it as var.custom_data \u2014 Azure hands it to cloud-init at first boot, and /etc/motd appears.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/78-module-copy-files-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "The root builds the cloud-init YAML in a locals block \u2014 written once, referenced by name.",
+     "nodes": [
+      "root"
+     ],
+     "edges": []
+    },
+    {
+     "narration": "The call passes it through base64encode \u2014 computed at the call site, matching the module's contract.",
+     "nodes": [
+      "mod"
+     ],
+     "edges": [
+      "root-mod"
+     ]
+    },
+    {
+     "narration": "Inside, the VM receives it as var.custom_data \u2014 Azure hands it to cloud-init at first boot, and /etc/motd appears.",
+     "nodes": [
+      "vm"
+     ],
+     "edges": [
+      "mod-vm"
+     ]
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "The SSH key variable, as in lab seventy-seven. A heredoc holds the whole cloud-config: write_files puts a message at /etc/motd, runcmd logs the boot.",
+   "audio": "audio/S006.mp3",
+   "source_file": "main.tf",
+   "start_line": 22,
+   "end_line": 41,
+   "highlight_lines": [
+    23,
+    24,
+    25
+   ],
+   "asset": "assets/code/78-module-copy-files-cloud-init.png",
+   "steps": [
+    {
+     "narration": "The SSH key variable, as in lab seventy-seven.",
+     "active_lines": [
+      23,
+      24,
+      25
+     ],
+     "active_tokens": [
+      "variable \"admin_ssh_key\"",
+      "sensitive"
+     ]
+    },
+    {
+     "narration": "A heredoc holds the whole cloud-config: write_files puts a message at /etc/motd, runcmd logs the boot.",
+     "active_lines": [
+      31,
+      33,
+      34,
+      38,
+      39
+     ],
+     "active_tokens": [
+      "cloud_init",
+      "write_files",
+      "/etc/motd",
+      "runcmd"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "The stack call \u2014 plus custom_data, base64-encoded right here in the block. The output flows back as always.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 43,
+   "end_line": 56,
+   "highlight_lines": [
+    44,
+    45,
+    51,
+    52
+   ],
+   "asset": "assets/code/78-module-copy-files-module-call.png",
+   "steps": [
+    {
+     "narration": "The stack call \u2014 plus custom_data, base64-encoded right here in the block.",
+     "active_lines": [
+      44,
+      45,
+      51,
+      52
+     ],
+     "active_tokens": [
+      "../../modules/vm-stack",
+      "base64encode(local.cloud_init)"
+     ]
+    },
+    {
+     "narration": "The output flows back as always.",
+     "active_lines": [
+      55
+     ],
+     "active_tokens": [
+      "module.stack.public_ip"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "On the module side, custom_data is an optional input \u2014 default null, so callers that don't pass it skip cloud-init entirely.",
+   "audio": "audio/S008.mp3",
+   "source_file": "../../modules/vm-stack/main.tf",
+   "start_line": 51,
+   "end_line": 55,
+   "highlight_lines": [
+    51,
+    52,
+    54,
+    55
+   ],
+   "asset": "assets/code/78-module-copy-files-contract-side.png",
+   "steps": [
+    {
+     "narration": "On the module side, custom_data is an optional input \u2014 default null, so callers that don't pass it skip cloud-init entirely.",
+     "active_lines": [
+      51,
+      52,
+      54,
+      55
+     ],
+     "active_tokens": [
+      "custom_data",
+      "null"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "CODE",
+   "narration": "And the VM consumes it as plain var.custom_data \u2014 the base64 form goes straight to Azure.",
+   "audio": "audio/S009.mp3",
+   "source_file": "../../modules/vm-stack/main.tf",
+   "start_line": 129,
+   "end_line": 137,
+   "highlight_lines": [
+    130,
+    136
+   ],
+   "asset": "assets/code/78-module-copy-files-vm-side.png",
+   "steps": [
+    {
+     "narration": "And the VM consumes it as plain var.custom_data \u2014 the base64 form goes straight to Azure.",
+     "active_lines": [
+      130,
+      136
+     ],
+     "active_tokens": [
+      "azurerm_linux_virtual_machine",
+      "var.custom_data"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S010",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 7 to add.",
+   "audio": "audio/S010.mp3",
+   "asset": "assets/terminal/78-module-copy-files-plan.svg"
+  },
+  {
+   "id": "S011",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: Forgetting the base64 custom_data must be base64 \u2014 passing raw YAML means Azure receives bytes it can't decode and the boot silently skips your config. Two: Heredoc indentation with the dash form, the closing EOT must sit at the start of its line \u2014 indentation errors leak spaces into every file cloud-init writes. Three: Expecting files on every apply cloud-init runs once, at FIRST boot \u2014 re-applying the same config changes nothing on a running VM.",
+   "audio": "audio/S011.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "base64encode at the call site, always",
+    "<<-EOT ... EOT \u2014 mind the closing marker",
+    "Boot-time config, not apply-time"
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: Heredocs build multi-line cloud-init configs. Two: base64encode happens at the call site, matching the contract. Three: The module's custom_data is optional \u2014 default null. Four: The VM consumes it as var.custom_data. Five: Cloud-init runs once, at first boot.",
+   "audio": "audio/S012.mp3",
+   "numbered": true,
+   "points": [
+    "Heredocs build multi-line cloud-init configs",
+    "base64encode happens at the call site, matching the contract",
+    "The module's custom_data is optional \u2014 default null",
+    "The VM consumes it as var.custom_data",
+    "Cloud-init runs once, at first boot"
+   ]
+  },
+  {
+   "id": "S013",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S013.mp3"
+  },
+  {
+   "id": "S014",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S014.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-04-modules-and-networking/78-module-copy-files"
+  }
+ ]
+}

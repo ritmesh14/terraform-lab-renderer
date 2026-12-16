@@ -1,0 +1,9 @@
+{
+ "mode": "illustrative",
+ "command": "terraform plan",
+ "output_file": "78-module-copy-files-plan.txt",
+ "highlight": [
+  "custom_data",
+  "Plan: 7 to add"
+ ]
+}

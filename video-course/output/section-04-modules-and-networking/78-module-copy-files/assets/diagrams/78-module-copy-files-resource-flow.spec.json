@@ -1,0 +1,41 @@
+{
+ "layers": [
+  [
+   "root"
+  ],
+  [
+   "mod"
+  ],
+  [
+   "vm"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "root",
+   "label": "root: locals.cloud_init + base64encode"
+  },
+  {
+   "id": "mod",
+   "label": "module stack = modules/vm-stack"
+  },
+  {
+   "id": "vm",
+   "label": "vm-modcopy (cloud-init at boot)"
+  }
+ ],
+ "edges": [
+  {
+   "id": "root-mod",
+   "from": "root",
+   "to": "mod",
+   "label": "custom_data = base64(...)"
+  },
+  {
+   "id": "mod-vm",
+   "from": "mod",
+   "to": "vm",
+   "label": "var.custom_data"
+  }
+ ]
+}

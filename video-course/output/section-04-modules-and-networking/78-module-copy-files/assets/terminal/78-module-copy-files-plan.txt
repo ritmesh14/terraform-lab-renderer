@@ -1,0 +1,13 @@
+Terraform used the selected providers to generate the following execution
+plan.
+
+  # module.stack.azurerm_linux_virtual_machine.this will be created
+  + resource "azurerm_linux_virtual_machine" "this" {
+      + custom_data   = "I2Nsb3VkLWNvbmZp ..."
+      + name          = "vm-modcopy"
+      + size          = "Standard_B2s"
+    }
+
+  # module.stack.* 7 resources total
+
+Plan: 7 to add, 0 to change, 0 to destroy.

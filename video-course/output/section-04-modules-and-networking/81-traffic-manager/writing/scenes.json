@@ -1,0 +1,299 @@
+{
+ "episode": "81-traffic-manager",
+ "scenes": [
+  {
+   "id": "S001",
+   "type": "TITLE",
+   "narration": "Two web apps on opposite sides of the planet, one DNS name that always answers with the closest one. Lab eighty-one is Traffic Manager \u2014 a load balancer that never touches a packet.",
+   "audio": "audio/S001.mp3",
+   "title": "Traffic Manager: DNS-Level Balancing",
+   "lesson_label": "Section 4 \u00b7 Modules and networking"
+  },
+  {
+   "id": "S002",
+   "type": "CONCEPT",
+   "narration": "Here's what you'll learn in this lesson. One: Traffic Manager answers DNS, not traffic. Two: count mirrors a regions list. Three: Performance routing picks the fastest. Four: Endpoints are typed resources.",
+   "audio": "audio/S002.mp3",
+   "heading": "What you'll learn",
+   "numbered": true,
+   "points": [
+    "it returns the best endpoint's name; clients connect directly",
+    "two plans and two apps, each placed by local.regions index",
+    "the routing method tells TM how to choose",
+    "azurerm_traffic_manager_azure_endpoint points at the apps"
+   ]
+  },
+  {
+   "id": "S003",
+   "type": "CONCEPT",
+   "narration": "The load balancer of lab seventy-nine works INSIDE a region. Traffic Manager works BETWEEN them \u2014 it doesn't proxy anything; it answers the DNS question with the best region, and the client's browser connects straight to that app. Same declarative idea, one layer higher.",
+   "audio": "audio/S003.mp3",
+   "heading": "Where this lab fits"
+  },
+  {
+   "id": "S004",
+   "type": "CONCEPT",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 81-traffic-manager under Section four, Modules and networking, and the files you'll see on screen are exactly the ones you'll open if you follow along.",
+   "audio": "audio/S004.mp3",
+   "heading": "Where to find this lab",
+   "github_path": "RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\n  \u2514\u2500\u2500 labs\n      \u2514\u2500\u2500 section-04-modules-and-networking\n          \u2514\u2500\u2500 81-traffic-manager\n              \u251c\u2500\u2500 main.tf\n              \u251c\u2500\u2500 terraform.tf\n              \u2514\u2500\u2500 README.md\n\nhttps://github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies/tree/master/labs/section-04-modules-and-networking/81-traffic-manager"
+  },
+  {
+   "id": "S005",
+   "type": "DIAGRAM",
+   "narration": "A user anywhere in the world asks for one DNS name. Traffic Manager \u2014 with the Performance routing method \u2014 decides which endpoint is fastest for THAT user. DNS returns the nearest app's hostname, and the browser connects directly. No traffic ever flows through the manager.",
+   "audio": "audio/S005.mp3",
+   "caption": "How the pieces connect",
+   "asset": "assets/diagrams/81-traffic-manager-resource-flow.svg",
+   "steps": [
+    {
+     "narration": "A user anywhere in the world asks for one DNS name.",
+     "nodes": [
+      "dns"
+     ],
+     "edges": []
+    },
+    {
+     "narration": "Traffic Manager \u2014 with the Performance routing method \u2014 decides which endpoint is fastest for THAT user.",
+     "nodes": [
+      "tm"
+     ],
+     "edges": [
+      "dns-tm"
+     ]
+    },
+    {
+     "narration": "DNS returns the nearest app's hostname, and the browser connects directly. No traffic ever flows through the manager.",
+     "nodes": [
+      "apps"
+     ],
+     "edges": [
+      "tm-apps"
+     ]
+    }
+   ],
+   "step_audio": [
+    "audio/S005.step1.mp3",
+    "audio/S005.step2.mp3",
+    "audio/S005.step3.mp3"
+   ]
+  },
+  {
+   "id": "S006",
+   "type": "CODE",
+   "narration": "A locals list drives the whole geography \u2014 eastus and westeurope. A stateful random string \u2014 saved in state, so every plan is stable. Two counted service plans, one per region, placed by index. Two counted web apps \u2014 each on its matching plan, same index pairing.",
+   "audio": "audio/S006.mp3",
+   "source_file": "main.tf",
+   "start_line": 6,
+   "end_line": 49,
+   "highlight_lines": [
+    9,
+    10
+   ],
+   "asset": "assets/code/81-traffic-manager-apps.png",
+   "steps": [
+    {
+     "narration": "A locals list drives the whole geography \u2014 eastus and westeurope.",
+     "active_lines": [
+      9,
+      10
+     ],
+     "active_tokens": [
+      "regions",
+      "westeurope"
+     ]
+    },
+    {
+     "narration": "A stateful random string \u2014 saved in state, so every plan is stable.",
+     "active_lines": [
+      16,
+      17
+     ],
+     "active_tokens": [
+      "random_string",
+      "length"
+     ]
+    },
+    {
+     "narration": "Two counted service plans, one per region, placed by index.",
+     "active_lines": [
+      29,
+      30,
+      32,
+      35
+     ],
+     "active_tokens": [
+      "azurerm_service_plan",
+      "count",
+      "local.regions[count.index]"
+     ]
+    },
+    {
+     "narration": "Two counted web apps \u2014 each on its matching plan, same index pairing.",
+     "active_lines": [
+      39,
+      40,
+      41,
+      44,
+      46
+     ],
+     "active_tokens": [
+      "azurerm_linux_web_app",
+      "count",
+      "service_plan_id",
+      "node_version"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S007",
+   "type": "CODE",
+   "narration": "The profile: Performance routing, a DNS name with a thirty second TTL. The monitor: TM health-checks every endpoint with HTTP on the root path.",
+   "audio": "audio/S007.mp3",
+   "source_file": "main.tf",
+   "start_line": 51,
+   "end_line": 68,
+   "highlight_lines": [
+    52,
+    55,
+    57,
+    58,
+    59
+   ],
+   "asset": "assets/code/81-traffic-manager-profile.png",
+   "steps": [
+    {
+     "narration": "The profile: Performance routing, a DNS name with a thirty second TTL.",
+     "active_lines": [
+      52,
+      55,
+      57,
+      58,
+      59
+     ],
+     "active_tokens": [
+      "azurerm_traffic_manager_profile",
+      "traffic_routing_method",
+      "dns_config",
+      "relative_name",
+      "ttl"
+     ]
+    },
+    {
+     "narration": "The monitor: TM health-checks every endpoint with HTTP on the root path.",
+     "active_lines": [
+      62,
+      63,
+      65
+     ],
+     "active_tokens": [
+      "monitor_config",
+      "protocol",
+      "path"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S008",
+   "type": "CODE",
+   "narration": "One typed endpoint per app \u2014 target_resource_id points at the web app itself. The second region gets the same treatment. And the output is the DNS name to visit.",
+   "audio": "audio/S008.mp3",
+   "source_file": "main.tf",
+   "start_line": 70,
+   "end_line": 85,
+   "highlight_lines": [
+    72,
+    74,
+    75
+   ],
+   "asset": "assets/code/81-traffic-manager-endpoints.png",
+   "steps": [
+    {
+     "narration": "One typed endpoint per app \u2014 target_resource_id points at the web app itself.",
+     "active_lines": [
+      72,
+      74,
+      75
+     ],
+     "active_tokens": [
+      "azurerm_traffic_manager_azure_endpoint",
+      "profile_id",
+      "target_resource_id"
+     ]
+    },
+    {
+     "narration": "The second region gets the same treatment.",
+     "active_lines": [
+      78,
+      80,
+      81
+     ],
+     "active_tokens": [
+      "azurerm_traffic_manager_azure_endpoint",
+      "azurerm_linux_web_app.this[1].id"
+     ]
+    },
+    {
+     "narration": "And the output is the DNS name to visit.",
+     "active_lines": [
+      85
+     ],
+     "active_tokens": [
+      "fqdn"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S009",
+   "type": "TERMINAL",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 9 to add.",
+   "audio": "audio/S009.mp3",
+   "asset": "assets/terminal/81-traffic-manager-plan.svg"
+  },
+  {
+   "id": "S010",
+   "type": "CONCEPT",
+   "narration": "Here are the pitfalls in this lab. One: Caching defeats the TTL thirty seconds is the DNS TTL, but browsers and operating systems cache longer \u2014 routing changes ripple slower than you'd like. Two: Index drift between plans and apps plans index zero must stay paired with apps index zero \u2014 reorder one list and apps land in the wrong regions. Three: Wrong endpoint type azureEndpoints point at Azure resources; external endpoints are a different resource for URLs outside Azure.",
+   "audio": "audio/S010.mp3",
+   "heading": "Common pitfalls",
+   "numbered": true,
+   "points": [
+    "TTL is a request, not a guarantee",
+    "Paired lists, paired indexes \u2014 always",
+    "Endpoint type depends on what you're pointing at"
+   ]
+  },
+  {
+   "id": "S011",
+   "type": "RECAP",
+   "narration": "Quick recap \u2014 One: Traffic Manager answers DNS \u2014 it never proxies traffic. Two: count and a regions list place two apps in two regions. Three: Performance routing returns the lowest-latency endpoint. Four: Endpoints are typed resources targeting the apps. Five: The DNS TTL controls how fast routing changes spread.",
+   "audio": "audio/S011.mp3",
+   "numbered": true,
+   "points": [
+    "Traffic Manager answers DNS \u2014 it never proxies traffic",
+    "count and a regions list place two apps in two regions",
+    "Performance routing returns the lowest-latency endpoint",
+    "Endpoints are typed resources targeting the apps",
+    "The DNS TTL controls how fast routing changes spread"
+   ]
+  },
+  {
+   "id": "S012",
+   "type": "NEXT",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure.",
+   "audio": "audio/S012.mp3"
+  },
+  {
+   "id": "S013",
+   "type": "CONCEPT",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below",
+   "audio": "audio/S013.mp3",
+   "heading": "Thanks for watching",
+   "centered": true,
+   "github_path": "github.com/RIT-MESH/Terraform-Azure-Labs-and-Case_Studies\ntree/master/labs/section-04-modules-and-networking/81-traffic-manager"
+  }
+ ]
+}

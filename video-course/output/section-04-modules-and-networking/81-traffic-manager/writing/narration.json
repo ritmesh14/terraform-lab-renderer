@@ -1,0 +1,57 @@
+{
+ "episode": "81-traffic-manager",
+ "scenes": [
+  {
+   "id": "S001",
+   "narration": "Two web apps on opposite sides of the planet, one DNS name that always answers with the closest one. Lab eighty-one is Traffic Manager \u2014 a load balancer that never touches a packet."
+  },
+  {
+   "id": "S002",
+   "narration": "Here's what you'll learn in this lesson. One: Traffic Manager answers DNS, not traffic. Two: count mirrors a regions list. Three: Performance routing picks the fastest. Four: Endpoints are typed resources."
+  },
+  {
+   "id": "S003",
+   "narration": "The load balancer of lab seventy-nine works INSIDE a region. Traffic Manager works BETWEEN them \u2014 it doesn't proxy anything; it answers the DNS question with the best region, and the client's browser connects straight to that app. Same declarative idea, one layer higher."
+  },
+  {
+   "id": "S004",
+   "narration": "Everything for this lesson lives in the course GitHub repository \u2014 link in the description. The lab folder is 81-traffic-manager under Section four, Modules and networking, and the files you'll see on screen are exactly the ones you'll open if you follow along."
+  },
+  {
+   "id": "S005",
+   "narration": "A user anywhere in the world asks for one DNS name. Traffic Manager \u2014 with the Performance routing method \u2014 decides which endpoint is fastest for THAT user. DNS returns the nearest app's hostname, and the browser connects directly. No traffic ever flows through the manager."
+  },
+  {
+   "id": "S006",
+   "narration": "A locals list drives the whole geography \u2014 eastus and westeurope. A stateful random string \u2014 saved in state, so every plan is stable. Two counted service plans, one per region, placed by index. Two counted web apps \u2014 each on its matching plan, same index pairing."
+  },
+  {
+   "id": "S007",
+   "narration": "The profile: Performance routing, a DNS name with a thirty second TTL. The monitor: TM health-checks every endpoint with HTTP on the root path."
+  },
+  {
+   "id": "S008",
+   "narration": "One typed endpoint per app \u2014 target_resource_id points at the web app itself. The second region gets the same treatment. And the output is the DNS name to visit."
+  },
+  {
+   "id": "S009",
+   "narration": "Here's the illustrative terraform plan output \u2014 the shape you'll see when you run it yourself. The line to notice is Plan: 9 to add."
+  },
+  {
+   "id": "S010",
+   "narration": "Here are the pitfalls in this lab. One: Caching defeats the TTL thirty seconds is the DNS TTL, but browsers and operating systems cache longer \u2014 routing changes ripple slower than you'd like. Two: Index drift between plans and apps plans index zero must stay paired with apps index zero \u2014 reorder one list and apps land in the wrong regions. Three: Wrong endpoint type azureEndpoints point at Azure resources; external endpoints are a different resource for URLs outside Azure."
+  },
+  {
+   "id": "S011",
+   "narration": "Quick recap \u2014 One: Traffic Manager answers DNS \u2014 it never proxies traffic. Two: count and a regions list place two apps in two regions. Three: Performance routing returns the lowest-latency endpoint. Four: Endpoints are typed resources targeting the apps. Five: The DNS TTL controls how fast routing changes spread."
+  },
+  {
+   "id": "S012",
+   "narration": "Now that we understand how this Terraform configuration works, in the next part of this video, we'll move to a real-world demo and deploy it in Microsoft Azure."
+  },
+  {
+   "id": "S013",
+   "narration": "Thanks for watching If this helped the full lab along with every lab in this course is in the GitHub repository linked in the description below"
+  }
+ ]
+}

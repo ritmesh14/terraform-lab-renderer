@@ -1,0 +1,41 @@
+{
+ "layers": [
+  [
+   "dns"
+  ],
+  [
+   "tm"
+  ],
+  [
+   "apps"
+  ]
+ ],
+ "nodes": [
+  {
+   "id": "dns",
+   "label": "user asks the TM DNS name"
+  },
+  {
+   "id": "tm",
+   "label": "tm profile: Performance routing"
+  },
+  {
+   "id": "apps",
+   "label": "app eastus + app westeurope"
+  }
+ ],
+ "edges": [
+  {
+   "id": "dns-tm",
+   "from": "dns",
+   "to": "tm",
+   "label": "DNS query"
+  },
+  {
+   "id": "tm-apps",
+   "from": "tm",
+   "to": "apps",
+   "label": "returns nearest"
+  }
+ ]
+}

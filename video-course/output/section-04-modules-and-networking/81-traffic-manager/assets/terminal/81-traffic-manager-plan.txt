@@ -1,0 +1,15 @@
+Terraform used the selected providers to generate the following execution
+plan.
+
+  # azurerm_traffic_manager_profile.this will be created
+  + resource "azurerm_traffic_manager_profile" "this" {
+      + name    = "tm-<suffix>"
+      + traffic_routing_method = "Performance"
+    }
+
+  # azurerm_traffic_manager_azure_endpoint.eastus will be created
+  # azurerm_traffic_manager_azure_endpoint.westeurope will be created
+  # azurerm_linux_web_app.this[0] will be created
+  # azurerm_linux_web_app.this[1] will be created
+
+Plan: 9 to add, 0 to change, 0 to destroy.

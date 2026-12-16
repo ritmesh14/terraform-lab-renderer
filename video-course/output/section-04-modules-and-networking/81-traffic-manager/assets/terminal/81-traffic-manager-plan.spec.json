@@ -1,0 +1,9 @@
+{
+ "mode": "illustrative",
+ "command": "terraform plan",
+ "output_file": "81-traffic-manager-plan.txt",
+ "highlight": [
+  "traffic_routing_method",
+  "Plan: 9 to add"
+ ]
+}
